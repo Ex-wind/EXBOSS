@@ -3,7 +3,7 @@
 -- 请勿手动通过 Git 提交修改此文件中的版本号，除非你是为了测试。
 
 ExBoss_MetaData = {
-    version = "v26.11.28.1833",
+    version = "v26.12.3.2218",
     changelog = {
         version = "v26.11.24.1434",
         title = "v26.11.24.1434 更新日志",
