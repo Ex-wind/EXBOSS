@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
 local EXUI = ExwindTools.UI or _G.ExwindToolsUI
@@ -32,7 +32,7 @@ local ANCHOR_OPTS = GetFlashText():GetStandardAnchorGroupOptions()
 if type(ANCHOR_OPTS) ~= "table" then
     error("FlashTextMediumPage requires standard AnchorController group options", 2)
 end
--- 保留原设置块次序与组合控件身份；带回调的运行期选项由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -60,8 +60,8 @@ local function RebindModuleCommon(context)
     if common and type(common.RebindDB) == "function" then common:RebindDB(context.config) end
 end
 
--- 页面只声明既有布局、样本入口和 Slider 合同；Dock、Scroll、Watch、延迟
--- Render、ActivePage 所有权与 OnHide/release 均由 StandardModulePage 统一拥有。
+
+
 local function RenderStandardPreview(dock)
     GetFlashText():ShowPanelPreview(dock)
 end
@@ -71,7 +71,7 @@ local function ReleaseStandardPreview()
     if module and type(module.ReleasePanelPreview) == "function" then module:ReleasePanelPreview() end
 end
 
--- [生命周期边界] StandardModulePage 继续拥有 Scroll、Watch、预览与 release；布局迁移不得另建页面外壳。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,

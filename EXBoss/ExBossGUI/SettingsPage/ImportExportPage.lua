@@ -1,6 +1,6 @@
----@diagnostic disable: undefined-global, undefined-field
--- One transfer page, two columns.  Export choice is intentionally small;
--- imports expose only the included appearance and role assignments.
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -30,9 +30,9 @@ local function Trim(value)
     return tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", "")
 end
 
--- Import/export fields must use the shared EXUI factory.  Apart from visual
--- consistency, that factory also owns focus, placeholder, scroll, and pool
--- lifecycle behaviour.  This page used to create bare black EditBoxes.
+
+
+
 local function GetNativeEditBox(control)
     return control and (control.editBox or control.EditBox or control) or nil
 end
@@ -92,10 +92,10 @@ local function PairRoleSuffix(assignments, pairID)
     return #roles > 0 and table.concat(roles, " + ") or tostring(pairID)
 end
 
--- The package name is the sender's intended receiver-facing default.  It
--- wins over the source Author name.  More than one unique Author in a scene
--- cannot all be imported under the exact same name, so make those defaults
--- distinct before the receiver presses Import.
+
+
+
+
 local function SuggestedPairImportName(bundleName, scene, pair)
     local name = Trim(bundleName)
     if name == "" then
@@ -379,10 +379,10 @@ local function DoImport()
                         SetStatus(L["导入失败："] .. L["Boss 配置系统不可用"], false)
                         return
                     end
-                    -- Do not combine this call with `and`: Lua collapses the
-                    -- second return value of a call used inside an expression.
-                    -- We need the result table to count imported pairs and
-                    -- switched role assignments after a successful import.
+
+
+
+
                     local ok, result = boss:ImportSelectedScene(category, scene.pairs, scene.assignments, selected, importNames.pairs[category])
                     if not ok then SetStatus(L["导入失败："] .. tostring(result), false); return end
                     imported = imported + (tonumber(result.imported) or 0)
@@ -401,9 +401,9 @@ local function DoImport()
     SetStatus(L["已导入。旧版字符串不会自动切换配置。"], true)
 end
 
--- This is deliberately separate from the normal import workflow: it calls
--- the public Wago API with the exact string in the box, so it exposes the
--- returned failure reason that a third-party wrapper may otherwise swallow.
+
+
+
 local function DoPublicAPIImport()
     local raw = Trim(importInputBox and importInputBox:GetText() or "")
     if raw == "" then SetStatus(L["请先粘贴导出字符串"], false); return end
@@ -474,8 +474,8 @@ local LAYOUT = {
     },
 }
 
--- These controls edit transfer choices, not saved module configuration. Reuse
--- the standard binding/control presentation with silent, page-local writes.
+
+
 local function TransferBinding(root, key)
     local binding = EXUI:CreateSettingsV2Binding(MODULE_KEY, root, key)
     local write = binding.Write

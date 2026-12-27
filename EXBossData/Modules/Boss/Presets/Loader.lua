@@ -1,5 +1,5 @@
----@diagnostic disable: undefined-global
--- Load-time Author registry.  Authors are read-only inputs, never SavedVariables.
+
+
 
 _G.EXBossData = _G.EXBossData or {}
 _G.EXBOSS_AUTHORS = _G.EXBOSS_AUTHORS or { mplus = {}, raid = {} }
@@ -34,9 +34,9 @@ local function RegisterAuthor(artifact, builtin)
     return true, artifact.id
 end
 
--- EXBoss bundled preset files use this explicit entry.  External Author
--- addons use RegisterAuthor; the data shape is the same, only provenance is
--- deliberate and never guessed from an ID or file path.
+
+
+
 function _G.EXBossData.RegisterBuiltinAuthor(artifact)
     return RegisterAuthor(artifact, true)
 end

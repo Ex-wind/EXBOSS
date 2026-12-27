@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global
 
--- AuraSound V2 runtime.
--- Persistent data intentionally has one flat item per C_UnitAuras sound registration:
--- dungeonOptions[dungeonKey].auraSounds = { version = 2, items = { [actionID] = row } }
+
+
+
+
 
 ExBoss = ExBoss or {}
 ExBoss.AuraSound = ExBoss.AuraSound or {}
@@ -10,14 +10,14 @@ local AuraSound = ExBoss.AuraSound
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
 
--- 这个总开关按插件加载时的保存值锁定本次会话；设置页明确要求重载后生效，
--- 因此当前会话中改勾选状态不会注册或移除任何 AuraSound。
+
+
 local registrationDisabledForSession = type(EXBOSS12S2) == "table"
     and type(EXBOSS12S2.voice) == "table"
     and type(EXBOSS12S2.voice.global) == "table"
     and EXBOSS12S2.voice.global.disableAuraSoundRegistration == true
 
-local active = {} -- [actionID .. "\31" .. unitToken] = { auraSoundID = number, fingerprint = string }
+local active = {}
 local refreshPending = false
 local lastError = nil
 local PARTY_UNIT_TOKENS = { "party1", "party2", "party3", "party4" }
@@ -42,8 +42,8 @@ local function RemoveRegistration(runtimeKey, registration)
         lastError = "C_UnitAuras.RemoveAuraSound unavailable"
         return false
     end
-    -- This API is restricted and must be called only from our verified safe
-    -- refresh path. Do not mask an API contract violation with pcall.
+
+
     remove(registration.auraSoundID)
     active[runtimeKey] = nil
     return true
@@ -61,8 +61,8 @@ local function GetState(key)
     return ExwindTools.State and ExwindTools.State[key]
 end
 
--- Dungeon identity is battle metadata, not AuraSound configuration.  The
--- Factory-resolved aura leaf remains the sole configuration input below.
+
+
 local function GetDungeonKeyForMapID(mapID)
     mapID = tonumber(mapID)
     if not mapID then return nil end
@@ -96,8 +96,8 @@ local function CanRegisterNow()
     return true
 end
 
--- A catalog record can be a tombstone (enabled = false), so sound selection and
--- enablement are deliberately evaluated separately.
+
+
 local function HasSoundConfig(row)
     if type(row) ~= "table" then return false end
     local sourceType = tostring(row.sourceType or "pack")
@@ -121,8 +121,8 @@ local function ResolveTarget(row)
     return unit, auraType
 end
 
--- Runtime consumes the same ID/action View contract as the settings page.
--- Do not reconstruct or retain a complete resolved auraSounds root here.
+
+
 local function GetAuraSoundActionRows(dungeonKey)
     local bossCfg = ExBoss.BossConfig
     if not (bossCfg and type(bossCfg.GetMplusDungeonAuraSoundView) == "function"
@@ -201,8 +201,8 @@ local function AddRegistration(runtimeKey, wanted)
         lastError = "C_UnitAuras.AddAuraSound unavailable"
         return false
     end
-    -- See RemoveRegistration: this must surface an unexpected restricted-API
-    -- failure rather than pretending the registration was merely unavailable.
+
+
     local auraSoundID = add(wanted.trigger, {
         unitToken = wanted.unitToken,
         spellID = wanted.spellID,
@@ -219,14 +219,14 @@ end
 
 local function ApplyDesired(desired)
     local complete = true
-    -- Remove stale registrations and entries whose rendered audio/config changed.
+
     for runtimeKey, registration in pairs(active) do
         local wanted = desired[runtimeKey]
         if not wanted or wanted.fingerprint ~= registration.fingerprint then
             if not RemoveRegistration(runtimeKey, registration) then complete = false end
         end
     end
-    -- Only new/missing registrations reach the official API.
+
     for runtimeKey, wanted in pairs(desired) do
         if not active[runtimeKey] and not AddRegistration(runtimeKey, wanted) then complete = false end
     end
@@ -234,7 +234,7 @@ local function ApplyDesired(desired)
 end
 
 function AuraSound:RefreshActiveRegistrations()
-    -- Leaving an instance must remove rules immediately, even if another refresh is queued.
+
     if GetState("InInstance") ~= true then
         local cleared = ClearActive()
         refreshPending = not cleared
@@ -302,8 +302,8 @@ local function RequestRefresh()
     AuraSound:RefreshActiveRegistrations()
 end
 
--- AuraSound writes publish their exact leaf path.  Other M+ paths do not
--- affect these registrations.
+
+
 local function ClassifyMplusConfigChange(info)
     if type(info) ~= "table" then return "other" end
     if info.kind == "auraSounds" then return "aura" end

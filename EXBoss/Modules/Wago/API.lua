@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global
--- TEST
--- Wago profiles expose complete Author + bound-User pairs. User overrides are
--- intentionally never listed or selected on their own. ImportProfile also
--- accepts the current EXBXC v7 bundle format from EXBoss's Import/Export page.
+
+
+
+
+
 
 EXBossWagoAPI = EXBossWagoAPI or {}
 local PREFIX = "[EXBoss Author] "
@@ -14,10 +14,10 @@ local function Trim(value)
     return text ~= "" and text or nil
 end
 
--- The in-game form asks the user for every imported name. A third-party
--- button has no such form, so create a stable, readable non-conflicting name
--- instead of silently failing when the receiving character has a default or
--- previously imported configuration with the same display name.
+
+
+
+
 local function UniqueImportedName(preferred, isAvailable, reserved)
     local base = Trim(preferred) or "Imported Configuration"
     reserved = reserved or {}
@@ -173,8 +173,8 @@ function EXBossWagoAPI:ImportProfile(text)
         return false, "cannot import configuration in combat"
     end
 
-    -- DecodeTransfer accepts both legacy v6 Author + User payloads and v7
-    -- bundles emitted by EXBoss's own Import/Export page.
+
+
     local transfer, reason = ie:DecodeTransfer(text)
     if not transfer then return false, reason end
     if transfer.kind == "legacyBoss" then
@@ -186,10 +186,10 @@ function EXBossWagoAPI:ImportProfile(text)
 
     local ok, result, switched = ImportBundleAndActivate(transfer.bundle)
     if not ok then return false, result end
-    -- A v7 bundle restores its appearance and role assignments by default.
-    -- Wago Creator owns the single reload after its whole import batch; this
-    -- API must not interrupt that batch with its own ReloadUI call.
-    -- Direct consumers can use this flag to reload after their own batch.
+
+
+
+
     result.reloadRequired = switched == true
     return true, result
 end

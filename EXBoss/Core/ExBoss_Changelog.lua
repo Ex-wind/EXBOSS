@@ -1,7 +1,7 @@
--- =============================================================
--- EXBoss 更新日志源：拥有 EXBoss 正文与 EXBOSS12S2 已读状态。
--- 窗口、TAB 与切换行为由 ExwindCore 的统一查看器负责。
--- =============================================================
+
+
+
+
 
 local ExBoss = _G.ExBoss
 if not ExBoss then return end
@@ -149,7 +149,7 @@ local function MarkPopupShown()
     db.LastPopupAt = date("%Y-%m-%d %H:%M:%S")
 end
 
--- [卡片/Grid 迁移边界] EXBoss 只提供更新日志 source/已读回调；窗口与内容布局归共享 ChangelogViewer，本项目不得复制或卡片化该窗口。
+
 Viewer:RegisterSource("boss", {
     title = "EXBoss",
     GetVersion = GetVersion,

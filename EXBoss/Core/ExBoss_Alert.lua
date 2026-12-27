@@ -1,13 +1,13 @@
--- git branch test
 
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- Core/ExBoss_Alert.lua
--- TEST
--- 统一文字提示 API。
---
--- 只做显示通道路由，不做 Boss / 机制判断。
--- =============================================================
+
+
+
+
+
+
+
+
+
 
 ExBoss = ExBoss or {}
 ExBoss.Alert = ExBoss.Alert or {}
@@ -150,8 +150,8 @@ function Alert:FlashCountdown(textOrPayload, seconds, options)
         noAnimation = payload.noAnimation ~= false,
     })
     state.stopTimer = C_Timer.NewTimer(math.max(0, endAt - GetTime()), function()
-        -- The timer is only an end-of-life notification.  Blizzard owns all
-        -- visible countdown updates through the DurationTextBinding.
+
+
         if activeCountdowns[key] == state then
             StopCountdown(key)
         end

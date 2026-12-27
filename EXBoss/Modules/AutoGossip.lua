@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.AutoGossip = ExBoss.AutoGossip or {}

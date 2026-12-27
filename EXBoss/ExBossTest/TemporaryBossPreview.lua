@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- 临时 Boss 显示测试
---
--- 这是设置页专用的短期预览工具。它不进入真实 Scheduler 生命周期，
--- 不伪造 ENCOUNTER_START/END，也不写入任何配置。
--- 删除本文件、TOC 加载行和设置页按钮调用即可完整移除。
--- =============================================================
+
+
+
+
+
+
+
+
 
 ExBoss.TemporaryBossPreview = ExBoss.TemporaryBossPreview or {}
 local Preview = ExBoss.TemporaryBossPreview
@@ -222,8 +222,8 @@ function Preview:_ArmTimer(event, timer, generation)
             pcall(dispatcher.OnCast, dispatcher, timer)
         end
 
-        -- 当前技能完成后，立即把同一技能的下一轮补到队尾。
-        -- 例如五个技能始终保持 5/10/15/20/25 秒的滚动间距。
+
+
         local nextTimer = BuildTimer(event, self._encounterID, self._cycleDuration)
         if nextTimer then
             self:_ArmTimer(event, nextTimer, generation)

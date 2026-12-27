@@ -1,18 +1,18 @@
----@diagnostic disable: undefined-global
+
 
 local L = ExBoss and ExBoss.NewLocale and ExBoss:NewLocale("itIT")
 if not L then
     return
 end
 
--- GUI reload confirmation.
+
 L["重载界面"] = "Ricarica interfaccia"
 L["现在重载"] = "Ricarica ora"
 L["取消切换"] = "Annulla cambio"
 
--- English placeholder generated 2026-08-21 22:59
--- added 2026-08-25 localized gap fill
--- added 2026-09-11 existing L translations
+
+
+
 L["副本额外设置"] = "Impostazioni aggiuntive delle spedizioni"
 L["单位名称"] = "Nome dell'unità"
 L["血量百分比"] = "Percentuale di salute"
@@ -2123,7 +2123,7 @@ L["LSM 音频打包"] = "Creazione di pacchetti audio LSM"
 L["QQ 群"] = "Gruppo QQ"
 L["QQ群组所有反馈的小伙伴"] = "Tutti i membri del gruppo QQ che hanno fornito feedback"
 
--- Dungeon navigation abbreviations.
+
 L["诸王"] = "KR"
 L["神庙"] = "ToS"
 L["红玉"] = "RLP"
@@ -2133,7 +2133,7 @@ L["夺目"] = "BV"
 L["虚空"] = "VA"
 L["毒牙"] = "AoF"
 
--- Settings and home page text.
+
 L["保留外观"] = "Mantieni l’aspetto"
 L["保留配置数据"] = "Mantieni i dati di configurazione"
 L["分类管理"] = "Gestisci categorie"

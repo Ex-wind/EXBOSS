@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -96,10 +96,10 @@ local function IsSpellEnabled(cfg)
     return true
 end
 
--- Reuse the Boss role filter verbatim.  `spellData` is the static fact row
--- exported from the TrashCD Excel, just as Boss reads eventType from
--- EncounterData.  This must remain a display-time decision: no profile row is
--- changed when the player switches roles.
+
+
+
+
 function Mod.ShouldSuppressEventForCurrentRole(spellData)
     local presentation = ExBoss and ExBoss.Modules and ExBoss.Modules.Boss and
         ExBoss.Modules.Boss.TimelinePresentation or nil
@@ -109,9 +109,9 @@ function Mod.ShouldSuppressEventForCurrentRole(spellData)
     return false
 end
 
--- Cast-start voice can be requested after an earlier local timer was created.
--- Scheduler uses this exported check before any fallback or retained-timer
--- voice path, so a role switch cannot leak a suppressed tank event.
+
+
+
 function Mod.IsRuntimeSpellAllowedForCurrentRole(runtime, spellID)
     local mapID = tonumber(runtime and runtime.matchedMapID)
     local npcID = tonumber(runtime and runtime.matchedNPCID)

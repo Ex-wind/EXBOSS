@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.Profiles = ExBoss.Voice.Profiles or {}

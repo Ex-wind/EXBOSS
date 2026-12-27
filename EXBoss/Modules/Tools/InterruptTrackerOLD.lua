@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- [[ EXBoss Tools: InterruptTracker ]]
--- =============================================================
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -18,7 +18,7 @@ local EXDB                     = _G.EXDB
 local C_Spell                  = _G.C_Spell
 local C_DurationUtil           = _G.C_DurationUtil
 
--- 常用全局函数引用
+
 local UnitName                 = _G.UnitName
 local UnitClass                = _G.UnitClass
 local C_Timer                  = _G.C_Timer
@@ -39,9 +39,9 @@ ExBoss.UI = ExBoss.UI or {}
 ExBoss.UI.InterruptTracker = ExBoss.UI.InterruptTracker or {}
 local Module = ExBoss.UI.InterruptTracker
 
-local playerSelfBarOnCD        = false -- 是否处于CD中
-local playerSelfBarDuration    = 0     -- CD总时长
-local playerSelfBarExpirationTime = nil -- 由 State 的 start + duration 一次推导，绝不以 GetTime 重置
+local playerSelfBarOnCD        = false
+local playerSelfBarDuration    = 0
+local playerSelfBarExpirationTime = nil
 local playerSelfBarDurationObject = nil
 local RefreshPlayerSelfBar, ReleasePlayerSelfBar
 local SyncPlayerSelfCooldownFromState
@@ -58,7 +58,7 @@ local function ApplyStandaloneAnchorPosition()
     if anchorFrame and anchorController then anchorController:ApplyPosition() end
 end
 
--- 使用 EXDB.InterruptData
+
 local SPEC_INTERRUPT_DB = EXDB.InterruptData
 
 
@@ -67,7 +67,7 @@ local EX_DEFAULTS = {
     customAttachTarget = "",
     enabled = false,
     layout = { direction = GROW_DIRECTION_DOWN, spacing = 1, maxVisible = 5 },
-    -- 标准条体的新文字组：不复用旧手工 StatusBar 的偏移与对齐字段。
+
     font_spell = {
         enabled = true,
         autoWidth = false,
@@ -98,10 +98,10 @@ local EX_DEFAULTS = {
         b = 0.2,
         a = 1,
     },
-    -- 打断监控没有 B 文字语义；保留 StandardTimerBar 的可选槽位但默认禁用。
+
     font_target = { enabled = false },
-    -- 团队标记是主 TimerBar 的声明式 texture 子 Region。它的配置只能在
-    -- elements.raidMarker.texture；运行时仍不恢复任何 Unit/raid-target 查询链。
+
+
     elements = {
         raidMarker = {
             texture = { enabled = true, x = -2, y = 0, width = 24, height = 24 },
@@ -150,8 +150,8 @@ local EX_DEFAULTS = {
     useClassColorName = false,
 }
 
--- ModuleDB 的声明结构只服务 Core 的默认值/导出白名单；实际运行字段仍保持原有
--- 根路径，避免迁移时引入第二套配置或字段映射。
+
+
 local FONT_FIELDS = {
     "font", "size", "r", "g", "b", "a", "enabled", "autoWidth", "fixedWidth", "maxWidth",
     "justifyH", "justifyV", "outline", "shadow", "shadowColorR", "shadowColorG", "shadowColorB",
@@ -204,8 +204,8 @@ end
 
 EX_DB = GetDB()
 
--- 标准显示合同只登记同一份 ModuleDB 的真实路径；尤其保留 FontGroup 的
--- autoWidth/fixedWidth 对，后者在标准 Slider commit 时会显式写 autoWidth=false。
+
+
 local STANDARD_SCHEMA_PATHS = {}
 local function DeclareSchemaPath(path)
     STANDARD_SCHEMA_PATHS[path] = true
@@ -263,8 +263,8 @@ anchorController = EXUI:CreateStandardModuleAnchor({
     relativePoint = "CENTER",
     onCreateFrame = function(_, frame) frame:Hide() end,
 })
--- 打断条只声明标准 TimerBar 的 A（玩家名）与 C（冷却时间）语义；B 为明确禁用的
--- 可选槽位。条体、图标、文字、时间和释放均由 EXUI 管理。
+
+
 local INTERRUPT_TIMER_BAR_SCHEMA = {
     timerBarKey = "timerGroup",
     layoutKey = "layout",
@@ -277,13 +277,13 @@ local INTERRUPT_TIMER_BAR_SCHEMA = {
     textC = { key = "font_timer", role = "time", gridKey = "font_timer" },
 }
 
--- =============================================================
--- 自动检测已加载的小队框体插件（仅在用户未手动设置时生效）
--- =============================================================
---- 延迟自动检测：在模块首次需要时调用（插件框架可能还未创建）
--- =============================================================
--- UI 框架系统
--- =============================================================
+
+
+
+
+
+
+
 local INTERRUPT_RECORD_ICON = 132357
 local isValidEnvironment = nil
 
@@ -297,8 +297,8 @@ local function ClearRuntimeBars()
     end
 end
 
--- 与 MythicCast 一样，Panel / World 固定物化所有合法预览条。maxVisible 只
--- 决定语义布局的可见范围，Slider 因而只需原位重套，绝不能改样本拓扑。
+
+
 local INTERRUPT_PREVIEW_BAR_COUNT = 10
 
 GetSemanticLayout = function()
@@ -314,8 +314,8 @@ end
 
 local PREVIEW_SPELLS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
 
--- 只供 panel/world 静态样本使用：固定多职业序列必须让可见条目呈现不同职业色。
--- 名称/职业绝不读取真实玩家；runtime record 不调用此函数，也不消费 preview 标记。
+
+
 local PREVIEW_CLASS_SEQUENCE = { 1, 8, 4, 11, 13 }
 local function GetPreviewPlayer(index)
     local classID = PREVIEW_CLASS_SEQUENCE[((index - 1) % #PREVIEW_CLASS_SEQUENCE) + 1]
@@ -325,9 +325,9 @@ end
 
 local RAID_MARKER_ELEMENT_ID = "elements.raidMarker"
 
--- 模块只声明 panel 元素语义、正式 GUI key 与同一 ModuleDB 内的位置路径。
--- hitbox、右键 Focus、DB 回写和 Grid 回读全部由 BindStandardPreviewInteractions
--- 处理；运行时/world collection 仅消费这些同名 semantic slots。
+
+
+
 local INTERRUPT_INTERACTION_SCHEMA = {
     ["core.spellName"] = {
         guiKey = "font_spell",
@@ -361,15 +361,15 @@ local function BuildInterruptPresentation(record, mode)
     local db, group = GetDB(), GetDB().timerGroup
     local content = { icon = record.icon, textA = record.name, textAMode = record.nameMode, textC = record.timeText }
     if record.durationObject then
-        -- 非白名单模块的普通倒数只允许把同一份原生 Duration Object 直接交给
-        -- StandardTimerBar；不得回退 start/duration -> Lua OnUpdate 路径。
+
+
         content.durationObject = record.durationObject
     else
         content.progress, content.maximum = record.progress or 1, record.maximum or 1
     end
-    -- 打断条的职业色属于这条记录的显示语义，而不是运行时额外补丁。
-    -- 运行、世界编辑与面板样本都走同一个 presentation，因此样本也必须在
-    -- 这里使用其固定 classID 生成同一条体填充色。
+
+
+
     local colors = {}
     local fillColor = CreateColor(
         group.barColorR or 1,
@@ -426,8 +426,8 @@ local function BuildInterruptPresentation(record, mode)
     }
 end
 
--- 预览/世界编辑专属投影：不触碰 runtime presentation。C 槽位提供静态样本文字，
--- 让 Panel 与世界编辑能显示冷却时间，同时仍由同一份 interaction declaration 管理。
+
+
 local function BuildPreviewInterruptPresentation(record, mode)
     return BuildInterruptPresentation(record, mode)
 end
@@ -450,8 +450,8 @@ local function BuildInterruptPreviewRecords()
             progress = 1,
             maximum = 1,
             timeText = "8.0",
-            -- 固定样本展示不同团队标记，只改善 panel/world 的辨识度；不进入
-            -- runtime 业务记录，也不改变任何队伍标记判定。
+
+
             raidMarker = ((index - 1) % 8) + 1,
         }
     end
@@ -491,23 +491,23 @@ local function GetPlayerInterruptData()
     return data
 end
 
--- =============================================================
--- 环境检测：只在队伍且5人副本内生效
--- =============================================================
---- 检测当前环境是否有效（队伍 + 5人副本）
+
+
+
+
 local function CheckEnvironment()
     local state = ExwindTools.State
     local inParty = state.IsInParty or false
     local instanceType = state.InstanceType or "none"
 
-    -- 必须在队伍中，且副本类型为 party (5人本)
+
     local shouldEnable = inParty and instanceType == "party"
 
     if shouldEnable ~= isValidEnvironment then
         isValidEnvironment = shouldEnable
 
         if not shouldEnable then
-            -- 环境无效，隐藏所有UI
+
             if anchorFrame then
                 anchorFrame:Hide()
                 anchorFrame:EnableMouse(false)
@@ -515,7 +515,7 @@ local function CheckEnvironment()
             ClearRuntimeBars()
             ReleasePlayerSelfBar()
         else
-            -- 环境有效，恢复显示
+
             if EX_DB.enabled then
                 UpdateLayout()
             end
@@ -525,7 +525,7 @@ local function CheckEnvironment()
     return shouldEnable
 end
 
--- 创建锚点
+
 CreateAnchor = function()
     if anchorFrame then return end
     anchorFrame = EnsureAnchorController():Ensure()
@@ -534,9 +534,9 @@ CreateAnchor = function()
     ApplyStandaloneAnchorPosition()
 end
 
--- =============================================================
--- 玩家自身打断计时条管理
--- =============================================================
+
+
+
 ReleasePlayerSelfBar = function()
     if runtimeCollection and playerSelfRecord then runtimeCollection:ReleaseItem(playerSelfRecord.id) end
     playerSelfRecord = nil
@@ -566,7 +566,7 @@ RefreshPlayerSelfBar = function()
     ApplyInterruptRecord(runtimeCollection, record)
 end
 
--- ExwindState 是玩家打断成功的唯一安全来源：模块只消费已解密的普通冷却状态。
+
 SyncPlayerSelfCooldownFromState = function()
     local state = ExwindTools.State or {}
     local ready = state.InterruptReady
@@ -579,8 +579,8 @@ SyncPlayerSelfCooldownFromState = function()
         end
         playerSelfBarOnCD = true
         playerSelfBarDuration = duration
-        -- ExwindState 只提供开始时刻与总时长；结束时刻在状态变化时精确推导一次。
-        -- 后续视觉重刷复用该 Object，绝不以 GetTime() 重置倒数。
+
+
         playerSelfBarExpirationTime = startTime + duration
         playerSelfBarDurationObject = C_DurationUtil.CreateDuration()
         playerSelfBarDurationObject:SetTimeFromEnd(playerSelfBarExpirationTime, playerSelfBarDuration, 1)
@@ -595,7 +595,7 @@ SyncPlayerSelfCooldownFromState = function()
     ReLayout()
 end
 
--- 重新布局所有条
+
 ReLayout = function()
     if not anchorFrame then return end
 
@@ -617,7 +617,7 @@ ReLayout = function()
     ApplyStandaloneAnchorPosition()
 end
 
--- 刷新所有条
+
 RefreshAll = function()
     if worldEditing then
         if worldCollection then
@@ -647,10 +647,10 @@ RefreshAll = function()
     end
 end
 
--- 更新打断条布局 (增量更新,保留冷却状态)
+
 UpdateLayout = function()
     if worldEditing then return end
-    -- [v5.0 新增] 环境检测：只在队伍且5人副本内生效
+
     if not CheckEnvironment() then
         return
     end
@@ -673,18 +673,18 @@ UpdateLayout = function()
     RefreshAll()
 end
 
--- 受限施法事件的队友打断载荷不可进入 Lua 业务链；此模块不注册也不替代该路径。
 
--- =============================================================
--- 玩家打断冷却：订阅 ExwindState 输出的普通状态，不直接碰受保护 spellID。
--- =============================================================
+
+
+
+
 ExwindTools:WatchState("InterruptStartTime", EXWIND_MODULE_KEY .. "_PlayerInterruptState", SyncPlayerSelfCooldownFromState)
 ExwindTools:WatchState("InterruptDuration", EXWIND_MODULE_KEY .. "_PlayerInterruptState", SyncPlayerSelfCooldownFromState)
 ExwindTools:WatchState("InterruptReady", EXWIND_MODULE_KEY .. "_PlayerInterruptState", SyncPlayerSelfCooldownFromState)
 
--- =============================================================
--- 事件处理
--- =============================================================
+
+
+
 ExwindTools:RegisterEvent("EX_PARTY_SPEC_UPDATED", EXWIND_MODULE_KEY, function()
     if not worldEditing then
         UpdateLayout()
@@ -719,7 +719,7 @@ ExwindTools:WatchState(EXWIND_MODULE_KEY .. ".ButtonClicked", EXWIND_MODULE_KEY,
     end
 end)
 
--- 专精切换时重置玩家条（换专精可能打断技能变化）
+
 ExwindTools:WatchState("SpecID", EXWIND_MODULE_KEY .. "_PlayerSpec", function()
     if not worldEditing then
         playerSelfBarOnCD = false
@@ -728,21 +728,21 @@ ExwindTools:WatchState("SpecID", EXWIND_MODULE_KEY .. "_PlayerSpec", function()
     end
 end)
 
--- =============================================================
--- State 监听：环境变化时自动启用/禁用
--- =============================================================
--- 监听队伍状态变化
+
+
+
+
 ExwindTools:WatchState("IsInParty", EXWIND_MODULE_KEY .. "_PartyWatch", function()
     CheckEnvironment()
 end)
 
--- 监听副本类型变化
+
 ExwindTools:WatchState("InstanceType", EXWIND_MODULE_KEY .. "_InstanceWatch", function()
     CheckEnvironment()
 end)
 
--- 模块可在 PLAYER_ENTERING_WORLD 之后按需加载；不能只依赖该事件，否则锚点与
--- EXUI 条体没有初始化机会。延迟一帧读取当前 State，随后由常规事件继续维护。
+
+
 local function InitializeInterruptTrackerRuntime()
     CreateAnchor()
     CheckEnvironment()
@@ -752,8 +752,8 @@ end
 
 C_Timer.After(0, InitializeInterruptTrackerRuntime)
 
--- InterruptTracker 只注册身份、纯预览、整体 anchor 与面板布局 intent。
--- 世界编辑生命周期、前景覆盖层、左拖与右键页面路由全部属于唯一 Core。
+
+
 ExwindTools.UI:RegisterEditableModule({
     addon = "EXBoss",
     key = "interrupttracker",
@@ -770,14 +770,14 @@ ExwindTools.UI:RegisterEditableModule({
     RenderWorld = function(host)
         CreateAnchor()
         worldEditing = true
-        -- World 与 runtime 共用 Anchor，但不能同时保留两批 Item。清空旧
-        -- runtime item 后，唯一 renderer 才只显示世界样本；退出时 ReLayout
-        -- 会依真实状态重新 materialize runtime item。
+
+
+
         if runtimeCollection then
             runtimeCollection:SetItems({}, GetSemanticLayout())
         end
-        -- AnchorController 创建的 host 默认隐藏。世界编辑不依赖模块启用或
-        -- 地城环境，必须显式显示同一语义 Anchor，不能另建 preview Frame。
+
+
         anchorFrame:Show()
         if worldCollection then worldCollection:Release() end
         worldCollection = ExwindTools.UI:CreateStandardTimerBarCollection(host, "world", EXWIND_MODULE_KEY, { schema = INTERRUPT_TIMER_BAR_SCHEMA })
@@ -823,7 +823,7 @@ function Module:StartFramePicker()
     return EnsureAnchorController():StartFramePicker()
 end
 
--- 重置注册（供 ToolsPage 重置按钮调用）
+
 ExBoss.ResetModuleConfig = ExBoss.ResetModuleConfig or {}
 ExBoss.ResetModuleConfig[EXWIND_MODULE_KEY] = function()
     local moduleDB = _G.EXBOSS12S2 and _G.EXBOSS12S2.ModuleDB
@@ -833,18 +833,18 @@ ExBoss.ResetModuleConfig[EXWIND_MODULE_KEY] = function()
     EXUI:NotifyModuleValueChanged(EXWIND_MODULE_KEY, "*", "committed")
 end
 
--- =============================================================
--- 标准显示合同：唯一配置绑定与既有显示刷新
--- =============================================================
+
+
+
 for _, path in ipairs({ "posX", "posY", "attachToCustom", "customAttachTarget" }) do STANDARD_SCHEMA_PATHS[path] = true end
 STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
     moduleKey = EXWIND_MODULE_KEY,
     getConfig = GetDB,
     schemaPaths = STANDARD_SCHEMA_PATHS,
     reapplyExisting = function()
-        -- Slider live 阶段必须像 MythicCast 一样，以当前 ModuleDB 重新生成
-        -- 每个已物化条目的 presentation；不能只重套旧 table，否则颜色、额外
-        -- 图标可见性和新布局声明会停留在旧值。整个过程只 Patch 既有 Item。
+
+
+
         local function replace(target, source)
             if not source then return end
             for key in pairs(target) do target[key] = nil end

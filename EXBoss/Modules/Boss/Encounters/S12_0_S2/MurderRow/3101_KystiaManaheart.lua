@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 do
     local ExwindTools = _G.ExwindTools
@@ -48,7 +48,7 @@ do
     end
 
     local function OnEncounterWarning(_, encounterWarningInfo)
-        -- 此处只允许读取 severity；不访问 encounterWarningInfo 的任何其他字段。
+
         local severity = encounterWarningInfo and encounterWarningInfo.severity
         if severity == VULNERABILITY_SEVERITY then
             EnterVulnerability()
@@ -86,7 +86,7 @@ R:Register({
     dungeon = { key = "murder_row", name = "Murder Row", zhCN = "密谋小径" },
     boss = { key = "kystia_manaheart", name = "Kystia Manaheart", zhCN = "凯斯媞亚·魔力之心" },
     healthThresholds = {
-        -- 此战的阶段目标是 boss2（咬咬），不是主首领 boss1。
+
         { unit = "boss2", threshold = 20, preset = "phase_transition" },
     },
     phaseAlerts = {},

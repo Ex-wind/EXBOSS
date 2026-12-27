@@ -1,5 +1,5 @@
----@diagnostic disable: undefined-global
--- Read-only Factory lookup.  Runtime composition belongs exclusively to Store.
+
+
 
 _G.EXBossData = _G.EXBossData or {}
 

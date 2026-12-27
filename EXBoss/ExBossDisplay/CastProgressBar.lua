@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossDisplay/CastProgressBar.lua
--- 圆环同源施法进度条
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -19,11 +19,11 @@ if LSM and LSM.Register and not LSM:IsValid("border", "Square Full White") then
     LSM:Register("border", "Square Full White", "Interface\\Buttons\\WHITE8X8")
 end
 
--- 唯一可编辑默认值真源。Grid 的“导出默认值”会完整反向输出同一结构，
--- 可直接替换本表；禁止另建页面默认值或运行时默认值。
+
+
 local EX_DEFAULTS = {
     anchor = {
-        -- root schema 从 anchor 声明组投影到 ModuleDB 根；缺省保持启用。
+
         enabled = true,
         anchorX = 7,
         anchorY = -235,
@@ -142,7 +142,7 @@ local DEFAULT_SCHEMA = {
     { group = "timerGroup", fields = TIMER_FIELDS },
 }
 
--- DEFAULTS 是 EX_DEFAULTS 的一次编译结果，不是第二份可维护默认值。
+
 local DEFAULTS = ExwindTools:DeclareModuleDefaults(MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
 local INTERACTION_SCHEMA = {
@@ -215,7 +215,7 @@ local function NormalizeUnitToken(unit)
 end
 
 local function NormalizeCastBarID(value)
-    -- UnitCastBarID is an opaque, non-secret identifier scoped to a unit token.
+
     return value
 end
 
@@ -273,10 +273,10 @@ local function SavePosition(anchorX, anchorY)
     end
 end
 
--- 世界编辑与设置页 panel 都只输入这组普通样本；不创建第二个预览定义或 Frame 树。
+
 local PREVIEW_SPELL_IDS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
 
--- 只构造 panel/world 静态样本；法术不存在时不伪造内容且不触及 runtime slot。
+
 local function BuildPreviewSamples()
     local samples = {}
     if not (C_Spell and type(C_Spell.GetSpellInfo) == "function") then return samples end
@@ -328,8 +328,8 @@ end
 
 local function GetConfiguredSpacing(db)
     local layout = type(db) == "table" and db.layout or nil
-    -- WidgetLayout officially supports negative spacing (down to a positive
-    -- 1px step).  Do not silently turn the shared layout control into zero.
+
+
     return SafeNum(layout and layout.spacing, DEFAULTS.layout.spacing)
 end
 
@@ -342,9 +342,9 @@ local function GetGrowDir(db)
     return dir
 end
 
--- 整体锚点只有这一份正式合同：AnchorController 与设置页 anchorgroup 都必须
--- 由 EXUI:CreateStandardModuleAnchor 读取它，禁止 Page 重新声明 key/default/picker。
--- root DB 已由 DEFAULT_SCHEMA.anchor 的 root=true 展平，故 rootPath 为空字符串。
+
+
+
 local ANCHOR_SCHEMA = {
     rootPath = "",
     moduleKey = MODULE_KEY,
@@ -371,7 +371,7 @@ local ANCHOR_SCHEMA = {
     initialHeight = DEFAULTS.timerGroup.height,
     clampedToScreen = false,
     frameStrata = "DIALOG",
-    -- Direction only controls later bars; the first bar is the fixed root.
+
     anchorPoint = "CENTER",
     relativePoint = "CENTER",
     onCreateFrame = function(_, owner)
@@ -427,8 +427,8 @@ local function HasActiveCastCheckSlots()
     return false
 end
 
--- 玩家施法开始事件在实战中并非每次都会在本模块注册完成后到达；施法检测条存活期间
--- 固定轮询玩家当前读条，确保颜色不依赖单个 START 事件。
+
+
 local function SetCastCheckPollingEnabled(enabled)
     if not castCheckPollFrame then
         castCheckPollFrame = CreateFrame("Frame")
@@ -479,14 +479,14 @@ end
 
 local function ResolveMode(phase)
     local castKind = type(phase) == "table" and tostring(phase.castKind or "") or ""
-    -- 固定业务规则：施法左→右填满；引导右→左消退。
-    -- 单条 phase.barMode 与 ModuleDB 都不能覆盖它。
+
+
     return castKind == "channel" and "rtl_decay" or "ltr_fill"
 end
 
--- “从右向左消退”描述的是消退前沿的移动方向，不是剩余色块的锚点。
--- 因此 rtl_decay 必须保留普通（左锚）填充，再让原生 Duration 走倒数；
--- 若把二者同时反向，视觉会变成从左向右消退。
+
+
+
 local function UsesReverseFillStyle(mode)
     return mode == "rtl_fill"
 end
@@ -554,10 +554,10 @@ local function ResolveIcon(entry)
     return 136197
 end
 
--- =============================================================
--- 唯一 Renderer：Runtime、World、Panel 都只调用这一组函数。
--- 固定 Body 是 TimerBarWidget；名称与时间是其标准文字槽，没有额外子元素。
--- =============================================================
+
+
+
+
 local function CopyTable(source)
     local result = {}
     for key, value in pairs(type(source) == "table" and source or {}) do
@@ -566,9 +566,9 @@ local function CopyTable(source)
     return result
 end
 
--- 呈现与布局只依赖这几项设置。运行中的条每 0.05 秒重排一次，读缓存的一份；
--- 设置页样本照旧每次现取。缓存在 RefreshVisuals / reapplyExisting（各改设置
--- 路径的共同出口）里失效。
+
+
+
 local function BuildPresentationConfig(db)
     return {
         timerGroup = db.timerGroup,
@@ -623,8 +623,8 @@ local function BuildPresentation(slot, runtime)
     }
 
     if runtime then
-        -- runtime 只把真实 expirationTime 对应的同一 Duration Object 交给 Blizzard。
-        -- 外观刷新不会以 GetTime() 重置倒数起点。
+
+
         presentation.time = {
             mode = "DURATION",
             duration = state.durationObject,
@@ -636,7 +636,7 @@ local function BuildPresentation(slot, runtime)
             AdvanceSlotAfterDuration(slot, phaseGeneration)
         end
     else
-        -- panel/world 仅画静态样本：无 Duration、无 Native timer、无完成回调。
+
         local remaining = math.max(0, math.min(duration, SafeNum(state.remaining, duration)))
         local elapsed = duration - remaining
         presentation.time = {
@@ -725,8 +725,8 @@ end
 local function BuildSampleSlots()
     local result, samples = {}, BuildPreviewSamples()
     if #samples == 0 then return result end
-    -- Fixed panel/world topology: maxVisible is a layout-only setting, so
-    -- every slider phase can reapply the existing five slots in place.
+
+
     local count = 5
     for index = 1, count do
         local sample = samples[((index - 1) % #samples) + 1]
@@ -752,8 +752,8 @@ local function BuildSampleSlots()
     return result
 end
 
--- 设置页样本仍只调用本模块唯一的 BuildPresentation；StandardPreviewSurface
--- 只拥有正式 panel session 的复用/释放，不建立 CastProgressBar 私有预览树。
+
+
 local function BuildCastProgressPanelPresentation(_, mode)
     if mode ~= "panel" then
         error("CastProgressBar panel surface only accepts panel mode", 2)
@@ -791,7 +791,7 @@ local function RemoveActiveSlot(slot)
 end
 
 local function CreateSlot()
-    -- 业务 slot 只保存状态与稳定 ID；可见 Item 完全由 Collection 管理。
+
     nextSlotID = nextSlotID + 1
     return { id = "castprogress:runtime:" .. nextSlotID, order = nextSlotID, state = nil }
 end
@@ -826,7 +826,7 @@ local function UpdateAnchorFrameSize()
     local group = type(db.timerGroup) == "table" and db.timerGroup or DEFAULTS.timerGroup
     local width = math.max(20, SafeNum(group.width, DEFAULTS.timerGroup.width))
     local height = math.max(4, SafeNum(group.height, DEFAULTS.timerGroup.height))
-    -- Anchor 只保留首个固定 Body 的语义尺寸；集合视觉包络属于 Collection/Selection。
+
     anchorFrame:SetSize(width, height)
 end
 
@@ -880,8 +880,8 @@ local function DoesOwnerMatch(state, owner)
     return true
 end
 
--- 每个 phase 只有一份一次性到期兜底。token 让原生 onTimerDone、真实结束事件和
--- C_Timer 即使同帧竞态，也只能有一个进入 AdvanceSlotAfterDuration。
+
+
 CancelSlotExpiry = function(slot)
     local state = slot and slot.state or nil
     if type(state) ~= "table" then return end
@@ -965,9 +965,9 @@ local function BeginSlotPhase(slot, phase)
             + math.max(0.1, SafeNum(state.phases[index] and state.phases[index].duration, 5))
     end
     state.endAt = expirationTime + remainingPlanDuration
-    -- 原生 Duration 只负责渲染；部分客户端不会把 OnCooldownDone 回传给
-    -- TimerBarWidget。为同一 phase 建一个一次性生命周期兜底，确保画面归零时
-    -- slot 一定进入下一 phase 或释放。真实 STOP/INTERRUPTED 仍会更早清理。
+
+
+
     ScheduleSlotExpiry(slot, expirationTime, state.phaseGeneration)
 
     ReLayoutRuntime()
@@ -1193,7 +1193,7 @@ function CastBar:RefreshVisuals(options)
         return
     end
     if DB().enabled == false and not worldEditing then
-        -- 关闭开关时终止现有序列，不保留任何仍会在之后推进的运行时状态。
+
         self:Hide()
         if options == nil or options.rebuildPanelPreview == true then
             RenderPanelPreview()
@@ -1206,9 +1206,9 @@ function CastBar:RefreshVisuals(options)
     else
         ApplyVisuals()
     end
-    -- 既有调用未传 options，仍保留完整 Panel 刷新语义。标准 Slider 放开时
-    -- 只同步正式 runtime/world；只有 旧字段补丁 明确要求结构重建，才重画
-    -- 已物化的 Panel Preview。
+
+
+
     if options == nil or options.rebuildPanelPreview == true then
         RenderPanelPreview()
     end
@@ -1233,9 +1233,9 @@ function CastBar:RenderWorld(host)
     if worldCollection then worldCollection:Release() end
     worldEditing = true
     SetRuntimeItemsShown(false)
-    -- AnchorController 的新宿主按运行时默认是隐藏的。世界编辑切换为样本
-    -- Collection 后必须明确显示同一个语义 Anchor，否则 renderer 虽已建好却
-    -- 整棵树不可见。
+
+
+
     EnsureAnchorVisible()
     worldCollection = ExwindTools.UI:CreateTimerBarCollection(host, "world", MODULE_KEY)
     RenderSampleCollection(worldCollection)
@@ -1289,7 +1289,7 @@ function CastBar:ReleasePanelPreview()
     panelDock = nil
 end
 
--- Runtime、世界编辑和设置页都经由 BuildPresentation → ApplyRecord → SetItems。
+
 ExwindTools.UI:RegisterEditableModule({
     addon = "EXBoss",
     key = "castprogressbar",
@@ -1334,8 +1334,8 @@ local STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
             end
             return patched
         end
-        -- Standard surface 当前会先尝试自己的窄重套；panel/world 使用样本 ID，
-        -- runtime 使用真实 slot ID，三者不能再共用同一份 GetOrderedSlots()。
+
+
         if panelSurface and type(panelSurface.ReapplyPanelPresentation) == "function" then
             panelSurface:ReapplyPanelPresentation()
         end
@@ -1347,8 +1347,8 @@ local STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
         reapply(worldCollection, sampleSlots, false)
         reapply(runtimeCollection, GetOrderedSlots(), true)
     end,
-    -- 拖动只把已物化的 Panel Item 打补丁；旧字段补丁 不创建/释放 Item，
-    -- 结构字段返回 requiresRebuild，由鼠标放开后的正式刷新统一处理。
+
+
     schemaPaths = {
         ["anchorX"] = true, ["anchorY"] = true,
         ["attachToCustom"] = true, ["customAttachTarget"] = true,
@@ -1372,15 +1372,15 @@ local STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
 local function RefreshActiveSurfaces(_, changedPath, phase)
     local patched = STANDARD_CONFIG_BINDING.reapplyExisting()
     if changedPath == "enabled" then
-        -- 标准 binding 只会重套已有 Item；总开关还必须终止当前运行序列。
+
         CastBar:RefreshVisuals({ rebuildPanelPreview = phase == "committed" })
     end
     return patched
 end
 EXUI:RegisterModuleValueController(MODULE_KEY, { RefreshActiveSurfaces = RefreshActiveSurfaces })
 
--- 唯一正式 Panel session：相同 CastProgressBar/Dock 只 Render，切 Dock 或页面
--- 隐藏则由 surface 先清理旧 hitbox 与 pool 引用。
+
+
 panelSurface = EXUI:CreateStandardPreviewSurface({
     moduleKey = MODULE_KEY,
     kind = "timerbar",

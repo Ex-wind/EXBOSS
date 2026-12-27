@@ -1,10 +1,10 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- ExBossEngine/TimerEventEmitter.lua
--- 统一收口 Scheduler 对外广播的 timer 相关事件（EXwindTools:SendEvent）。
--- 纯粹的 payload 构造 + 广播，不持有任何状态，不做推理/判断。
--- 迁移自 Scheduler.lua，见 Scheduler重构计划.md §3.5。
--- =============================================================
+
+
+
+
+
+
+
 
 ExBoss.Timeline.TimerEventEmitter = ExBoss.Timeline.TimerEventEmitter or {}
 local Emitter = ExBoss.Timeline.TimerEventEmitter
@@ -62,8 +62,8 @@ function Emitter.PublishFixedAIEventFinished(scheduler, timer)
     })
 end
 
--- timer.fiveSecBroadcastFired 的置位由调用方（Scheduler:_OnUpdate）负责，
--- 这里只做纯广播，不碰 timer 的生命周期标志位。
+
+
 function Emitter.PublishTimerFiveSecRemaining(timer, encounterID, remaining)
     if not (ExwindTools and type(ExwindTools.SendEvent) == "function") then
         return

@@ -1,18 +1,18 @@
----@diagnostic disable: undefined-global
+
 
 local L = ExBoss and ExBoss.NewLocale and ExBoss:NewLocale("zhTW")
 if not L then
     return
 end
 
--- GUI reload confirmation.
+
 L["重载界面"] = "重載介面"
 L["现在重载"] = "立即重載"
 L["取消切换"] = "取消切換"
 
--- English placeholder generated 2026-08-21 22:59
--- added 2026-08-25 localized gap fill
--- added 2026-09-11 existing L translations
+
+
+
 L["副本额外设置"] = "副本額外設定"
 L["单位名称"] = "單位名稱"
 L["血量百分比"] = "生命值百分比"
@@ -2049,7 +2049,7 @@ L["确认改名"] = "確認改名"
 
 L["外观配置请使用导入创建"] = "外觀配置請使用匯入建立"
 
--- EXBoss interface translations, 2026-10-05.
+
 L["“重置外观”保留配置数据；“重置配置”保留外观；“重置外观加配置”恢复全部设置。每项操作仍会先显示原有确认提示。"] = "「重設外觀」保留設定資料；「重設配置」保留外觀；「重設外觀加配置」恢復全部設定。每項操作仍會先顯示原有確認提示。"
 L["播放名称"] = "播放名稱"
 L["播放数字"] = "播放數字"
@@ -2124,7 +2124,7 @@ L["LSM 音频打包"] = "LSM 音訊打包"
 L["QQ 群"] = "QQ 群"
 L["QQ群组所有反馈的小伙伴"] = "QQ 群組所有提供回饋的朋友"
 
--- Dungeon navigation abbreviations.
+
 L["诸王"] = "諸王"
 L["神庙"] = "神廟"
 L["红玉"] = "晶紅"
@@ -2134,7 +2134,7 @@ L["夺目"] = "盲目"
 L["虚空"] = "虛痕"
 L["毒牙"] = "毒牙"
 
--- Settings and home page text.
+
 L["保留外观"] = "保留外觀"
 L["保留配置数据"] = "保留設定資料"
 L["分类管理"] = "分類管理"

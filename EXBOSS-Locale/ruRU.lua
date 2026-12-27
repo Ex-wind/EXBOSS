@@ -1,17 +1,17 @@
----@diagnostic disable: undefined-global
+
 
 local L = ExBoss and ExBoss.NewLocale and ExBoss:NewLocale("ruRU")
 if not L then
     return
 end
 
--- GUI reload confirmation.
+
 L["重载界面"] = "Перезагрузка интерфейса"
 L["现在重载"] = "Перезагрузить сейчас"
 L["取消切换"] = "Отменить переключение"
 
--- English placeholder generated 2026-08-21 22:59
--- added 2026-09-11 existing L translations
+
+
 L["副本额外设置"] = "Дополнительные настройки подземелий"
 L["单位名称"] = "Имя юнита"
 L["血量百分比"] = "Здоровье в процентах"
@@ -2122,7 +2122,7 @@ L["LSM 音频打包"] = "Упаковка аудио LSM"
 L["QQ 群"] = "Группа QQ"
 L["QQ群组所有反馈的小伙伴"] = "Все участники группы QQ, приславшие отзывы"
 
--- Dungeon navigation abbreviations.
+
 L["诸王"] = "KR"
 L["神庙"] = "ToS"
 L["红玉"] = "RLP"
@@ -2132,7 +2132,7 @@ L["夺目"] = "BV"
 L["虚空"] = "VA"
 L["毒牙"] = "AoF"
 
--- Settings and home page text.
+
 L["保留外观"] = "Сохранить внешний вид"
 L["保留配置数据"] = "Сохранить данные настроек"
 L["分类管理"] = "Управление категориями"

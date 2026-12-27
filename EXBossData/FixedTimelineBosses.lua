@@ -1,23 +1,23 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- EXBossData/FixedTimelineBosses.lua
--- 统一触发配置中心（TIME / AI / BLZ）
---
--- 触发类型说明：
---   TIME = 固定轴（first/interval 展开）
---   AI   = duration->eventID 映射推理
---   BLZ  = 暴雪原生时间轴
---
--- 兼容导出：
---   _G.EXBOSS_FIXED_TIMELINE_ENCOUNTERS  (TIME 白名单)
---   _G.EXBOSS_DURATION_EVENT_RULES        (AI 映射表)
---   _G.EXBOSS_ENCOUNTER_TRIGGERS          (完整触发配置)
--- =============================================================
--- 如果STATE不FINISH 单独处里语音  格式
---   eventActions = {
---       [145] = { finishMode = "timer" },
---       [168] = { castStartUnit = "boss1" }, -- 首领圆环/怪物施法进度条只认 boss1 真实读条开始
---   },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -35,15 +35,15 @@ local function NormalizeTrigger(v)
     return TRIGGER_BLZ
 end
 
--- encounterID -> { trigger = TIME|AI|BLZ, durationRules = { {time,eventID}, ... }? }
+
 local encounterTriggers = {
 
-    --==============================================================================================================================
-    --========================================= 12.1虚空之痕竞技场 =============================================================================================
-    --==================================================================================================================================================
+
+
+
 
     [3285] = {
-        trigger = TRIGGER_AI, --[塔兹拉尔] 0729
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 31, eventID = 41,  sync = true },
             { time = 16, eventID = 782, sync = true },
@@ -62,7 +62,7 @@ local encounterTriggers = {
 
 
     [3286] = {
-        trigger = TRIGGER_AI, -- 阿特洛苏斯 0720核对
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 10, eventID = 47,  sync = true },
             { time = 5,  eventID = 55,  sync = true },
@@ -77,7 +77,7 @@ local encounterTriggers = {
     },
 
     [3287] = {
-        trigger = TRIGGER_AI, -- 煞戎努斯 0720更新
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 5,  eventID = 56,  sync = true },
             { time = 43, eventID = 171, sync = true },
@@ -92,11 +92,11 @@ local encounterTriggers = {
 
 
 
-    --==============================================================================================================================
-    --========================================= 12.1夺目谷============================================================================================
-    --==================================================================================================================================================
+
+
+
     [3199] = {
-        trigger = TRIGGER_AI, -- [光明众花] 0720更新
+        trigger = TRIGGER_AI,
         aiStateMachine = {
             initialPhase = "MAIN",
             phases = {
@@ -125,7 +125,7 @@ local encounterTriggers = {
 
 
     [3200] = {
-        trigger = TRIGGER_AI, -- [圣光猎手伊库兹] 0720核对
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 6,  eventID = 178, sync = true },
             { time = 22, eventID = 179, sync = true },
@@ -135,7 +135,7 @@ local encounterTriggers = {
     },
 
     [3201] = {
-        trigger = TRIGGER_AI, -- [护光者鲁伊亚] 0720更新
+        trigger = TRIGGER_AI,
         aiStateMachine = {
             initialPhase = "NONE",
             phases = {
@@ -211,8 +211,8 @@ local encounterTriggers = {
     },
 
     [3202] = {
-        trigger = TRIGGER_AI, -- [兹欧凯特] 0727更新
-        -- strictDurationMatch = true,
+        trigger = TRIGGER_AI,
+
         durationRules = {
             { time = 26, eventID = 190, sync = true },
             { time = 4,  eventID = 189, sync = true },
@@ -225,11 +225,11 @@ local encounterTriggers = {
             { time = 50, eventID = 191, sequenceGroup = "3202_loop_50", sequenceOrder = 4 },
         },
     },
-    --==================================================================================================================================================
-    --========================================= 12.1 密谋小径============================================================================================
-    --===================================================================================================================================================
+
+
+
     [3101] = {
-        trigger = TRIGGER_AI, -- [凯斯媞亚·魔力之心]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 8,    eventID = 122, sync = true },
             { time = 12,   eventID = 202, sync = true },
@@ -243,7 +243,7 @@ local encounterTriggers = {
     },
 
     [3102] = {
-        trigger = TRIGGER_AI, -- [赞恩·刃悲]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 12, eventID = 124, sync = true },
             { time = 26, eventID = 193, sync = true },
@@ -257,7 +257,7 @@ local encounterTriggers = {
         },
     },
     [3103] = {
-        trigger = TRIGGER_AI, -- [歼灭者萨祖克斯]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 6,  eventID = 30,  sync = true },
             { time = 15, eventID = 559, sync = true },
@@ -269,7 +269,7 @@ local encounterTriggers = {
         },
     },
     [3105] = {
-        trigger = TRIGGER_AI, -- [利希尔·烬怒]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 15, eventID = 37,  sync = true },
             { time = 10, eventID = 38,  sync = true },
@@ -284,12 +284,12 @@ local encounterTriggers = {
 
 
 
-    --==================================================================================================================================================
-    --========================================= 12.1 纳洛拉克的洞穴======================================================================================
-    --================================================================================================================================================
+
+
+
 
     [3207] = {
-        trigger = TRIGGER_AI, -- [囤宝狂人]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 30, eventID = 86, sync = true },
             { time = 6,  eventID = 88, sync = true },
@@ -298,7 +298,7 @@ local encounterTriggers = {
     },
 
     [3208] = {
-        trigger = TRIGGER_AI, -- [寒冬哨兵]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 7,  eventID = 67, sync = true },
             { time = 13, eventID = 68, sync = true },
@@ -309,7 +309,7 @@ local encounterTriggers = {
 
 
     [3209] = {
-        trigger = TRIGGER_AI, -- [纳洛拉克]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 13, eventID = 92,  sync = true },
             { time = 5,  eventID = 911, sync = true },
@@ -320,11 +320,11 @@ local encounterTriggers = {
 
         },
     },
-    --==================================================================================================================================================
-    --========================================= 12.1 塞塔里斯神庙============================================================================================
-    --===================================================================================================================================================
+
+
+
     [2124] = {
-        trigger = TRIGGER_AI, -- [阿德里斯和阿斯匹克斯] 0720 FINISH
+        trigger = TRIGGER_AI,
         aiStateMachine = {
             initialPhase = "NONE",
             phases = {
@@ -379,7 +379,7 @@ local encounterTriggers = {
 
 
     [2125] = {
-        trigger = TRIGGER_AI, -- [米利克萨] 0720 核对
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 13, eventID = 702, sync = true },
             { time = 36, eventID = 706, sync = true },
@@ -391,7 +391,7 @@ local encounterTriggers = {
     },
 
     [2126] = {
-        trigger = TRIGGER_AI, -- [加瓦兹特] 0729 FINISH
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 20, eventID = 697, sync = true },
             { time = 5,  eventID = 698, sync = true },
@@ -404,17 +404,17 @@ local encounterTriggers = {
     },
 
     [2127] = {
-        trigger = TRIGGER_AI, -- [塞塔里斯的化身]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 15, eventID = 828 },
         },
     },
 
-    --==================================================================================================================================================
-    --========================================= 12.1 红玉新生法池============================================================================================
-    --===================================================================================================================================================
+
+
+
     [2609] = {
-        trigger = TRIGGER_AI, -- [梅莉杜莎·寒妆] 0709 需要测试
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 5,  eventID = 866, sync = true },
             { time = 15, eventID = 867, sync = true },
@@ -429,7 +429,7 @@ local encounterTriggers = {
     },
 
     [2606] = {
-        trigger = TRIGGER_AI, -- [柯姬雅·焰蹄]  0709 FINISH
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 28, eventID = 884, sync = true },
             { time = 19, eventID = 883, sync = true },
@@ -444,7 +444,7 @@ local encounterTriggers = {
     },
 
     [2623] = {
-        trigger = TRIGGER_AI, -- [基拉卡与厄克哈特·风脉] 0713  FINISH
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 10,   eventID = 887, sync = true },
             { time = 21,   eventID = 885, sync = true },
@@ -466,12 +466,12 @@ local encounterTriggers = {
         },
     },
 
-    --==================================================================================================================================================
-    --========================================= 12.1 诸王之眠============================================================================================
-    --===================================================================================================================================================
+
+
+
 
     [2139] = {
-        trigger = TRIGGER_AI, -- [黄金风蛇] 0720 更新
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 8,  eventID = 891, sync = true },
             { time = 5,  eventID = 767, sync = true },
@@ -487,7 +487,7 @@ local encounterTriggers = {
     },
 
     [2142] = {
-        trigger = TRIGGER_AI, -- [殓尸者姆沁巴] 0720 更新
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 20, eventID = 878, sync = true },
             { time = 60, eventID = 879, sync = true },
@@ -501,7 +501,7 @@ local encounterTriggers = {
     },
 
     [2140] = {
-        trigger = TRIGGER_AI, -- [部族议会] 0720 更新
+        trigger = TRIGGER_AI,
         aiStateMachine = {
             initialPhase = "NONE",
             phases = {
@@ -566,10 +566,10 @@ local encounterTriggers = {
 
 
     [2143] = {
-        trigger = TRIGGER_AI, -- [始皇达萨] 0720 更新
+        trigger = TRIGGER_AI,
         durationRules = {
 
-            --P1
+
             { time = 23, eventID = 832, sync = true },
             { time = 30, eventID = 833, sync = true },
             { time = 15, eventID = 831, sync = true },
@@ -579,7 +579,7 @@ local encounterTriggers = {
             { time = 10, eventID = 834, sequenceGroup = "2143_loop_10", sequenceOrder = 1 },
             { time = 10, eventID = 835, sequenceGroup = "2143_loop_10", sequenceOrder = 2 },
 
-            -- P2
+
             { time = 36, eventID = 837, sync = true },
             { time = 9,  eventID = 836, sync = true },
             { time = 38, eventID = 832, sync = true },
@@ -598,18 +598,18 @@ local encounterTriggers = {
         },
     },
 
-    --==================================================================================================================================================
-    --========================================= 12.1 毒牙祭坛============================================================================================
-    --===================================================================================================================================================
+
+
+
     [3456] = {
-        trigger = TRIGGER_AI,                          -- [拉维]
+        trigger = TRIGGER_AI,
         durationRules = {
-            { time = 8,  eventID = 797, sync = true }, --三重
-            { time = 25, eventID = 795, sync = true }, --食腐
-            { time = 13, eventID = 798, sync = true }, --反刍
-            { time = 45, eventID = 795, sync = true }, --食腐
+            { time = 8,  eventID = 797, sync = true },
+            { time = 25, eventID = 795, sync = true },
+            { time = 13, eventID = 798, sync = true },
+            { time = 45, eventID = 795, sync = true },
             { time = 23, eventID = 899, sync = true },
-            { time = 24, eventID = 797, },             --三重
+            { time = 24, eventID = 797, },
 
         },
         eventActions = {
@@ -624,7 +624,7 @@ local encounterTriggers = {
 
 
     [3457] = {
-        trigger = TRIGGER_AI, -- [扭缠盘蛇]
+        trigger = TRIGGER_AI,
         aiStateMachine = {
             initialPhase = "NONE",
             phases = {
@@ -687,7 +687,7 @@ local encounterTriggers = {
 
 
     [3458] = {
-        trigger = TRIGGER_AI, -- [尾王]
+        trigger = TRIGGER_AI,
         durationRules = {
             { time = 36, eventID = 821, sync = true },
             { time = 30, eventID = 824, sync = true },

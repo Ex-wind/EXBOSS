@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -26,9 +26,9 @@ local C = {
         height = 34,
         titleFontSizes = { ExwindTools.GUIMetrics.font.exboss.navigationTitle, ExwindTools.GUIMetrics.font.title, ExwindTools.GUIMetrics.font.exboss.previewText, ExwindTools.GUIMetrics.font.text },
     },
-    -- 右侧技能卡片列表最多两行（按实际行数缩，见 ApplyBossRightPanelLayout）；更多技能只在列表内部滚动。
-    -- 原型右侧技能导航是 5 列 × 2 行；字号与图标需要在实机缩放下仍然清楚。
-    -- 页面高度始终取宿主实际可用高度，不把原型的 1050px 画布写回游戏窗口。
+
+
+
     SPELL_LIST_HEIGHT = 72,
     SPELL_DETAIL_HEIGHT = 148,
     SPELL_LIST_TOP_INSET = 6,
@@ -68,12 +68,12 @@ local C = {
     MAP_ICON_RENDER_OVERRIDES = {},
 }
 
--- [页面边界：Boss 主页面]
--- C 中的卡片几何可由共享规范承接，但事件/extra/副本/首领的业务顺序、稳定选择身份与两行视口语义禁止修改。
--- 普通技能、encounter extra、DungeonCommon 三种详情共享同一右侧宿主；不得为迁移复制宿主或新增第二套选择状态。
 
--- Boss 法术编辑器会在切换技能后复用 V2 控件，因此语音标签不能只在
--- 布局里写一次 items；每次绑定到新法术时都要重新取目录并写回控件。
+
+
+
+
+
 function Page.GetVoiceLabelDropdownItems()
     local catalog = ExBoss and ExBoss.Voice and ExBoss.Voice.LabelCatalog
     if type(catalog) == "table" and type(catalog.GetDropdownItems) == "function" then
@@ -137,7 +137,7 @@ local function GetLocalizedDBName(meta, locale)
     return nil
 end
 
--- 名称统一从 EXDB 获取；没有资料时仅显示原始数据名称。
+
 local function ResolveLocalizedDisplayName(rawName, fallbackName, _, _, encounterID, mapID)
     local locale = GetEffectiveDisplayLocale()
     local EXDB = _G.EXDB or (ExwindTools and ExwindTools.DB_Static) or nil
@@ -178,8 +178,8 @@ local selectedEventID
 local selectedExtraKey
 local selectedBossCommonSettings
 local STATE = {
-    -- Render 和同帧的外部 RefreshSpellUI 都可能排入 After(0)。只允许当前
-    -- 页面实例的回调继续，避免切 Tab 后旧回调在重开页面上重复重建卡片。
+
+
     pageRenderGeneration = 0,
     buildToken = 0,
     bossBuildToken = 0,
@@ -192,8 +192,8 @@ local STATE = {
     voicePreviewGeneration = 0,
     spellTextPersistTokens = {},
     spellTextFormState = {},
-    -- 文本控件会同时触发防抖、失焦和 Enter；以草稿版本去重，确保一个实际
-    -- 输入只提交一次。该版本只属于当前编辑上下文，切技能后立即失效。
+
+
     spellTextDraftRevision = 0,
     spellTextCommittedRevision = 0,
     spellTextContextRevision = nil,
@@ -201,12 +201,12 @@ local STATE = {
     spellTextContextConfigID = nil,
     spellTextContextSlotKey = nil,
     spellSettingsMounted = false,
-    -- 当前法术的纯内存控件状态；它只承载正在显示的字段，不能作为
-    -- 配置快照或持久化中间层。
+
+
     spellEditorDraft = nil,
     currentSpellSlotKey = nil,
-    -- Boss 右侧编辑器是异步渲染的。临时表单必须明确归属到一次加载，
-    -- 不能在隐藏页面或切换职责/专精后写入新的配置目标。
+
+
     spellEditorRevision = 0,
     spellEditorContext = nil,
 }
@@ -461,8 +461,8 @@ local function ClearSpellEditorTransientState()
     end
 end
 
--- 此函数只清理 Boss 页表单的内存状态，绝不改动任何持久配置。
--- 新上下文必须完成 BuildSpellEditorDraftFromSelectedSpell 后才能再次写入。
+
+
 local function InvalidateSpellEditorContext()
     if Page.Extras then Page.Extras:Hide() end
     if CancelVoiceSequencePreview then CancelVoiceSequencePreview() end
@@ -514,10 +514,10 @@ local function EnsureSpellTextInputPersistHooks()
                 end
                 ScheduleSpellTextPersist(key)
             end)
-            -- 这两个焦点槽位里有 Core 的输入框画器（HookScript 挂的，与业务脚本
-            -- 同在一个 extrinsic 槽位）。SetScript 会把画器一起清掉，所以先走
-            -- ClearControlScript 丢掉该槽位的安装记录，写完业务脚本后再调一次
-            -- ApplyControlAppearance 把画器补回来；顺序不能颠倒。
+
+
+
+
             EXUI:ClearControlScript(widget, "OnEditFocusGained")
             EXUI:ClearControlScript(widget, "OnEditFocusLost")
             widget:SetScript("OnEditFocusGained", function(self)
@@ -537,7 +537,7 @@ local function EnsureSpellTextInputPersistHooks()
                 CancelPendingSpellTextPersist(key)
                 CommitSpellTextFormState(key)
             end)
-            -- 两个焦点槽位已写好业务脚本，这里把 Core 画器装回去。
+
             EXUI:ApplyControlAppearance(widget)
             widget:SetScript("OnEnterPressed", function(self)
                 local text = GetWidgetEditText(self)
@@ -563,8 +563,8 @@ end
 local function RunSilentSpellSettingsPopulate(fn)
     STATE.suspendSpellSettingPersist = true
     if coroutine.running() then
-        -- 协程内不能跨 pcall 边界 yield（Lua 5.1 限制）
-        -- 错误由分帧任务交给 geterrorhandler()
+
+
         fn()
         STATE.suspendSpellSettingPersist = false
     else
@@ -576,7 +576,7 @@ local function RunSilentSpellSettingsPopulate(fn)
     end
 end
 
--- 该 key 用于 V2 编辑字段通知；持久化由当前技能身份的 owner 负责。
+
 SETTINGS.EDITOR_KEY = "ExBoss.BossPage.SpellEditor"
 SETTINGS.DEFAULTS = {
     enabled = true,
@@ -634,7 +634,7 @@ SETTINGS.DEFAULTS = {
     targetAlertStartLSM = "",
     targetAlertStartPath = "",
     targetAlertStartTtsText = "",
-    -- 旧配置未保存该字段时保持原本「选择音效即播放」的行为。
+
     targetAlertVoiceEnabled = true,
     targetAlertTankEnabled = false,
     targetAlertRingEnabled = false,
@@ -643,7 +643,7 @@ SETTINGS.DEFAULTS = {
     targetAlertStealthEnabledV2 = false,
 }
 
--- BOSS页面法术卡片右侧 被点名提示 图标测试（按 eventID）
+
 ExBoss.TargetAlert = ExBoss.TargetAlert or {}
 ExBoss.TargetAlert.SupportedBossEventIDs = {
     [298] = true,
@@ -667,9 +667,9 @@ end
 local SETTINGS_LAYOUT = {}
 
 
--- 固定使用你确认的映射（EncounterEventIconmask）
--- 1 Deadly, 2 Enrage, 4 Bleed, 8 Magic, 16 Disease, 32 Curse, 64 Poison,
--- 128 Tank, 256 Healer, 512 Dps
+
+
+
 local ALERT_FLAG_DEFS = {
     {
         name = "deadly",
@@ -750,9 +750,9 @@ local function GetRuntimeEventConfig(eventID, slotKey)
     return nil
 end
 
--- V2 writes its display state before Core dispatches the module refresh. This
--- state belongs only to the current controls; it is never a configuration
--- snapshot and is immediately persisted through the current Runtime path.
+
+
+
 local SPELL_DRAFT_FIELDS = {
     enabled = true, centralEnabled = true, centralLead = true, centralText = true,
     countdownEnabled = true, tr2CountdownLead = true, preAlertText = true,
@@ -791,9 +791,9 @@ local function GetColorSchemeModule()
     return ExBoss and ExBoss.Voice and ExBoss.Voice.ColorSchemes
 end
 
-local GetCurrentSpellSlotKey -- 定义在下方，颜色读取要先用到
+local GetCurrentSpellSlotKey
 
--- slotKey 由调用方传入：卡片分帧任务早于右侧面板赋值 currentSpellSlotKey，不能读它。
+
 local function ResolveVoiceEventBorderColor(eventID, slotKey)
     local function ClampColor(v, fallback)
         local n = tonumber(v)
@@ -991,7 +991,7 @@ local function GetTimelineModeDB()
     if _G.EXBossData and _G.EXBossData.GetTimelineModeDB then
         return _G.EXBossData.GetTimelineModeDB()
     end
-    -- 兜底：EXBossData 未加载时回退到 EXBOSS12S2
+
     EXBOSS12S2 = EXBOSS12S2 or {}
     EXBOSS12S2.timer = EXBOSS12S2.timer or {}
     EXBOSS12S2.timer.timelineMode = EXBOSS12S2.timer.timelineMode or {}
@@ -1085,7 +1085,7 @@ local function GetModeDisplay(mode)
     return L["自动"]
 end
 
--- 页面分帧任务的每帧预算（毫秒）。
+
 local FRAME_TASK_BUDGET_MS = 6
 
 local _eventDataCache
@@ -1198,7 +1198,7 @@ local function NormalizeMapBosses(mapRow, bosses)
         if type(bossRow) == "table" then
             local row = DeepCopyShallow(bossRow)
             row.encounterID = tonumber(row.encounterID) or tonumber(bossKey)
-            row._rawName = row.name or row.bossName -- 保留原始名用于 key 和 bosses 匹配
+            row._rawName = row.name or row.bossName
             row.name = ResolveLocalizedDisplayName(
                 row.name or row.bossName or (row.encounterID and (L["首领 "] .. tostring(row.encounterID))) or L["未知首领"],
                 row.zhCN,
@@ -1382,7 +1382,7 @@ local function GetMapShortDisplayName(mapID)
     if id and EXDB and EXDB.InstanceNoteByMapID then
         local meta = EXDB.InstanceNoteByMapID[id]
         if meta then
-            -- 仅 zhCN/enUS 有既有短名；其余语言必须显示自己的完整本地化名称。
+
             if locale ~= "zhCN" and locale ~= "enUS" then
                 return GetMapDisplayName(id)
             end
@@ -1469,7 +1469,7 @@ local function HasFlag(value, bitMask)
     if bit and bit.band then
         return bit.band(v, b) ~= 0
     end
-    -- Power-of-two fallback.
+
     return (v % (b * 2)) >= b
 end
 
@@ -1593,7 +1593,7 @@ local function ColorDistanceSq(r1, g1, b1, r2, g2, b2)
 end
 
 local function ResolvePrimaryAlertIconSourceByBorder(eventID, borderR, borderG, borderB)
-    local iconKind = nil -- "tank" | "heal" | "target" | "deadly"
+    local iconKind = nil
     local CS = GetColorSchemeModule()
     local colorCfg = GetVoiceEventColorConfig(eventID)
 
@@ -1648,7 +1648,7 @@ local function ResolvePrimaryAlertIconSourceByBorder(eventID, borderR, borderG, 
                 bestKey = key
             end
         end
-        -- 只在足够接近三种方案色时才给图标，避免误判普通回退色。
+
         if bestDist <= 0.04 and bestKey then
             if bestKey == "tank" then
                 iconKind = "tank"
@@ -1843,16 +1843,16 @@ GetCurrentSpellSlotKey = function()
     if not (cfg and type(cfg.GetRuntimeSlotForScene) == "function") then
         return nil
     end
-    -- Map UI 分类使用 `dungeon` / `raid`；配置合同使用 `mplus` / `raid`。
-    -- 不能把 dungeon 直接交给 Boss Store：它没有 dungeon_* 槽位，会让
-    -- M+ event 读取返回 nil，继而跳过完整编辑 V2。
+
+
+
     local category = GetMapCategoryKey(GetCurrentMapInfo()) == "raid" and "raid" or "mplus"
     return cfg:GetRuntimeSlotForScene(category)
 end
 
 function Page:GetCurrentDungeonOptionsDB(dungeonKey)
     local slotKey = GetCurrentSpellSlotKey()
-    -- Aura 页面使用当前 Runtime 的单一配置；这里仅保留 slot 供页面识别。
+
     return nil, slotKey
 end
 
@@ -2208,7 +2208,7 @@ RefreshSpellDetailHeaderLayout = function()
     end
 end
 
--- [混合函数边界] 这里仅 SetPoint/尺寸属于可迁移布局；描述区边界、共享 V2 宿主和滚动层级禁止改义。
+
 local function SyncBossRightViewport()
     if not (UI.rightViewport and UI.rightRoot) then return end
     local viewport = UI.rightViewport
@@ -2223,9 +2223,9 @@ end
 local function ApplyBossRightPanelLayout()
     SyncBossRightViewport()
     if not (UI.rightRoot and UI.spellSettingsFrame) then return end
-    -- 列表高度按实际卡片行数算，最多两行（更多在列表内滚动）；只有一行时不再空出第二行。
+
     local rows = math.min(2, math.max(1, math.ceil((STATE.spellCardCount or 0) / C.SPELL_CARD.cols)))
-    -- 末尾 +2：卡片边框按像素对齐会外扩不到 1 像素，列表正好等高时最后一行底边被裁掉。
+
     local listHeight = rows * C.SPELL_CARD.height + (rows - 1) * C.SPELL_CARD.gapY + 2
     UI.spellScrollFrame:ClearAllPoints()
     UI.spellScrollFrame:SetPoint("TOPLEFT", UI.rightRoot, "TOPLEFT", 16, -C.SPELL_LIST_TOP_INSET)
@@ -2237,8 +2237,8 @@ local function ApplyBossRightPanelLayout()
     if UI.spellSummaryEnableHost then
         UI.spellSummaryEnableHost:SetPoint("BOTTOMLEFT", UI.spellDetailHeader, "BOTTOMLEFT", 8, 7)
     end
-    -- V2 页顶留白 12 加卡片节标题上方 16 已在设置区内，这里上移 18，让节标题离详情卡约 10。
-    -- 重叠的是节标题上方的透明区；详情卡层级抬到设置区之上，ON/OFF 仍可点。
+
+
     UI.spellSettingsFrame:SetPoint("TOPLEFT", UI.spellDetailHeader, "BOTTOMLEFT", 0, 18)
     UI.spellSettingsFrame:SetPoint("BOTTOMRIGHT", UI.rightRoot, "BOTTOMRIGHT", -16, 0)
     local settingsLevel = UI.spellSettingsFrame:GetFrameLevel() or 1
@@ -2248,9 +2248,9 @@ local function ApplyBossRightPanelLayout()
 end
 
 
--- 普通字段直接声明真实编辑字段，提交仍由当前技能身份的唯一 owner 处理。
--- 四张卡全部是 Core 标准行：勾选标签行（toggle = 原有开关字段）、多选 / 单选分段、连体声音选择；
--- 只有语音时间轴是登记过的自定义件。
+
+
+
 local function BuildSpellSettingsLayout()
     local function Field(key, kind, extra)
         local node = { kind="control", id=key, path=key, controlType=kind }
@@ -2300,7 +2300,7 @@ local function BuildSpellSettingsLayout()
                 Field("tr2CountdownLead", "segment", { options=leadOptions }),
             }),
             Setting("countdownNameRow", L["播放名称"], "tr2PlayTextEnabled", { Sound("tr2") }),
-            -- 时间轴直接放卡片里铺满整行；▶ 试听按钮在组件内部右下角（普通页卡片不能直接放按钮）。
+
             { kind="component", id="voiceTimeline", ref="voiceTimeline", custom="EXBoss.VoiceTimeline" },
         }},
         { kind="card", id="target", title=L["被点名提示"], row=2, column=2, children={
@@ -2336,7 +2336,7 @@ local function UpdateSpellDetailHeader(spellName, spellIdentifier, eventID, spel
     UI.spellDetailIcon:Show()
     if UI.spellDetailIconBorder then UI.spellDetailIconBorder:Show() end
     UI.spellDetailTitle:SetText(safeName)
-    -- 详情标题只保留法术名称；分类/警告图标仍保留在上方技能列表中。
+
     UI.spellDetailMeta:SetText("")
     UI.spellDetailMeta:Hide()
     local castValue = summaryCast ~= "" and summaryCast or "—"
@@ -2380,8 +2380,8 @@ local function SetSpellDetailHeaderEmpty(message)
     UI.spellDetailHeader:SetHeight(C.SPELL_DETAIL_HEIGHT)
 end
 
--- 副本通用设置没有“法术卡片 + 描述卡”这一层级：右侧只保留一块 V2 容器。
--- [共享宿主边界] 三模式共用同一设置容器，title/scroll 显隐和 DungeonCommon 释放顺序保持现状。
+
+
 local function SetRightSettingsPresentation(isDungeonCommon)
     if not (UI.rightRoot and UI.spellSettingsFrame and UI.spellDetailHeader
             and UI.spellSettingsScroll and UI.spellScrollFrame) then
@@ -2403,8 +2403,8 @@ local function SetRightSettingsPresentation(isDungeonCommon)
         UI.spellScrollFrame:Hide()
         if UI.titleControlHost then UI.titleControlHost:Hide() end
         UI.spellSettingsScroll:ClearAllPoints()
-        -- V2 页顶留白 12 与首个卡片节标题上方 16 已在页内；滚动区上提 30，让首个标题离顶约 6，
-        -- 与普通技能页的技能卡片列表一致。上提部分超出右侧视口，由视口裁掉。
+
+
         UI.spellSettingsScroll:SetPoint("TOPLEFT", UI.spellSettingsFrame, "TOPLEFT", 8, 30)
         UI.spellSettingsScroll:SetPoint("BOTTOMRIGHT", UI.spellSettingsFrame, "BOTTOMRIGHT", -8, 8)
     else
@@ -2444,8 +2444,8 @@ BuildSpellEditorDraftFromSelectedSpell = function(expectedRevision)
     local configID = cfg and cfg.GetSelectedUser and cfg:GetSelectedUser(slotKey) or ""
     local voiceCfg = GetEventVoiceConfig(eventID, slotKey)
 
-    -- V2 的控件回调在首次创建时绑定到这个 table。切技能时保持 table
-    -- identity、仅原地替换字段，才能复用控件而不把输入写回上一技能。
+
+
     local boundDraft = STATE.spellSettingsMounted and STATE.spellEditorDraft or nil
     local draft = DeepCopy(SETTINGS.DEFAULTS)
     if type(draft) ~= "table" then return end
@@ -2774,7 +2774,7 @@ local function AcquireMapTab()
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
 
-    -- 按钮本体不再画外框；只有放大的副本图标拥有独立边框。
+
     b.iconFrame = CreateFrame("Frame", nil, b, "BackdropTemplate")
     EXUI:SetControlSurface(b.iconFrame, 10, GC.input, GC.panelBorder)
     b.iconFrame:SetSize(70, 70)
@@ -2827,8 +2827,8 @@ local function ReleaseBossCards()
     wipe(CARD_CACHE.activeBossCards)
 end
 
--- PlayerModel has no Texture mask API. Cover only its corner pixels with
--- the exact opaque navigation surface color; the original model stays intact.
+
+
 local function PaintBossNavigationSurface(card, red, green, blue, alpha, borderColor)
     local baseR, baseG, baseB = GC.panel[1], GC.panel[2], GC.panel[3]
     local parent = UI.leftRoot and UI.leftRoot:GetParent()
@@ -2855,14 +2855,14 @@ local function CreateBossPortraitCornerCover(card)
     cover:EnableMouse(false)
     card.portraitCornerCover = cover
     card.portraitCornerTextures = {}
-    -- PlayerModel 没有纹理 mask API，只能遮角。提高半径与分段数，避免旧版
-    -- 8 段遮角产生肉眼可见的折线；这不会改动模型或 Boss 选择逻辑。
+
+
     local radius, bands = 10, 24
     local bandHeight = radius / bands
     for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         local fromTop = corner == "TOPLEFT" or corner == "TOPRIGHT"
         for index = 1, bands do
-            -- Use the outer edge so each band fully covers the corner outside the curve.
+
             local y = (index - 1) * bandHeight
             local width = radius - math.sqrt(radius * radius - (radius - y) * (radius - y))
             local texture = EXUI:CreateVisualTexture(cover, EXBORDERFRAME)
@@ -2899,22 +2899,22 @@ local function AcquireBossCard()
     b.noPortraitText:SetText(L["无动态头像"])
     b.noPortraitText:Hide()
 
-    -- 用户 2026-10-05 第五批第 64 项：「光环语音」行原来只在首领缩略图那块空位
-    -- 里放一个裸耳机图标，没有缩略图那样的承载面，和同一列表里的首领行不搭。
-    -- 这里补一块与缩略图同槽位、同圆角角色（GUIMetrics.radius.card，与
-    -- PaintBossNavigationSurface 的遮角半径一致）的 subcard 底板，图标画在它上面。
+
+
+
+
     b.auraIconTile = CreateFrame("Frame", nil, b, "BackdropTemplate")
     b.auraIconTile:SetAllPoints(b.creature)
-    -- 必须高于 CreateBossPortraitCornerCover 的遮角层（creature + 1 = 卡片 + 4），
-    -- 否则遮角纹理会把底板的圆角描边盖掉。
+
+
     b.auraIconTile:SetFrameLevel(b:GetFrameLevel() + 5)
     b.auraIconTile:EnableMouse(false)
     EXUI:SetControlSurface(b.auraIconTile, ExwindTools.GUIMetrics.radius.card,
         GC.subcard, GC.subcardBorder)
     b.auraIconTile:Hide()
 
-    -- FontString/Texture 必须和底板共用同一个 Frame owner：绘制层不会从父卡片
-    -- 跨到子 Frame 的表面纹理之上（与下面 detailBadge 同一条约束）。
+
+
     b.auraIcon = EXUI:CreateVisualTexture(b.auraIconTile, EXBORDERFRAME)
     b.auraIcon:SetTexture(EXUI:GetIcon("headphones"))
     b.auraIcon:SetSize(30, 30)
@@ -2936,8 +2936,8 @@ local function AcquireBossCard()
     b.detailBadge:EnableMouse(false)
     EXUI:SetControlSurface(b.detailBadge, 4, GC.panel, GC.cardBorder)
 
-    -- FontString must share the badge's Frame owner: draw layers cannot cross
-    -- from the parent card over a child Frame's surface textures.
+
+
     b.detailText = EXUI:CreateVisualFontString(b.detailBadge, EXFONTFRAME, "GameFontDisableSmall")
     b.detailText:SetPoint("CENTER", b.detailBadge, "CENTER", 0, 0)
     b.detailText:SetJustifyH("CENTER")
@@ -2977,8 +2977,8 @@ local function AcquireSpellCard()
     card = CreateFrame("Button", nil, UI.spellScrollChild, "BackdropTemplate")
     EXUI:SetControlSurface(card, 4, GC.card, GC.panelBorder)
 
-    -- 选中内环：技能卡的外框一圈已经被业务分类色占用（GUI-03 不统一），
-    -- 所以 Core 公共选中外观画在外框内侧 1 像素处的这一层上，底色与外框分类色都不动。
+
+
     card.selectionRing = CreateFrame("Frame", nil, card)
     card.selectionRing:EnableMouse(false)
     card.selectionRing:SetFrameLevel(card:GetFrameLevel() + 1)
@@ -3082,7 +3082,7 @@ local function DisableVerticalScroll(scrollFrame)
     end
 end
 
--- [混合函数边界] EnsureUI 内只可迁移 frame/card/list 的创建外观、SetPoint/SetSize；所有 OnClick、选择身份、异步 token、池 acquire/release 禁止修改。
+
 local function EnsureUI(leftFrame, contentFrame)
     if UI.leftRoot and UI.rightRoot then return end
 
@@ -3137,7 +3137,7 @@ local function EnsureUI(leftFrame, contentFrame)
     mapTitle:SetFont(ExwindTools.MAIN_FONT, ExwindTools.GUIMetrics.font.text, "")
     mapTitle:Hide()
 
-    -- 副本选择固定两排八项，不建立滚动视口或滚动条。
+
     UI.mapScrollFrame = CreateFrame("Frame", nil, UI.leftRoot)
     UI.mapScrollFrame:SetClipsChildren(true)
     if UI.seasonDropdown then
@@ -3213,7 +3213,7 @@ local function EnsureUI(leftFrame, contentFrame)
 
     EXUI = ExwindTools.UI
     if not UI.titleControlHost then
-        -- 创建时先附在右侧根；spellDetailHeader 建好后再移入其右上角。
+
         UI.titleControlHost = CreateFrame("Frame", nil, UI.rightRoot)
         UI.titleControlHost:SetSize(420, 26)
 
@@ -3368,7 +3368,7 @@ local function EnsureUI(leftFrame, contentFrame)
     UI.spellSummaryEnableHost:SetPoint("BOTTOMLEFT", UI.spellDetailHeader, "BOTTOMLEFT", 8, 7)
     UI.spellSummaryEnableHost:Hide()
 
-    -- 触发模式与测试按钮属于摘要第二行，和射程/施法信息并列。
+
     if UI.titleControlHost then
         UI.titleControlHost:SetParent(UI.spellDetailHeader)
         UI.titleControlHost:ClearAllPoints()
@@ -3439,7 +3439,7 @@ local function EnsureUI(leftFrame, contentFrame)
     UI.spellDetailSpellIDChip, UI.spellDetailSpellIDValue = CreateDetailIDChip("Spell ID")
     UI.spellDetailEventIDChip, UI.spellDetailEventIDValue = CreateDetailIDChip("Event ID")
 
-    -- 描述卡固定高度，长描述在卡片内部滚动。
+
     UI.spellDetailBodyScroll = CreateFrame("ScrollFrame", nil, UI.spellDetailHeader, "ScrollFrameTemplate")
     if ExBoss.UI and ExBoss.UI.ApplyModernScrollBarSkin then
         ExBoss.UI.ApplyModernScrollBarSkin(UI.spellDetailBodyScroll)
@@ -3758,13 +3758,13 @@ local function RelayoutBossNavigation()
     UI.bossScrollContent:SetHeight(math.max(1, y + 2))
 end
 
--- Reflow existing frames only: no selection, editor rebuild, or data refresh.
+
 function Page:RelayoutPrototype()
     if not (Page._visible and UI.rightRoot and UI.spellScrollChild) then return end
     SyncScrollChildWidth()
     RelayoutMapNavigation()
     RelayoutBossNavigation()
-    -- DungeonCommon owns the full-height host while this existing flag is set.
+
     if UI.rightPanelSingleSettings == true then return end
     ApplyBossRightPanelLayout()
     local width = math.max(1, UI.spellScrollChild:GetWidth())
@@ -3816,8 +3816,8 @@ end
 
 SetWidgetUsable = function(widget, enabled)
     if not widget then return end
-    -- 按用户要求：禁止通过“变灰/禁用”反馈不可用状态
-    -- 这里统一保持可见、可点、全亮，仅由上层控制显示/隐藏
+
+
     widget:SetAlpha(1)
 
     if widget.checkbox and widget.checkbox.Enable then
@@ -3882,13 +3882,13 @@ local function SetWidgetInteractable(widget, enabled)
     end
 end
 
--- 复选框标签在自己的 V2 标签列内换行，由共享呈现测量行高。
--- 保留原 Tooltip 宽度判断与事件脚本，不改变控件及配置行为。
+
+
 local function ApplyBossSettingsLabelSafety(widgets)
     if type(widgets) ~= "table" then return end
-    -- 标签几何（锚点与换行）与原实现完全相同，只是提成函数：下面补装 Core 画器时
-    -- 必须经过 ApplyControlAppearance，而它会按公共规则重排 checkbox 标签，所以画器
-    -- 装回之后要再按本页规则施加一次同样的几何，数值与原来一致。
+
+
+
     local function ApplyBossSettingsCheckboxLabelGeometry(widget, label)
         label:ClearAllPoints()
         label:SetPoint("LEFT", widget.checkbox, "RIGHT", 7, 0)
@@ -3908,10 +3908,10 @@ local function ApplyBossSettingsLabelSafety(widgets)
             local availableWidth = math.max(18, (widget:GetWidth() or 0) - 37)
             local truncated = label.GetUnboundedStringWidth
                 and (label:GetUnboundedStringWidth() or 0) > availableWidth
-            -- checkbox 的 OnLeave 槽位上有 Core 的 pressed 画器（HookScript 挂的，
-            -- 与业务脚本同在一个 extrinsic 槽位），SetScript 会把它一起清掉。
-            -- 两支都先走 ClearControlScript 丢掉该槽位的安装记录，写完业务脚本后
-            -- 再调一次 ApplyControlAppearance 把画器补回来；顺序不能颠倒。
+
+
+
+
             EXUI:ClearControlScript(widget.checkbox, "OnEnter")
             EXUI:ClearControlScript(widget.checkbox, "OnLeave")
             if truncated then
@@ -4141,9 +4141,9 @@ RefreshVoicePreviewDisplay = function()
     end
 end
 
--- 序列预览播的是一串 C_Timer.After，没有单一声音句柄，用不了 RunSoundPreview；
--- 播放态只能由调用方用 SetSoundPreviewPlaying 告知公共试听按钮。只改外观，不碰播放。
--- 挂在 Page 上而不是新增顶层 local：本文件已贴着 Lua 5.1 主函数 200 个 local 的上限。
+
+
+
 function Page._SetVoiceSequencePreviewPlaying(playing)
     local button = UI.voicePreviewTimeline and UI.voicePreviewTimeline.playButton
     if button then
@@ -4189,8 +4189,8 @@ StartVoiceSequencePreview = function()
         return
     end
     Page._SetVoiceSequencePreviewPlaying(true)
-    -- 序列正常走完：Core 不知道这串计时器何时结束，必须由本页收回播放态。
-    -- 本次之后又点了播放／被取消时 generation 已变，这里不再回写。
+
+
     C_Timer.After(lastDelay, function()
         if generation ~= STATE.voicePreviewGeneration then
             return
@@ -4224,9 +4224,9 @@ local function ReleaseSpellSettingsCardSession()
     STATE.spellSettingsMounted = false
 end
 
--- 特殊业务控件独立持有租约；页面和普通字段由原生 V2 负责布局与回读。
--- 技能头的 ON/OFF 属于技能头（自定义区），不进 V2 声明：同一个开关常驻技能头，
--- 每次挂载换绑到当前技能草稿，写值仍走 V2 binding → NotifyModuleValueChanged。
+
+
+
 function Page._BindSpellSummarySwitch(mdb)
     local host = UI.spellSummaryEnableHost
     if not host then return end
@@ -4275,7 +4275,7 @@ function Page._BuildSpellSettingsOwner(mdb)
             end
         end
     end
-    -- 声音选择的 ▶：由本页播放，并让 Core 的试听按钮显示播放状态。
+
     owner.options = {}
     for index = 0, 2 do
         owner.options["sound.tr" .. index] = { onTest = function(_, button)
@@ -4291,7 +4291,7 @@ function Page._BuildSpellSettingsOwner(mdb)
         mount=function(host,context)
             ExwindFactory:InitCompositePool("ExBossVoicePreviewTimeline")
             local timeline = ExwindFactory:AcquireCompositeHost("ExBossVoicePreviewTimeline",host)
-            -- 池里取出时宽为 0，V2 以挂载时的宽作自然宽；先给声音选择器的宽，布局时再铺满。
+
             timeline:SetWidth(ExwindTools.GUIMetrics.settings.soundSelectorWidth)
             timeline:SetFrameLevel((host:GetFrameLevel() or 1) + 3)
             if not timeline.nodes then
@@ -4332,7 +4332,7 @@ function Page._BuildSpellSettingsOwner(mdb)
                 self._layoutBusy = true
                 local count = 7
                 local width = math.max(1, self:GetWidth() or 1)
-                -- 右下角只为试听按钮保留轴线空间；上方名称仍可使用完整宽度。
+
                 local axisWidth = math.max(1, width - 38)
                 local slotWidth = axisWidth / count
                 local occupied = {}
@@ -4349,8 +4349,8 @@ function Page._BuildSpellSettingsOwner(mdb)
                     end
                 end
 
-                -- 名称与倒数数字共用同一条内容行。名称优先按真实内容宽度排布，
-                -- 相邻触发项才在同一行内收窄并换行，不再拆成上下两条轨道。
+
+
                 local placements, rowHeight = {}, 32
                 for position, item in ipairs(occupied) do
                     local node = item.node
@@ -4410,7 +4410,7 @@ function Page._BuildSpellSettingsOwner(mdb)
                     node.valueHost:Show()
                 end
 
-                local axisTop = rowHeight + 16 -- 上方留白 6，与左右、下方一致
+                local axisTop = rowHeight + 16
                 self.axis:ClearAllPoints()
                 self.axis:SetPoint("TOPLEFT", self, "TOPLEFT", slotWidth / 2, -axisTop)
                 self.axis:SetPoint("TOPRIGHT", self, "TOPRIGHT",
@@ -4475,7 +4475,7 @@ local function ApplySpellSettingsPreviewAppearance(session)
     end
 end
 
--- [三模式边界] 这里只允许各模式完成后的宿主尺寸/reflow 接线；revision/context、extra isCurrent、DungeonCommon Hide/Render 和普通 draft 绑定禁止修改。
+
 local function RefreshSpellSettingsPanel(expectedRevision)
     if expectedRevision ~= nil and expectedRevision ~= STATE.spellEditorRevision then
         return
@@ -4485,8 +4485,8 @@ local function RefreshSpellSettingsPanel(expectedRevision)
     end
 
     if Page.Extras then Page.Extras:Hide() end
-    -- 普通技能之间切换（含跨首领/副本）不释放 V2 会话：草稿表保持同一张，
-    -- 由 RebindSpellSettings 原地换数据并 Refresh；写回仍由 spellEditorContext 守卫。
+
+
     if selectedBossCommonSettings or selectedExtraKey then
         ReleaseSpellSettingsCardSession()
     end
@@ -4498,7 +4498,7 @@ local function RefreshSpellSettingsPanel(expectedRevision)
             SetRightSettingsPresentation(true)
             UI.spellSettingsEmptyText:Hide()
             UI.spellSettingsScroll:SetVerticalScroll(0)
-            -- 先交还普通技能会话，再挂副本通用区域，复用标记与租约一并清理。
+
             STATE.spellSettingsMounted = false
             ReleaseSpellSettingsCardSession()
             if common:Render(UI.spellSettingsChild) then
@@ -4508,8 +4508,8 @@ local function RefreshSpellSettingsPanel(expectedRevision)
         selectedBossCommonSettings = nil
     end
 
-    -- 退出副本通用设置后，先卸载它的独立覆盖层，再恢复 Boss 的标准 V2。
-    -- 否则 Aura/BUFF 行仍会留在同一块右侧区域上方。
+
+
     if Page.DungeonCommon and Page.DungeonCommon.Hide then
         Page.DungeonCommon:Hide()
     end
@@ -4573,8 +4573,8 @@ local function RefreshSpellSettingsPanel(expectedRevision)
         return
     end
 
-    -- 右侧普通事件设置区在渲染时就固定绑定当前编辑槽位。
-    -- 后续即使 RoleKey 变化或 UI 分帧刷新，也只能写回这个槽位。
+
+
     STATE.currentSpellSlotKey = GetCurrentSpellSlotKey()
 
     local spellIdentifier = GetEventSpellIdentifier(event)
@@ -4626,10 +4626,10 @@ local function RefreshSpellSettingsPanel(expectedRevision)
 end
 
 local function ScheduleRefreshSpellSettingsPanel()
-    -- 取消旧协程前先复位 flag，防止旧协程被丢弃时 flag 卡在 true
+
     STATE.suspendSpellSettingPersist = false
     local revision = STATE.spellEditorRevision
-    -- 副本通用页下一帧同步挂载，释放与新会话在同一次绘制前完成。
+
     if selectedBossCommonSettings then
         EXUI:StopFrameTask("EXBoss_BossPage_SpellSettings")
         C_Timer.After(0, function()
@@ -4644,7 +4644,7 @@ local function ScheduleRefreshSpellSettingsPanel()
     end)
 end
 
--- [业务排序边界] 普通 events 维持源数组顺序，extras 维持 Registry 顺序并追加；迁移只能改变卡片几何/皮肤，不能重排或合并数据。
+
 RefreshSpellCards = function()
     if not UI.spellScrollChild then return end
 
@@ -4662,14 +4662,14 @@ RefreshSpellCards = function()
         selectedBossCommonSettings = nil
     end
     if selectedBossCommonSettings then
-        -- 通用设置直接占满右侧 V2；不再生成一张重复的“副本通用设置”法术卡。
+
         SetRightSettingsPresentation(true)
         UI.spellScrollChild:SetHeight(1)
         ScheduleRefreshSpellSettingsPanel()
         return
     end
-    -- 这里是从“副本通用设置”点击任意 Boss 卡片时最早执行的同步路径。
-    -- 先隐藏并释放通用页，不能等右侧异步设置面板稍后刷新。
+
+
     if Page.DungeonCommon and Page.DungeonCommon.Hide then
         Page.DungeonCommon:Hide()
     end
@@ -4706,7 +4706,7 @@ RefreshSpellCards = function()
     for _, extra in ipairs(registry and registry:GetExtras(encounterID) or {}) do
         entries[#entries + 1] = { _extra = extra }
     end
-    -- 分帧创建前就按完整列表占位，说明卡不跟着已创建的卡片数量上下移动。
+
     STATE.spellCardCount = #entries
     ApplyBossRightPanelLayout()
 
@@ -4811,8 +4811,8 @@ RefreshSpellCards = function()
             local br = Clamp01(self._borderR, 0.35)
             local bg = Clamp01(self._borderG, 0.35)
             local bb = Clamp01(self._borderB, 0.35)
-            -- 选中只描边：底色不随选中改变，只有悬停保留原悬停底；
-            -- 主色描边走内环（外框一圈仍是业务分类色）。
+
+
             local overlay = self._hovered and GC.menuHover
             local fill = GC.card
             if overlay then
@@ -4870,8 +4870,8 @@ RefreshSpellCards = function()
         BuildAsync(entries)
     end)
 
-    -- 右侧设置面板分帧渲染，彻底规避 script ran too long
-    -- 保存目标由 currentSpellSlotKey 决定，不因分帧而改变写入语义
+
+
     ScheduleRefreshSpellSettingsPanel()
 end
 
@@ -4904,7 +4904,7 @@ RefreshBossList = function(resetScroll)
     local function ApplyVisual(self)
         local selected = self._selected
         local hovered = self._hovered
-        -- 悬停抬底；选中走 Core 公共选中外观（底色不随选中改变）。
+
         if hovered then
             PaintBossNavigationSurface(self, unpack(GC.menuHover))
         else
@@ -4912,8 +4912,8 @@ RefreshBossList = function(resetScroll)
         end
         EXUI:PaintSelectCell(self, selected, 10)
         self.nameText:SetTextColor(unpack((selected or hovered) and GC.text or GC.textDim))
-        -- 「光环语音」行的耳机图标跟随本行名称色（常态 textDim、悬停 text、
-        -- 选中 selectedText），原来恒定 GC.text，和同一行的文字状态不一致。
+
+
         if self.auraIcon then
             self.auraIcon:SetVertexColor(self.nameText:GetTextColor())
         end
@@ -4978,8 +4978,8 @@ RefreshBossList = function(resetScroll)
         b._applyVisual = ApplyVisual
         b.index = entry.index
 
-        -- 首领行：名称在上、徽标在下，所以名称顶部对齐（与 AcquireBossCard 的
-        -- 初始锚点一致）。池化卡片可能上一次被用作「光环语音」行，这里复位。
+
+
         b.nameText:ClearAllPoints()
         b.nameText:SetPoint("TOPLEFT", b.creature, "TOPRIGHT", 12, -8)
         b.nameText:SetPoint("RIGHT", b, "RIGHT", -8, 0)
@@ -5055,8 +5055,8 @@ RefreshBossList = function(resetScroll)
         b._selected = selectedBossCommonSettings == true
         b._hovered = false
         b._applyVisual = ApplyVisual
-        -- 本行没有编号徽标，名称若继续顶部对齐会在 66px 高的行里偏上、下方留空；
-        -- 单行内容按垂直居中，和首领行「缩略图 + 文字块」的重心对齐。
+
+
         b.nameText:ClearAllPoints()
         b.nameText:SetPoint("LEFT", b.creature, "RIGHT", 12, 0)
         b.nameText:SetPoint("RIGHT", b, "RIGHT", -8, 0)
@@ -5151,10 +5151,10 @@ RefreshMapTabs = function()
     local function ApplyVisual(self)
         local selected = tonumber(self.mapID) == tonumber(selectedMapID)
         local hovered = self._hovered
-        -- 外层按钮完全透明；选中和 hover 只作用于图标方框。
+
         self:SetBackdropColor(0, 0, 0, 0)
         self:SetBackdropBorderColor(0, 0, 0, 0)
-        -- 选中走 Core 公共选中外观：图标框底色沿用各自原底（未选中 GC.input／悬停时沿用悬停底）。
+
         EXUI:PaintSelectCell(self.iconFrame, selected, 10)
         if selected then
             EXUI:SetControlSurface(self.iconFrame, 10, hovered and GC.secondaryHoverFill or GC.input, GC.transparent)
@@ -5289,7 +5289,7 @@ RefreshSeasonDropdown = function(seasons)
     UI.seasonDropdown:SetText(displayText)
 end
 
--- [页面生命周期边界] Page:Render 内只可迁移 left/right root 几何与内容 reflow；generation guard、选择归一化、异步刷新顺序禁止修改。
+
 function Page:Render(leftFrame, contentFrame)
     if not leftFrame or not contentFrame then return end
     STATE.pageRenderGeneration = STATE.pageRenderGeneration + 1
@@ -5340,7 +5340,7 @@ function Page:Render(leftFrame, contentFrame)
     end)
 end
 
--- [释放边界] 必须保持先作废 revision/token，再释放 V2 与三类池/覆盖层；卡片容器不能重复释放内容或截断 DungeonCommon Hide。
+
 function Page:Hide()
     STATE.pageRenderGeneration = STATE.pageRenderGeneration + 1
     CommitSpellTextFormState()
@@ -5398,10 +5398,10 @@ if not Page._settingsEventsRegistered then
     local function HandleSpellEditorIdentityChanged()
         local wasVisible = (Page._visible == true)
         if wasVisible then
-            -- 页面可见时，旧上下文仍有效，先提交最后一次输入。
+
             CommitSpellTextFormState()
         end
-        -- 隐藏页面没有可提交的编辑器；两种情况都必须丢弃旧临时状态。
+
         InvalidateSpellEditorContext()
         if wasVisible then
             RefreshSpellCards()
@@ -5419,7 +5419,7 @@ if not Page._settingsEventsRegistered then
     Page._settingsEventsRegistered = true
 end
 
--- V2 使用真实编辑字段通知；唯一控制器仍经当前技能身份提交运行配置。
+
 local function RefreshActiveSurfaces(_, changedPath, phase)
     if STATE.suspendSpellSettingPersist or not Page._visible then return end
     if CancelVoiceSequencePreview then CancelVoiceSequencePreview() end
@@ -5434,7 +5434,7 @@ EXUI:RegisterModuleValueController(SETTINGS.EDITOR_KEY, {
     RefreshActiveSurfaces = RefreshActiveSurfaces,
 })
 
--- 供外部（如 Profiles:LoadProfileToCurrent）调用，切换方案后刷新右侧设置区 UI
+
 function Page:RefreshSpellUI()
     if not Page._visible then return end
     local renderGeneration = STATE.pageRenderGeneration
@@ -5447,7 +5447,7 @@ end
 if not Page._eventsRegistered then
     ExwindTools:RegisterEvent("PORTRAITS_UPDATED", "ExBoss.BossPage.Portraits", function()
         if not Page._visible then return end
-        -- 头像事件非常高频，禁止触发整表重建；PlayerModel 会自行刷新贴图。
+
     end)
 
     ExwindTools:RegisterEvent("SPELL_DATA_LOAD_RESULT", "ExBoss.BossPage.SpellCache", function(_, spellID, success)
@@ -5456,8 +5456,8 @@ if not Page._eventsRegistered then
             CARD_CACHE.spellTextCache[spellID] = nil
         end
         if not success then return end
-        -- 副本通用设置的光环行悬停也会请求法术资料；不能因此重建整张右侧设置页，
-        -- 否则虚拟列表会被重新 SetData() 并跳回第 0 行。
+
+
         if Page._visible and not selectedBossCommonSettings and CurrentBossHasSpellID(spellID) then
             QueueSpellUIRefresh(0.10)
         end
@@ -5465,9 +5465,9 @@ if not Page._eventsRegistered then
 
     ExwindTools:RegisterEvent("SPELL_TEXT_UPDATE", "ExBoss.BossPage.SpellText", function()
         wipe(CARD_CACHE.spellTextCache)
-        -- 光环通用页不使用 Boss 法术卡的文本缓存。该事件会随客户端逐步
-        -- 加载法术资料连发；若仍整页刷新，会反复释放并重建 Aura V2，造成
-        -- 闪屏与大量短命投影表。可见行已有静态名称/图标后备，不必为此重渲染。
+
+
+
         if Page._visible and not selectedBossCommonSettings then
             QueueSpellUIRefresh(0.10)
         end

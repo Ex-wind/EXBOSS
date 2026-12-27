@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.ColorSchemes = ExBoss.Voice.ColorSchemes or {}
@@ -6,11 +6,11 @@ local CS = ExBoss.Voice.ColorSchemes
 
 local FIXED_ORDER = { "tank", "heal", "target", "cooldown", "mechanic" }
 local FIXED_DEFAULTS = {
-    tank     = { name = "坦克方案", r = 0xC6/255, g = 0x9B/255, b = 0x6C/255 },  -- #C69B6C
-    heal     = { name = "治疗方案", r = 0x5F/255, g = 0xFF/255, b = 0x9D/255 },  -- #5FFF9D
-    target   = { name = "点名方案", r = 0xFF/255, g = 0x3B/255, b = 0x30/255 },  -- #FF3B30
-    cooldown = { name = "其他方案", r = 1, g = 1, b = 1 },  -- #FFFFFF
-    mechanic = { name = "特殊技能", r = 0xDA/255, g = 0x5B/255, b = 0xFF/255 },  -- #DA5BFF
+    tank     = { name = "坦克方案", r = 0xC6/255, g = 0x9B/255, b = 0x6C/255 },
+    heal     = { name = "治疗方案", r = 0x5F/255, g = 0xFF/255, b = 0x9D/255 },
+    target   = { name = "点名方案", r = 0xFF/255, g = 0x3B/255, b = 0x30/255 },
+    cooldown = { name = "其他方案", r = 1, g = 1, b = 1 },
+    mechanic = { name = "特殊技能", r = 0xDA/255, g = 0x5B/255, b = 0xFF/255 },
 }
 local CUSTOM_KEY = "__custom"
 local EXTRA_CUSTOM_PREFIX = "__extra_custom_"
@@ -108,8 +108,8 @@ function CS.EnsureDB()
             db.colorSchemes[key] = row
         end
         row.name = (type(row.name) == "string" and row.name ~= "") and row.name or def.name
-        -- Upgrade only the old stock grey.  Any distinct player-selected
-        -- colour remains a deliberate user setting.
+
+
         if key == "cooldown" and IsLegacyCooldownColor(row) then
             row.r, row.g, row.b = def.r, def.g, def.b
         else

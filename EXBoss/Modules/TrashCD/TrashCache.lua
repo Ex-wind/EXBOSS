@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.TrashCD = ExBoss.TrashCD or {}
@@ -13,7 +13,7 @@ local NEW_COMBAT_BLOCK_WINDOW = 1.0
 local RECENT_DEAD_WINDOW = 1.0
 local MAX_PENDING = 24
 
--- 仅供排查缓存与预占名额的生命周期；Runtime 未开调试时不会输出。
+
 local function DebugTrace(msg)
     local runtime = ExBoss.TrashCD and ExBoss.TrashCD.Runtime or nil
     if runtime and type(runtime.AppendExternalDebug) == "function" then
@@ -48,7 +48,7 @@ local function NormalizeNameplateUnit(unit)
     return "nameplate" .. index
 end
 
--- 身份一旦由 L2 锁定，即使脱战时排程资料已清空，也仍是可缓存的有效怪物。
+
 local function GetRuntimeNPCID(runtime)
     if type(runtime) ~= "table" then
         return nil
@@ -57,7 +57,7 @@ local function GetRuntimeNPCID(runtime)
     if lockedNPCID then
         return lockedNPCID
     end
-    -- 同场超时得出的暂定身份不是真实身份，不能进入姓名板恢复缓存。
+
     if tonumber(runtime._coPresenceProvisionalNPCID) then
         return nil
     end
@@ -71,8 +71,8 @@ local function ExpirePendingRecovery(row)
     local runtime = type(row.runtimeRef) == "table" and row.runtimeRef or nil
     if runtime then
         runtime._trashCachePendingRecovery = nil
-        -- 缓存已到期且没有恢复：归还活着但失联单位的临时数量预留。
-        -- 已确认死亡的预留由 Population 保持正式消耗，不会归还。
+
+
         local released = false
         if Population and type(Population.ReleaseRuntimeReservation) == "function" then
             released = Population.ReleaseRuntimeReservation(runtime, "trash-cache-expired") == true
@@ -221,7 +221,7 @@ function Mod.OnNameplateRemoved(unit, runtime, cancelFn)
         return false
     end
 
-    -- 脱战后 matchedNPCID 可能已被排程清理；身份锁才是这里的权威回退值。
+
     local npcID = GetRuntimeNPCID(runtime)
     if not npcID then
         return false

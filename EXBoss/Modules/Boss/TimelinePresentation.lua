@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss.Modules = ExBoss.Modules or {}
 ExBoss.Modules.Boss = ExBoss.Modules.Boss or {}
@@ -14,7 +14,7 @@ local SPECIAL_CAST_OBSERVE_WINDOW_AFTER = {
     [106] = 10,
     [296] = 3,
     [308] = 3,
-    -- 2623: 两只 Boss 的实际施法可能较预测时间延后，延长后半段观察窗口。
+
     [889] = 5,
     [890] = 5,
     [894] = 5,
@@ -84,8 +84,8 @@ local function GetRuntimeEvent(eventID)
     if type(runtime) ~= "table" or type(runtime.events) ~= "table" then
         return nil
     end
-    -- Existing profiles can contain either numeric event IDs or string event
-    -- IDs after import.  The runtime reader must accept both representations.
+
+
     return runtime.events[eid] or runtime.events[tostring(eid)]
 end
 
@@ -182,11 +182,11 @@ local function IsBlizzardHintCountdownEnabledByGlobal()
     return general.enableBlizzardHintCountdown == true
 end
 
--- This is deliberately a display-time rule, not an event configuration
--- change.  Tank, DPS, and healer slots may all point at one Author/User
--- configuration, so setting row.enabled = false here would also disable the
--- event when the player later changes back to tank.  TrashCD calls this same
--- predicate for its Excel-backed eventType; do not create a second role rule.
+
+
+
+
+
 function Presentation.ShouldSuppressTankEventForCurrentRole(eventRow)
     if type(eventRow) ~= "table" or eventRow.eventType ~= "坦克" then
         return false
@@ -277,8 +277,8 @@ function Presentation:Resolve(timer, explicitMode)
         out.eventEnabled = false
     end
 
-    -- Only suppress the current display.  Do not write to `row`: the active
-    -- profile can be shared by all three roles.
+
+
     if Presentation.ShouldSuppressTankEventForCurrentRole(encounterRow) then
         out.eventEnabled = false
     end

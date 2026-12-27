@@ -1,5 +1,5 @@
----@diagnostic disable: undefined-global
--- 由 EXBOSSPY/语音工具/build_voice_packs.py 生成；勿手动编辑。
+
+
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.PackManifest = {
     labels = {

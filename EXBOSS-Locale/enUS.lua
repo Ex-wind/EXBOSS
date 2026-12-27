@@ -1,22 +1,22 @@
----@diagnostic disable: undefined-global
+
 
 local L = ExBoss and ExBoss.NewLocale and ExBoss:NewLocale("enUS")
 if not L then
     return
 end
 
--- GUI reload confirmation.
+
 L["重载界面"] = "Reload UI"
 L["现在重载"] = "Reload now"
 L["取消切换"] = "Cancel switch"
 
--- added 2026-08-19 12:00
--- added 2026-08-19 20:47
--- added 2026-08-19 20:56
--- added 2026-08-19 21:08
--- added 2026-08-21 22:59
--- added 2026-08-25 localized gap fill
--- added 2026-09-11 existing L translations
+
+
+
+
+
+
+
 L["副本额外设置"] = "Extra Dungeon Settings"
 L["单位名称"] = "Unit Name"
 L["血量百分比"] = "Health Percentage"
@@ -276,11 +276,11 @@ L["右侧放火"] = "Fire Right"
 L["下一次风: %s"] = "Next Wind: %s"
 L["下一次火: %s"] = "Next Fire: %s"
 
--- added 2026-08-17 21:43
--- added 2026-08-17 21:44
--- added 2026-08-17 21:47
--- added 2026-08-17 21:48
--- added 2026-08-19 11:22
+
+
+
+
+
 L["启用轨道边框"] = "Enable Track Border"
 L["图标增长方向"] = "Icon Growth Direction"
 L["隐藏剩余超过 X 秒的图标（0=关闭）"] = "Hide Icons With Over X Seconds Remaining (0 = Off)"
@@ -546,9 +546,9 @@ L["启用拉维护盾提示"] = "Enable Rav'i Shield Alert"
 L["启用梅莉杜莎护盾提示"] = "Enable Melidrussa Shield Alert"
 L["ExwindGrid 不可用，无法渲染副本通用设置。"] = "ExwindGrid is unavailable; dungeon settings cannot be displayed."
 
--- added 2026-06-16 02:49
--- added 2026-06-17 07:20
--- added 2026-06-17 07:37
+
+
+
 L["|cff00bfff坦克职责下开启|r"] = "|cff00bfffEnable for Tank|r"
 
 L["框架被点名提示"] = "Party Frame Target Alert"
@@ -564,8 +564,8 @@ L["当前:"] = "Current:"
 L["下次:"] = "Next:"
 L["等待识别"] = "Waiting for detection"
 
--- added 2026-06-10
--- added 2026-06-10 22:06
+
+
 L["启用开怪倒数"] = "Enable Pull Countdown"
 L["图标样式"] = "Icon Style"
 L["图标设置(只在单图标生效)"] = "Icon Settings (Single Icon Only)"
@@ -579,8 +579,8 @@ L["目标路径"] = "Target Path"
 L["图标+文字"] = "Icon + Text"
 L["单图标"] = "Single Icon"
 
--- added 2026-06-08
--- added 2026-06-08 21:43
+
+
 L["确定要重置「%s」的所有配置吗？\n\n此操作不可撤销。"] =
 "Are you sure you want to reset all settings for \"%s\"?\n\nThis action cannot be undone."
 L["重置配置"] = "Reset Settings"
@@ -615,8 +615,8 @@ L["准备"] = "Ready"
 L["EQO小队框架"] = "EQO Party Frames"
 L["暴雪原生框架"] = "Blizzard Default Frames"
 
--- added 2026-06-07
--- added 2026-06-07 00:13
+
+
 L["状态图标"] = "Status Icons"
 L["迈萨拉洞窟 3号 - 沃达扎护盾"] = "Maysara Cavern Boss 3 - Wodaza Shield"
 L["进入编辑模式后可直接调整额外护盾条位置。"] = "Enter edit mode to reposition the extra shield bar directly."
@@ -656,9 +656,9 @@ L["灰色"] = "Gray"
 L["累加样本"] = "Extension Sample"
 L["层数样本"] = "Stack Sample"
 
--- added 2026-05-30
--- added 2026-06-01 02:19
--- added 2026-06-01 03:59
+
+
+
 L["AOE+吸奶盾"] = "AoE + Heal Absorb"
 L["AOE+躲圈"] = "AoE + Dodge Rings"
 L["AOE+音符刷新"] = "AoE + Notes"
@@ -791,23 +791,23 @@ L["点你"] = "On You"
 L["被点名"] = "Targeted"
 L["开始被点名提示"] = "Target Alert on Cast Start"
 
--- added 2026-05-28 15:00
--- added 2026-05-28 09:25
+
+
 L["确认"] = "Confirm"
 
 L["单点名LSM音效"] = "Single Target LSM Sound"
 L["多点名LSM音效"] = "Multi-Target LSM Sound"
 L["检测延迟(秒)"] = "Detection Delay (sec)"
 
--- added 2026-05-26 02:03
+
 L["打断"] = "Interrupt"
 L["跑圈"] = "Run Circle"
 
--- added 2026-05-26 01:14
+
 L["导出Lua一次只能选择一个目标"] = "Lua export only supports one selected target at a time"
 
--- added 2026-05-26 00:58
--- added 2026-05-26 01:04
+
+
 L["当前没有可用的综合设置方案"] = "No settings presets are currently available"
 
 L["点名(射线)"] = "Marked (Beam)"
@@ -832,10 +832,10 @@ L["转火宝珠"] = "Switch Orb"
 L["AOE(断条)"] = "AOE (Interrupt)"
 L["控断小怪"] = "CC and Interrupt Adds"
 
--- added 2026-05-25 14:00
+
 L["BOSS激活"] = "Boss Active"
 
--- added 2026-05-25 00:30
+
 L["导出Lua"] = "Export Lua"
 L["请先勾选一个导出目标"] = "Please select one export target first"
 L["导出一次只能选择一个目标"] = "Lua export only supports one selected target at a time"
@@ -854,7 +854,7 @@ L["确认导入综合设置方案：%s ？\n这会直接覆盖当前本地综合
 L["当前没有可用的小怪作者方案，请先在作者插件的 Presets/TrashConfig.lua 粘贴“导出Lua”。"] =
 "No trash author presets are available yet. Paste the exported Lua into Presets/TrashConfig.lua first."
 
--- added 2026-05-24 17:00
+
 L["自由依附 (Beta)"] = "Free Attach (Beta)"
 L["开启后可将施法条组依附于任意 UI 元素。若目标框体不存在，将自动对齐到屏幕中心。"] =
 "Attach the cast bar group to any UI element. Falls back to screen center if the target frame doesn't exist."
@@ -959,7 +959,7 @@ L["字体：冷却时间"] = "Font: Cooldown"
 L["测试施法 "] = "Test Cast "
 L["2.5s"] = "2.5s"
 
--- added 2026-05-24 16:00
+
 L["锁定位置"] = "Lock Position"
 L["预览模式"] = "Preview Mode"
 L["整体水平位置"] = "Horizontal Position"
@@ -968,23 +968,23 @@ L["隐藏92级读条"] = "Hide Level 92 Cast Bar"
 L["图标尺寸"] = "Icon Size"
 L["垂直间距"] = "Vertical Spacing"
 
--- added 2026-05-24 15:00
+
 L["[大秘境] 自动对话节点(NPX)BUFF"] = "[M+] Auto-gossip Nexus-Point Xenas (NPX) Buff"
 
--- added 2026-05-24 14:00
+
 L["开启暴雪中央文字预警（注意：如果关闭会导致语音不工作）"] = "Enable Blizzard center text warnings (Note: disabling this will break voice alerts)"
 
--- added 2026-05-24 08:00
+
 L["私信"] = "DM"
 L["直播间"] = "Live Stream"
 
--- added 2026-05-24 00:00
--- added 2026-05-24 01:50
+
+
 
 L["额外感谢"] = "Special Thanks"
 
--- added 2026-05-23 07:30
--- added 2026-05-24 00:40
+
+
 L["额外护盾条"] = "Extra Shield Bar"
 L["额外护盾条设置"] = "Extra Shield Bar Settings"
 L["供首领/副本额外功能复用的单体护盾监控条。"] = "A reusable single-target shield monitor bar for boss and dungeon extra mechanics."
@@ -992,12 +992,12 @@ L["显示数值"] = "Show Value"
 L["测试护盾(3秒)"] = "Test Shield (3s)"
 L["数值文本"] = "Value Text"
 
--- added 2026-05-23 07:30
--- added 2026-05-23 07:27
+
+
 
 L["测试协助"] = "QA Credits"
 
--- added 2026-05-23 06:43
+
 L["小怪护盾监控"] = "Trash Shield Monitor"
 L["小工具"] = "Tools"
 L["大米怪物施法"] = "Mythic Cast"
@@ -1005,11 +1005,11 @@ L["大米怪物施法 (MythicCast)"] = "Mythic Cast (MythicCast)"
 L["实时监控姓名板单位的施法进度。"] = "Monitor enemy nameplate cast progress in real time."
 L["进入5人副本，施法监控已启用。"] = "Entered a 5-player instance. Mythic Cast is now enabled."
 
--- added 2026-05-23 02:50
+
 L["感谢以下贡献者提供各语言翻译。"] = "Thanks to the following contributors for their translations."
 L["如有遗漏请提醒我"] = "Let me know if I missed anyone."
 
--- added 2026-05-23 00:00
+
 L["关于插件"] = "About"
 
 L["首页(占位)"] = "Home (Stub)"
@@ -1960,7 +1960,7 @@ L["开怪倒数功能未就绪"] = "Pull countdown is not ready."
 L["播放文字"] = "Play Text"
 L["作者临时禁用语音"] = "Voice temporarily disabled by author"
 L["该技能语音已被作者临时禁用"] = "Voice for this spell has been temporarily disabled by the author"
--- AUTO-GENERATED VOICE LABELS START
+
 L["准备AOE"] = "AoE"
 L["准备引线"] = "Bait"
 L["准备打断"] = "Interrupt"
@@ -2149,9 +2149,9 @@ L["黄色"] = "Yellow"
 L["唤醒小怪(AOE)"] = "Wake Adds AOE"
 L["红色连线"] = "Red Link"
 L["绿色连线"] = "Green Link"
--- AUTO-GENERATED VOICE LABELS END
 
--- auto-added by sync_locale_keys.py
+
+
 L["水平偏移 (X)"] = "X Offset"
 L["垂直偏移 (Y)"] = "Y Offset"
 L["内置作者Lua已生成"] = "Built-in author Lua generated"
@@ -2174,7 +2174,7 @@ L["预设插件片段"] = "Preset Plugin Snippet"
 L["内置作者Lua"] = "Built-in Author Lua"
 L["作者插件Lua"] = "Plugin Author Lua"
 
--- auto-added by sync_locale_keys.py
+
 L["预设配置"] = "Default Profile"
 L["小怪作者Lua"] = "Trash Author Lua"
 L["导出小怪作者Lua"] = "Export Trash Author Lua"
@@ -2214,7 +2214,7 @@ L["为开怪倒数 播放语音"] = "Play voice for pull countdown"
 L["外观设置"] = "Appearance Settings"
 L["冷却设置"] = "Cooldown Settings"
 
--- auto-added by sync_locale_keys.py
+
 L["被点名提示 (TargetAlert)"] = "Target Alert (TargetAlert)"
 L["水平偏移"] = "X Offset"
 L["垂直偏移"] = "Y Offset"
@@ -2246,7 +2246,7 @@ L["确认改名"] = "Confirm rename"
 
 L["外观配置请使用导入创建"] = "Create appearance profiles by importing."
 
--- EXBoss interface translations, 2026-10-05.
+
 L["“重置外观”保留配置数据；“重置配置”保留外观；“重置外观加配置”恢复全部设置。每项操作仍会先显示原有确认提示。"] = "Reset Appearance keeps configuration data; Reset Configuration keeps appearance settings; Reset Appearance and Configuration restores all settings. Each operation still shows its existing confirmation prompt first."
 L["播放名称"] = "Play Name"
 L["播放数字"] = "Play Numbers"
@@ -2321,7 +2321,7 @@ L["LSM 音频打包"] = "LSM Audio Packaging"
 L["QQ 群"] = "QQ Group"
 L["QQ群组所有反馈的小伙伴"] = "Everyone who provided feedback in the QQ group"
 
--- Dungeon navigation abbreviations.
+
 L["诸王"] = "KR"
 L["神庙"] = "ToS"
 L["红玉"] = "RLP"
@@ -2331,7 +2331,7 @@ L["夺目"] = "BV"
 L["虚空"] = "VA"
 L["毒牙"] = "AoF"
 
--- Settings and home page text.
+
 L["保留外观"] = "Keep Appearance"
 L["保留配置数据"] = "Keep Configuration Data"
 L["分类管理"] = "Manage Categories"

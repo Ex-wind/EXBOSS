@@ -1,4 +1,4 @@
--- Auto-generated. Do not edit manually.
+
 local EncounterData = {
     meta = {
         schema = "event_spell_map_v2",

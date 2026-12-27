@@ -1,20 +1,20 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/PanelFrame.lua
--- 主面板骨架：窗口 + 顶部 Tab + 左侧导航框架 + 右侧内容区
--- 使用 Core 统一宿主与 EXUI 控件；页面内容由各 V2 owner 管理。
--- =============================================================
 
 
--- 挂载到 ExBoss.UI.Panel（ExBoss.lua 已预建此表）
+
+
+
+
+
+
+
 local Panel = ExBoss.UI.Panel
 local L = ExBoss.L or setmetatable({}, { __index = function(_, key) return key end })
 local EXUI = _G.ExwindTools and _G.ExwindTools.UI
 local GC = _G.ExwindTools and _G.ExwindTools.GUIColors
 
--- =============================================================
--- 常量
--- =============================================================
+
+
+
 local PANEL_W   = 1560
 local PANEL_H   = 980
 local TAB_H     = 36
@@ -25,11 +25,11 @@ local CONTENT_X = LEFT_W + 10
 local OUTER_STRIP_W = 140
 local EMBED_TOP_Y    = -36
 
--- [V2 页面边界：顶级路由]
--- TABS/redirect/dispatch 顺序与 key 是导航业务合同，禁止因卡片外观迁移改名、重排、恢复历史页或改变可达性。
--- 页面内容卡片只在各 Page 内迁移；本文件继续只拥有 Unified/fallback 宿主与切页释放。
+
+
+
 local TABS = {
--- icon 传统一图标库的 ID（不是路径）：选项组只对 ID 图标跟随文字色上色（未选中变暗）。
+
     { key = "home",          label = L["首页"], icon = "house" },
     { key = "voicepack",     label = L["语音/配置"], icon = "headphones" },
     { key = "boss",          label = L["副本(首领)"], icon = "castle" },
@@ -45,12 +45,12 @@ local EMBED_TABS = {
     { key = "embed:exaura",      label = "EXAura" },
 }
 
--- [跨插件嵌入边界] 这是 8 个 EXBoss 内容 Tab 之外的 2 条 route：fallback 才使用下方 embedHost，Unified 必须转发到 tools/aura Provider。
--- key、左侧外挂条顺序、SetEmbedHost/ClearEmbedHost 成对调用与 Provider 转发均禁止因卡片迁移改变；相邻插件内容不归 EXBoss 卡片拥有。
 
--- =============================================================
--- 运行时状态
--- =============================================================
+
+
+
+
+
 local mainFrame    = nil
 local tabButtons   = {}
 local tabIndexByKey = {}
@@ -74,7 +74,7 @@ local GLOBAL_SETTINGS_REDIRECTS = {
     ["castprogressbar"] = "castprogressbar",
     ["extrashieldbar"] = "extrashieldbar",
     ["dungeonextras"] = "dungeonextras",
-    -- ["targetalert"] = "targetalert", -- 临时停用
+
     ["mythiccast"] = "mythiccast",
     ["interrupttracker"] = "interrupttracker",
 
@@ -87,7 +87,7 @@ local GLOBAL_SETTINGS_REDIRECTS = {
     ["ExBoss.CastProgressBar"] = "castprogressbar",
     ["ExBoss.ExtraShieldBar"] = "extrashieldbar",
     ["ExBoss.DungeonExtras"] = "dungeonextras",
-    -- ["ExBoss.TargetAlert"] = "targetalert", -- 临时停用
+
     ["ExBoss.Tools.MythicCast"] = "mythiccast",
     ["ExBoss.Tools.InterruptTracker"] = "interrupttracker",
 }
@@ -197,8 +197,8 @@ local function ApplyModernScrollBarSkin(scrollFrame)
     if not scrollFrame then
         return
     end
-    -- ScrollFrameTemplate already owns and binds exactly one native
-    -- MinimalScrollBar.  Delegate only its geometry/appearance to Core.
+
+
     scrollFrame:EnableMouseWheel(true)
     EXUI:ApplyModernScrollFrame(scrollFrame)
 end
@@ -256,11 +256,11 @@ ExBoss.UI.CreateSidebarCategoryHeader = CreateSidebarCategoryHeader
 ExBoss.UI.CreateSidebarModuleButton = CreateSidebarModuleButton
 ExBoss.UI.ApplySidebarModuleButtonState = ApplySidebarModuleButtonState
 
--- =============================================================
--- 插件切换嵌入 (左侧外挂标签条 -> EXBoss 画布整体渲染其他插件)
--- =============================================================
--- [嵌入生命周期边界] fallback embedHost 只承载相邻插件已有 UI：两个 embed route 间切换时清另一插件，返回 EXBoss 内容 Tab 时 UnembedActive 清两者；单纯隐藏 fallback 窗口不会清 host。
--- 不能由 EXBoss 卡片接管、复制或另行释放相邻插件内容。
+
+
+
+
+
 local function SetOwnTopTabBarShown(shown)
     for _, btn in pairs(tabButtons) do
         if shown then btn:Show() else btn:Hide() end
@@ -343,19 +343,19 @@ local function EmbedEXAura(host)
     end
 end
 
--- =============================================================
--- 内容区刷新
--- =============================================================
--- [混合函数边界] RefreshContent 内仅宿主 frame 的 SetPoint/SetAllPoints 属布局语句；Tab 分派、Hide 顺序、页面 Render/Hide 与嵌入清理全部禁止修改。
--- HTML special pages own only the geometry inside EXBoss's B+C host.
--- Keep navigation reachable at small widths; hiding it would remove real controls.
+
+
+
+
+
+
 local function ApplySpecialPageHostGeometry()
     if not (mainFrame and leftFrame and contentFrame) then return end
     local special = currentTab == "boss" or currentTab == "trash"
     if special then
         local host = mainFrame
-        -- In split mode FullContentHost is deliberately unanchored by Core.
-        -- Use the live B+C body bounds, respecting the existing preview dock.
+
+
         local rightHost = IsUnifiedMode() and unifiedHosts.contentBodyHost or mainFrame
         local width = math.max(1, host:GetWidth())
         local navWidth = IsUnifiedMode() and math.max(1, unifiedHosts.navHost:GetWidth() or 0)
@@ -376,7 +376,7 @@ local function ApplySpecialPageHostGeometry()
     elseif mainFrame._prototypeHosts then
         mainFrame._prototypeHosts = nil
         leftFrame:SetBackdropColor(unpack(GC.panel))
-        -- Unified Shell 拥有外轮廓与 B/C 分隔线，离开特殊页也不叠加宿主方框。
+
         local hostBorder = IsUnifiedMode() and GC.transparent or GC.panelBorder
         leftFrame:SetBackdropBorderColor(unpack(hostBorder))
         contentFrame:SetBackdropColor(unpack(GC.panel))
@@ -456,7 +456,7 @@ local function RefreshContent()
         end)
     end
 
-    -- Blizzard 样式 Tab 高亮
+
     if not IsUnifiedMode() and mainFrame and PanelTemplates_SetTab then
         local tabIndex = tabIndexByKey[currentTab]
         if tabIndex then
@@ -464,13 +464,13 @@ local function RefreshContent()
         end
     end
 
-    -- 隐藏占位文字（各 Tab 自己决定是否显示）
+
     if contentFrame._placeholder then
         contentFrame._placeholder:SetText("")
         contentFrame._placeholder:Hide()
     end
 
-    -- 切页与关闭窗口共用各页面的释放入口。
+
     local BossPage       = ExBoss.UI.Panel.BossPage
     local FixedTimelinePage = ExBoss.UI.Panel.FixedTimelinePage
     local HomePage       = ExBoss.UI.Panel.HomePage
@@ -483,7 +483,7 @@ local function RefreshContent()
     local TrashCDPage    = ExBoss.UI.Panel.TrashCDPage
     HideContentPages()
 
-    -- 分发各 Tab
+
     if currentTab == "home" or currentTab == "about" then
         leftFrame:Hide()
         if HomePage and HomePage.Render then
@@ -660,10 +660,10 @@ local function OnPanelHidden()
     HideContentPages()
 end
 
--- =============================================================
--- 窗口创建（懒加载，只执行一次）
--- =============================================================
--- [宿主边界] 只可按共享外观调整 EXBoss 内容 root/nav/content 的几何与背景；不能在这里替各页面创建卡片或接管其释放。
+
+
+
+
 local function CreateUnifiedPanel()
     if mainFrame then return end
     local shellFrame = unifiedHosts.contentHost:GetParent()
@@ -692,7 +692,7 @@ local function CreateUnifiedPanel()
     Panel._frame = mainFrame
 end
 
--- [窗口边界：fallback] 仅可迁移旧独立窗口 chrome 与几何；拖动、ESC、Tab 状态机、路由、焦点提交和 Unified 回退条件禁止修改。
+
 local function CreatePanel()
     if mainFrame then return end
 
@@ -702,13 +702,13 @@ local function CreatePanel()
     end
 
 
-    -- ── 主窗口 ────────────────────────────────────────────────
+
     mainFrame = CreateFrame("Frame", "ExBoss_MainPanel", UIParent, "BackdropTemplate")
     mainFrame:SetSize(PANEL_W, PANEL_H)
     mainFrame:SetPoint("CENTER")
     mainFrame:SetFrameStrata("HIGH")
     mainFrame:SetMovable(true)
-    -- 允许用户将窗口拖出屏幕边界（多屏/截图/排版场景）
+
     mainFrame:SetClampedToScreen(false)
     mainFrame:EnableMouse(true)
     mainFrame:RegisterForDrag("LeftButton")
@@ -717,7 +717,7 @@ local function CreatePanel()
     mainFrame:SetScript("OnHide", OnPanelHidden)
     mainFrame:Hide()
 
-    -- 支持 ESC 关闭
+
     if not tContains(UISpecialFrames, "ExBoss_MainPanel") then
         table.insert(UISpecialFrames, "ExBoss_MainPanel")
     end
@@ -731,7 +731,7 @@ local function CreatePanel()
     mainFrame:SetBackdropColor(unpack(GC.panel))
     mainFrame:SetBackdropBorderColor(unpack(GC.panelBorder))
 
-    -- ── 标题栏 ────────────────────────────────────────────────
+
     local titleBar = EXUI:CreateVisualTexture(mainFrame, EXBACKGROUNDFRAME)
     titleBar:SetPoint("TOPLEFT",  mainFrame, "TOPLEFT",  4, -4)
     titleBar:SetPoint("TOPRIGHT", mainFrame, "TOPRIGHT", -4, -4)
@@ -742,7 +742,7 @@ local function CreatePanel()
     titleText:SetPoint("LEFT", titleBar, "LEFT", 10, 0)
     titleText:SetText("|cffff4400Ex|r|cff00ccffBoss|r  v" .. ExBoss.VERSION)
 
-    -- ── 面板缩放控件 ──────────────────────────────────────────
+
     local scaleLabel = EXUI:CreateVisualFontString(mainFrame, EXFONTFRAME, "GameFontNormalSmall")
     scaleLabel:SetPoint("LEFT", titleText, "RIGHT", 16, 0)
     scaleLabel:SetText(L["缩放"])
@@ -776,7 +776,7 @@ local function CreatePanel()
     scaleDropdown:SetText(initPct .. "%")
     mainFrame:SetScale(initPct / 100)
 
-    -- 标题栏拖拽层：避免内容区控件吞掉鼠标，确保始终可拖动窗口
+
     local dragHandle = CreateFrame("Frame", nil, mainFrame)
     dragHandle:SetPoint("TOPLEFT", titleBar, "TOPLEFT", 0, 0)
     dragHandle:SetPoint("BOTTOMLEFT", titleBar, "BOTTOMLEFT", 0, 0)
@@ -789,7 +789,7 @@ local function CreatePanel()
         mainFrame:StopMovingOrSizing()
     end)
 
-    -- 关闭按钮
+
     local closeBtn = CreateFrame("Button", nil, mainFrame, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", mainFrame, "TOPRIGHT", 2, 2)
     closeBtn:SetScript("OnClick", function()
@@ -797,7 +797,7 @@ local function CreatePanel()
         mainFrame:Hide()
     end)
 
-    -- 标题栏右上角：编辑模式按钮（沿用 ExwindTools 的全局编辑模式逻辑）
+
     local editModeBtn = EXUI:CreateButton(mainFrame, 120, 22, "", nil, { compact = true })
     editModeBtn:SetPoint("RIGHT", closeBtn, "LEFT", -4, -1)
     editModeBtn:SetScript("OnClick", function()
@@ -814,10 +814,10 @@ local function CreatePanel()
     mainFrame._editModeBtn = editModeBtn
     RefreshEditModeButtonLabel()
 
-    -- 让拖拽层避开“编辑模式 + 关闭”按钮区域，避免按钮无法点击。
+
     dragHandle:SetPoint("RIGHT", editModeBtn, "LEFT", -6, 0)
 
-    -- ── 左侧外挂插件切换标签条 ────────────────────────────────
+
     outerStrip = CreateFrame("Frame", nil, mainFrame, "BackdropTemplate")
     outerStrip:SetPoint("TOPRIGHT", mainFrame, "TOPLEFT", 1, 0)
     outerStrip:SetPoint("BOTTOMRIGHT", mainFrame, "BOTTOMLEFT", 1, 0)
@@ -859,7 +859,7 @@ local function CreatePanel()
         prevStripBtn = btn
     end
 
-    -- ── 顶部 Tab 栏 ───────────────────────────────────────────
+
     local tabBarY = TAB_BAR_Y
     local prevTab = nil
     local visibleTabs = BuildVisibleTabs()
@@ -891,7 +891,7 @@ local function CreatePanel()
         PanelTemplates_SetNumTabs(mainFrame, #visibleTabs)
     end
 
-    -- ── 左侧导航框架 ──────────────────────────────────────────
+
     local contentTopY = tabBarY - TAB_H - 4
     leftFrame = CreateFrame("Frame", nil, mainFrame, "BackdropTemplate")
     leftFrame:SetPoint("TOPLEFT",    mainFrame, "TOPLEFT",  4, contentTopY)
@@ -914,7 +914,7 @@ local function CreatePanel()
 
     Panel.leftFrame = leftFrame
 
-    -- ── 右侧内容区 ────────────────────────────────────────────
+
     contentFrame = CreateFrame("Frame", nil, mainFrame, "BackdropTemplate")
     contentFrame:SetPoint("TOPLEFT",     mainFrame, "TOPLEFT",  CONTENT_X + 4, contentTopY)
     contentFrame:SetPoint("BOTTOMRIGHT", mainFrame, "BOTTOMRIGHT", -4, 4)
@@ -928,7 +928,7 @@ local function CreatePanel()
     contentFrame:SetBackdropBorderColor(unpack(GC.panelBorder))
     Panel.contentFrame = contentFrame
 
-    -- 占位文字
+
     local placeholder = EXUI:CreateVisualFontString(contentFrame, EXFONTFRAME, "GameFontNormal")
     placeholder:SetPoint("CENTER")
     placeholder:SetTextColor(unpack(GC.textDim))
@@ -936,7 +936,7 @@ local function CreatePanel()
     placeholder:SetText("")
     contentFrame._placeholder = placeholder
 
-    -- ── 底部状态栏 ────────────────────────────────────────────
+
     local statusText = EXUI:CreateVisualFontString(mainFrame, EXFONTFRAME, "GameFontHighlightSmall")
     statusText:SetPoint("BOTTOMLEFT", mainFrame, "BOTTOMLEFT", 12, 8)
     statusText:SetTextColor(unpack(GC.textDim))
@@ -955,9 +955,9 @@ local function CreatePanel()
     Panel._frame = mainFrame
 end
 
--- =============================================================
--- 公开接口
--- =============================================================
+
+
+
 function Panel:GetCurrentTab()
     return currentTab
 end
@@ -1051,8 +1051,8 @@ end
 
 function Panel:SetTab(tabKey)
     local requested = NormalizeTabKey(tabKey)
-    -- 旧外挂条的两个目标在 Unified 模式不再是 EXBoss 内部 Tab；直接切换
-    -- Shell Provider，绝不能落入 RefreshContent() 的旧 SetEmbedHost 路径。
+
+
     if IsUnifiedMode() and requested == "embed:exwindtools" then
         unifiedPanel:Show("tools")
         return

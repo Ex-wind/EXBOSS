@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global
--- Portable Boss transfers always package Author values with that Author's
--- private User override. Version 7 carries role assignments so the receiver
--- can choose exactly which imported pairs become active.
+
+
+
+
 
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.ImportExport = ExBoss.Voice.ImportExport or {}
@@ -199,9 +199,9 @@ local function ValidateBundle(payload)
     end
     local copy, copyReason = Copy(payload)
     if not copy then return nil, copyReason end
-    -- System profile names (notably the default appearance) are localized by
-    -- AppearanceProfiles.  Keep the normalized display name in decoded
-    -- bundles so the import form can prefill it in the receiver's language.
+
+
+
     if normalizedAppearance then
         copy.appearance = normalizedAppearance
     end
@@ -228,7 +228,7 @@ local function GetExportLayers(category, configID, authorID)
     return author, userValues
 end
 
--- Legacy single-pair exports remain available for Wago and old integrations.
+
 function IE:ExportUserConfigurationString(category, configID, authorID)
     category, configID = Trim(category), Trim(configID)
     local author, userValues, reason = GetExportLayers(category, configID, authorID)
@@ -263,8 +263,8 @@ function IE:GetUserConfigurationSummary(payload)
     return { category = profile.category, authorID = profile.author.id, authorName = profile.author.name }
 end
 
--- Old strings import the whole pair but have no role assignment, so they never
--- change the receiver's active Author selection automatically.
+
+
 function IE:ImportUserConfigurationPayload(payload, importedName)
     local profile, reason = ValidateLegacy(payload)
     if not profile then return false, reason end

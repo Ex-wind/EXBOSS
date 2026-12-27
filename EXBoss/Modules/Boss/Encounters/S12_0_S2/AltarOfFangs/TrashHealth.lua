@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global
--- 毒牙祭坛专用生产者。身份与战斗条件仅消费小怪 State，不自行推理 NPC。
+
+
 local NPC_IDS = {
     [263112] = true,
 }
 local INSTANCE_ID = 2993
 local REFRESH_INTERVAL = .33
--- 不主动打人的小怪（活体毒液）战斗标记会一会儿有一会儿没有；已显示的条要连续这么久不在战斗才拿掉，否则条会一直闪。
+
 local LEAVE_COMBAT_GRACE = 2
 local OWNER = "ExBoss.AltarOfFangs.TrashHealth"
 local Tools = _G.ExwindTools
@@ -20,7 +20,7 @@ local function Allowed()
     return Tools.State.InstanceID == INSTANCE_ID and Display:IsEnabled("altarTrashHealth")
         and not Display:IsWorldEditing()
 end
--- 还活着、还在：死了、姓名板没了、换了只怪都不算。
+
 local function Alive(row)
     return row and row.active == true and row.exists == true
         and row.deadAt == nil and NPC_IDS[row.npcID] == true
@@ -28,7 +28,7 @@ end
 local function Matches(row)
     return Alive(row) and row.inCombat == true
 end
--- 已显示的条：只是这一刻不在战斗，先留着。
+
 local function Keeps(unit, row)
     local existing = tracked[unit]
     return existing ~= nil and Alive(row) and existing.addedAt == row.addedAt and existing.npcID == row.npcID
@@ -41,7 +41,7 @@ local function Remove(unit)
     end
     if not next(dirty) and timer then timer:Cancel(); timer = nil end
 end
--- 不在战斗开始计时；到点还不在战斗才拿掉，期间回到战斗就作废。
+
 local function WatchLeave(unit)
     local existing = tracked[unit]
     if not existing or existing.leaving then return end
@@ -84,7 +84,7 @@ local function ReconcileUnit(unit)
     if not existing or existing.addedAt ~= row.addedAt or existing.npcID ~= row.npcID then
         Remove(unit)
         tracked[unit] = { addedAt = row.addedAt, npcID = row.npcID }
-        Refresh(unit) -- 新出现/身份变化立即显示，后续血量事件组批。
+        Refresh(unit)
     else
         Schedule(unit)
     end

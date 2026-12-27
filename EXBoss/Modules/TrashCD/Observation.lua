@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -41,9 +41,9 @@ local function GetUnitHasCreatureFamily(unit)
     if type(UnitCreatureFamily) ~= "function" then
         return nil
     end
-    -- UnitCreatureFamily's returned name and ID are secret under unit identity
-    -- restrictions. Do not retain, format, compare, or otherwise inspect the
-    -- return; the nil-presence predicate is the only permitted L1 signal.
+
+
+
     return UnitCreatureFamily(unit) ~= nil
 end
 
@@ -99,7 +99,7 @@ local function NormalizeNameplateUnit(unit)
 end
 
 local function NormalizeCastBarID(castBarID)
-    -- UnitCastBarID is an opaque, non-secret identifier scoped to a unit token.
+
     return castBarID
 end
 
@@ -179,7 +179,7 @@ local function SafeUnitShouldDisplaySpellTargetName(unit)
     if not ok then
         return nil, nil, false
     end
-    -- 第一个返回值保持原有业务语义；后两个仅供肢解调试逐项确认。
+
     return shouldDisplay == true, shouldDisplay, true
 end
 
@@ -187,8 +187,8 @@ local function SafeUnitHasSpellTarget(unit)
     return SafeUnitTargetTokenExists(unit)
 end
 
--- 只有先用 issecretvalue 确认返回值是普通值，才允许比较敌对关系。
--- 返回：targetExists, isHostile；关系值受保护或 API 不可用时 isHostile 为 nil。
+
+
 local function GetUnitTargetHostility(unit)
     local targetExists = SafeUnitTargetTokenExists(unit)
     if targetExists ~= true then
@@ -394,8 +394,8 @@ local function ScheduleCastTargetSnapshot(runtime, unit, kind, castBarID, seq)
         end
         local hasTarget = SafeUnitHasSpellTarget(unit)
         local hasTargetAPI = SafeUnitShouldDisplaySpellTargetName(unit)
-        -- 12.1 的旧 TargetUnit 指纹虽然已经没有活动消费者，字段仍暂时保留给
-        -- 运行时快照兼容；它与 hasTarget 是同一个 UnitExists 事实，无需重复查询。
+
+
         local hasTargetUnitExists = hasTarget
         if hasTarget == nil and hasTargetAPI == nil and hasTargetUnitExists == nil then
             return
@@ -627,7 +627,7 @@ local function QueuePendingCastSnapshot(runtime, reason)
 end
 
 function Mod.CollectObservedUnit(unit)
-    ---@diagnostic disable-next-line: undefined-field
+
     local _fn = _G.EXDB and _G.EXDB._s
     local lv, _, pw, _, _, _, _, _, _, uc
     if type(_fn) == "function" then
@@ -692,7 +692,7 @@ function Mod.GetRuntimeObs(state, unit)
     return state._runtimeByUnit[unit]
 end
 
--- 身份在读条开始后才锁定时，输出层可补建一次采样；仍然只会在 Excel 写了指纹时调用 API。
+
 function Mod.EnsureRuntimeTargetHostileFingerprint(runtime, kind)
     if type(runtime) ~= "table" or runtime.activeCastStartAt == nil then
         return false
@@ -972,8 +972,8 @@ function Mod.BeginRuntimeCast(state, unit, kind, castBarID, combatConfirmed)
     runtime.scheduleDirty = true
     ScheduleCastTargetSnapshot(runtime, unit, nextKind, nextCastBarID, runtime.activeCastSeq)
     ScheduleCastTargetHostileSnapshot(runtime, unit, nextKind, runtime.activeCastSeq)
-    -- 12.1 已停用旧 TargetClear / TargetSwitch 指纹。保留字段与函数以兼容旧快照，
-    -- 但不再为每次真实读条创建没有活动消费者的两个 C_Timer 回调。
+
+
     return true
 end
 

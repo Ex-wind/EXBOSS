@@ -1,9 +1,9 @@
----@diagnostic disable: undefined-global, undefined-field
--- =============================================================
--- TargetAlert/Runtime.lua
--- 声明式 ENCOUNTER_WARNING 提示：以 Boss event 的预计结束时刻为窗口中心。
--- 不读取目标、名字、GUID 或其他受限的 EncounterWarningInfo 字段。
--- =============================================================
+
+
+
+
+
+
 
 ExBoss = ExBoss or {}
 ExBoss.TargetAlert = ExBoss.TargetAlert or {}
@@ -35,8 +35,8 @@ local function GetCurrentBossScene()
     if instanceType == "raid" then
         return "raid"
     end
-    -- BossConfig 在副本外原本就预载 M+ Runtime；测试命令沿用同一选择，
-    -- 不建立第二份 GUI 配置来源。
+
+
     return "mplus"
 end
 
@@ -108,7 +108,7 @@ local function IsBossTimer(timer)
     if type(timer) ~= "table" then
         return false
     end
-    -- 不让 TrashCD 或独立小怪计时器成为此功能的窗口来源。
+
     if timer.source == "trash" or timer.displaySource == "trash"
         or timer.trashMeta ~= nil or timer.trashRuntime ~= nil or timer.trashSpellData ~= nil then
         return false
@@ -120,7 +120,7 @@ local function GetTimerEventID(timer)
     if type(timer) ~= "table" then
         return nil
     end
-    -- fixed / fixed_ai 使用 eventID；原生时间轴计时器使用 timelineEventID。
+
     return tonumber(timer.eventID) or tonumber(timer.timelineEventID)
 end
 
@@ -270,7 +270,7 @@ local function ShowWindow(window, now, config)
 end
 
 local function HandleWarning(warningInfo, now, onlyWindowKeys)
-    -- 官方文档将 severity 标为公开字段；此处不读取其他 payload 内容。
+
     local severity = type(warningInfo) == "table" and tonumber(warningInfo.severity) or nil
     if severity == nil then
         return 0, 0
@@ -283,8 +283,8 @@ local function HandleWarning(warningInfo, now, onlyWindowKeys)
     for key, window in pairs(Runtime._windows) do
         local allowed = onlyWindowKeys == nil or onlyWindowKeys[key] == true
         local rule = type(window) == "table" and window.rule or nil
-        -- 实战与命令测试都重新读取当前角色/职责的 Boss 页面开关；测试不能
-        -- 强制打开图标或绕过用户选择。
+
+
         local guiConfig = type(rule) == "table" and GetBossGUIConfig(rule.eventID) or nil
         local enabledByBossGUI = type(guiConfig) == "table"
         if allowed and type(rule) == "table"
@@ -293,15 +293,15 @@ local function HandleWarning(warningInfo, now, onlyWindowKeys)
             and now <= (tonumber(window.endAt) or -math.huge)
             and severity == rule.severity then
             matched = matched + 1
-            -- 同一窗口内每次原生 warning 都会以收到的这一刻重置显示 duration。
+
             shown = shown + ShowWindow(window, now, guiConfig)
         end
     end
     return matched, shown
 end
 
--- Scheduler 在每次 Boss timer 更新后调用本函数。即使 timer 随后被回收，
--- 已建立的窗口仍保留至 event 结束后的 windowAfter。
+
+
 function Runtime:ObserveBossTimer(timer, currentEncounterID, observedAt)
     if not IsBossTimer(timer) then
         return 0
@@ -315,7 +315,7 @@ function Runtime:ObserveBossTimer(timer, currentEncounterID, observedAt)
     if not timerID or not eventID or not castTime then
         return 0
     end
-    -- 声明表不保存 enabled；是否建立窗口完全由当前 Boss 页面角色/职责开关决定。
+
     if not IsEnabledByBossGUI(eventID) then
         return 0
     end
@@ -361,7 +361,7 @@ end
 
 function Runtime:OnEncounterWarning(warningInfo)
     local now = Now()
-    -- 事件可能发生在 Scheduler 下一次 0.05s tick 之前；先用当前活跃 timer 同步。
+
     self:ReconcileFromScheduler(now)
     return HandleWarning(warningInfo, now)
 end
@@ -425,8 +425,8 @@ function Runtime:RunTest(eventID, severity)
         testWindowKeys[key] = true
     end
 
-    -- 测试只注入 severity，不伪造 Blizzard 原生事件；显示种类完整服从
-    -- Boss 页面原有「被点名提示」勾选。
+
+
     local matched, shown = HandleWarning({ severity = severity }, now, testWindowKeys)
     for key in pairs(testWindowKeys) do
         self._windows[key] = nil

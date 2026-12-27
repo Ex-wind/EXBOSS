@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -294,18 +294,18 @@ local function CollectRelevantStartSpells(mobData, runtime, kind, castStartOnly)
 end
 
 local function HasTargetUnitExistsFingerprint(spellData)
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    return type(spellData) == "table" and type(spellData.castStartTargetUnitExists) == "boolean"
-    ]]
+
+
+
+
     return false
 end
 
 local function HasTargetClearFingerprint(spellData)
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    return type(spellData) == "table" and type(spellData.targetClearOnCastStart) == "boolean"
-    ]]
+
+
+
+
     return false
 end
 
@@ -332,30 +332,30 @@ local function SpellFingerprintsMatchRuntime(spellData, runtime)
         return false
     end
 
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    if HasTargetUnitExistsFingerprint(spellData)
-        and type(runtime) == "table"
-        and type(runtime.activeCastTargetUnitExists) == "boolean"
-        and spellData.castStartTargetUnitExists ~= runtime.activeCastTargetUnitExists then
-        return false
-    end
 
-    if HasTargetClearFingerprint(spellData)
-        and type(runtime) == "table"
-        and runtime.activeCastTargetClearResolved == true
-        and spellData.targetClearOnCastStart ~= (runtime.activeCastTargetClearedOnStart == true) then
-        return false
-    end
 
-    if type(spellData) == "table"
-        and type(spellData.castStartChangeTarget) == "boolean"
-        and type(runtime) == "table"
-        and runtime.activeCastTargetSwitchResolved == true
-        and spellData.castStartChangeTarget ~= (runtime.activeCastTargetSwitched == true) then
-        return false
-    end
-    ]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     return true
 end
@@ -402,38 +402,38 @@ local function DescribeFingerprintMismatch(spellData, runtime)
         )
     end
 
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    if HasTargetUnitExistsFingerprint(spellData)
-        and type(runtime.activeCastTargetUnitExists) == "boolean"
-        and spellData.castStartTargetUnitExists ~= runtime.activeCastTargetUnitExists then
-        return string.format(
-            "targetUnitExists expected=%s observed=%s",
-            tostring(spellData.castStartTargetUnitExists),
-            tostring(runtime.activeCastTargetUnitExists)
-        )
-    end
 
-    if HasTargetClearFingerprint(spellData)
-        and runtime.activeCastTargetClearResolved == true
-        and spellData.targetClearOnCastStart ~= (runtime.activeCastTargetClearedOnStart == true) then
-        return string.format(
-            "targetClear expected=%s observed=%s",
-            tostring(spellData.targetClearOnCastStart == true),
-            tostring(runtime.activeCastTargetClearedOnStart == true)
-        )
-    end
 
-    if type(spellData.castStartChangeTarget) == "boolean"
-        and runtime.activeCastTargetSwitchResolved == true
-        and spellData.castStartChangeTarget ~= (runtime.activeCastTargetSwitched == true) then
-        return string.format(
-            "targetSwitch expected=%s observed=%s",
-            tostring(spellData.castStartChangeTarget),
-            tostring(runtime.activeCastTargetSwitched == true)
-        )
-    end
-    ]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     return nil
 end
@@ -459,8 +459,8 @@ local function GetObservedCastStartSpell(runtime, mobData, kind)
         return nil
     end
 
-    -- UNIT_SPELLCAST_START 在当前环境不会提供可用法术 ID。对于明确填写
-    -- 「目标敌对指纹」的 CAST_START 技能，可用该指纹唯一确定并正常起 CD。
+
+
     local relevant = CollectRelevantStartSpells(mobData, runtime, kind, true)
     local matched = nil
     for i = 1, #relevant do
@@ -507,18 +507,18 @@ local function GetPendingStartFingerprintNeeds(runtime, mobData, kind)
             if type(spellData.targetHostile) == "boolean" then
                 needsTargetHostile = true
             end
-            --[[
-            12.1 弃用旧施法开始指纹，先行注释保留。
-            if type(spellData.castStartTargetUnitExists) == "boolean" then
-                needsTargetUnitExists = true
-            end
-            if type(spellData.targetClearOnCastStart) == "boolean" then
-                needsTargetClear = true
-            end
-            if type(spellData.castStartChangeTarget) == "boolean" then
-                needsTargetSwitch = true
-            end
-            ]]
+
+
+
+
+
+
+
+
+
+
+
+
         end
     end
     return needsTarget, needsTargetAPI, needsTargetHostile, needsTargetUnitExists, needsTargetClear, needsTargetSwitch
@@ -720,8 +720,8 @@ function Mod.BuildRuntimeScheduleSignature(runtime, candidateNPCID, defaultAncho
     return table.concat(parts, "|")
 end
 
--- A cast and its channel have unrelated IDs. Only known two-phase spells
--- with a matching cast duration can carry their identity into the channel.
+
+
 function Mod.ResolveCastChannelSpell(runtime, source, now)
     if type(source) ~= "table" or source.activeCastKind ~= "cast"
         or source.pendingInterrupted or not source.activeCastStartAt then
@@ -834,7 +834,7 @@ local function InterruptedChannelTimingMatches(spellData, runtime, interruptedAt
     end
     for i = 1, #channelTimes do
         local channelTime = channelTimes[i]
-        -- 被打断时只要求已经进入该引导，不能要求完整引导时间结束。
+
         if channelElapsed >= -CAST_TIME_TOLERANCE
             and channelElapsed <= (channelTime + CAST_TIME_TOLERANCE)
             and math.abs((castTime + channelElapsed) - compositeElapsed) <= CAST_TIME_TOLERANCE then
@@ -1331,8 +1331,8 @@ function Mod.SyncUnitCDTimers(runtime, obs, candidate, mapID)
         return
     end
     if runtime.matchedNPCID and candidateNPCID and runtime.matchedNPCID ~= candidateNPCID then
-        -- 身份从优先级预览切换到 L2 确认时，只丢弃旧身份推导出的排程。
-        -- 当前读条及其目标采样是同一帧确认身份的关键事实，绝不能在这里清掉。
+
+
         runtime.spellAnchors = nil
         runtime.nextSpellStartAt = nil
         runtime.nextSpellAnchorAt = nil
@@ -1482,8 +1482,8 @@ function Mod.SyncUnitCDTimers(runtime, obs, candidate, mapID)
         runtime.pendingStartAdvance = false
         runtime.pendingStartAdvanceAt = nil
         runtime.pendingStartAdvanceKind = nil
-        -- CAST_START 技能可能已经在 pending-start 阶段锚定 CD。
-        -- 后续如果目标假死/失败导致 interrupt，不能把刚才的重排需求覆盖成 false。
+
+
         runtime.scheduleDirty = runtime.scheduleDirty == true or resolveMode == "success" or advancedSpellID ~= nil
     end
 

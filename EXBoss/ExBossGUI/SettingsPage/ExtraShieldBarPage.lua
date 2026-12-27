@@ -1,6 +1,6 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- ExtraShieldBar 设置页：声明 V2 布局与标准合同入口。Dock、Scroll、
--- Watch、OnHide/release、组合控件回读均由 EXUI:CreateStandardModulePage 统一拥有。
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -31,14 +31,14 @@ local SHIELD_COMMON_OPTS = {
     },
 }
 
--- 锚点字段、默认位置、FramePicker 与整体拖动全部由 Display 的唯一
--- ANCHOR_SCHEMA 返回；Page 不复制任何 DB key 或默认值。
+
+
 local SHIELD_ANCHOR_OPTS = GetExtraShieldBar():GetStandardAnchorGroupOptions()
 if type(SHIELD_ANCHOR_OPTS) ~= "table" then
     error("ExtraShieldBarPage requires standard AnchorGroup options", 2)
 end
 
--- 保留原设置块次序与组合控件身份；运行期锚点选项由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -94,7 +94,7 @@ local function RebindModuleCommon(context)
     if group and type(group.RebindDB) == "function" then group:RebindDB(context.config) end
 end
 
--- [生命周期边界] StandardModulePage 继续拥有 Scroll、preview 与 release；布局迁移不得改这些回调。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,

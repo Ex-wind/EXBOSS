@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- [[ EXBoss Tools: MythicCast ]]
--- =============================================================
+
+
+
+
 local ondev0808 = false
 if ondev0808 then
     return
@@ -20,18 +20,18 @@ local EXWIND_MODULE_KEY = "ExBoss.Tools.MythicCast"
 ExBoss.UI = ExBoss.UI or {}
 ExBoss.UI.MythicCast = ExBoss.UI.MythicCast or {}
 local Module = ExBoss.UI.MythicCast
-local LSM = LibStub("LibSharedMedia-3.0") -- 假定 ExwindTools 环境中有 LSM
+local LSM = LibStub("LibSharedMedia-3.0")
 if LSM and LSM.Register and not LSM:IsValid("border", "Square Full White") then
     LSM:Register("border", "Square Full White", "Interface\\Buttons\\WHITE8X8")
 end
 local EXWIND_PLAYER_TARGET_ATLAS = "icons_64x64_deadly"
 
--- ------------------------------------------------------------
--- 常量定义
--- ------------------------------------------------------------
--- ------------------------------------------------------------
--- 本地变量
--- ------------------------------------------------------------
+
+
+
+
+
+
 local activeBars                = {}
 local usedBarsList              = {}
 local runtimeCollection         = nil
@@ -54,7 +54,7 @@ local ReleaseBar
 local ReleaseActiveBarForUnit
 local MYTHIC_PREVIEW_BAR_COUNT  = 6
 
--- 常用 API 引用
+
 local CreateFrame               = _G.CreateFrame
 local UIParent                  = _G.UIParent
 local C_ClassColor              = _G.C_ClassColor
@@ -82,13 +82,13 @@ local IsInInstance              = _G.IsInInstance
 local pendingCastUpdates        = {}
 local castUpdateGeneration      = 0
 
--- ------------------------------------------------------------
--- 1. V2 页面声明
--- ------------------------------------------------------------
--- 所有设置控件均由下方封装组布局生成。
 
--- 唯一可编辑默认值真源；
--- 禁止把页面视觉分组误写成 ModuleDB 的嵌套路径。
+
+
+
+
+
+
 local EX_DEFAULTS               = {
     anchor = {
         attachToCustom = false,
@@ -287,7 +287,7 @@ local DEFAULT_SCHEMA            = {
     },
 }
 
--- DEFAULTS 只是 EX_DEFAULTS 的一次编译视图，供运行时缺省值读取；不是第二份默认表。
+
 local DEFAULTS                  = ExwindTools:DeclareModuleDefaults(EXWIND_MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
 local function GetDB()
@@ -298,7 +298,7 @@ local EX_DB = GetDB()
 local disabledBossEncounterRaw = nil
 local disabledBossEncounterSet = nil
 
--- 模块通用卡只包含模块本身的通用业务开关；两个额外材质各自有独立卡片。
+
 local COMMON_FIELDS = {
     { path = "enabled", type = "checkbox", label = L["启用"], presentation = "switch" },
     { path = "hideLevel91Casts", type = "checkbox", label = L["隐藏 91 级读条"], presentation = "switch" },
@@ -314,8 +314,8 @@ local COMMON_OPTS = {
     presentation = "settings-list",
     fields = COMMON_FIELDS,
 }
--- 两张额外子元素卡必须复用 TimerBar 的标准控件树；Mythic 仅声明已有 DB 字段
--- 与业务范围。标准 Slider 生命周期会在 Render 后统一接管所有 Slider 输入路径。
+
+
 local RAID_MARKER_EXTRA_OPTS = ExwindTools:BuildStandardTimerBarAlertIconsGroupOptions({
     timerBarKey = "timerGroup",
 }, {
@@ -348,9 +348,9 @@ local PLAYER_TARGET_INDICATOR_EXTRA_OPTS = ExwindTools:BuildStandardTimerBarAler
     },
 })
 PLAYER_TARGET_INDICATOR_EXTRA_OPTS.presentation = "settings-list"
--- 整体位置只有这个标准 Anchor 声明：运行时 AnchorController 和 V2 的
--- anchorgroup 必须使用同一次 CreateStandardModuleAnchor 的返回合同，不能各自
--- 复制 posX/posY 或 frame picker。
+
+
+
 local ANCHOR_SCHEMA = {
     moduleKey = EXWIND_MODULE_KEY,
     frameName = "ExBossMythicCastAnchor",
@@ -371,12 +371,12 @@ local ANCHOR_SCHEMA = {
     initialWidth = 200,
     initialHeight = 20,
     clampedToScreen = true,
-    -- Direction only changes later offsets; item #1 never changes anchor.
+
     anchorPoint = "CENTER",
     relativePoint = "CENTER",
 }
--- CreateStandardModuleAnchor 只创建 controller 声明，不创建 Frame；页面复用
--- 同一份 AnchorGroup opts，仍由 CreateAnchor 延迟 Ensure 实体。
+
+
 local ANCHOR_OPTS
 anchorController, ANCHOR_OPTS = EXUI:CreateStandardModuleAnchor(ANCHOR_SCHEMA)
 local LAYOUT_OPTS = {
@@ -389,7 +389,7 @@ local LAYOUT_OPTS = {
 }
 local FONT_OPTS = { offsetMin = -1000, offsetMax = 1000, shadowOffsetMin = -1000, shadowOffsetMax = 1000 }
 local TIMER_BAR_OPTS = { iconOffsetMin = -1000, iconOffsetMax = 1000 }
--- 保留设置块顺序与组合控件身份；带回调的锚点选项由页面 owner 提供。
+
 local EX_LAYOUT = {
     version = 2,
     cards = {
@@ -483,15 +483,15 @@ local function IsDisabledInBossEncounter()
     return type(disabledSet) == "table" and disabledSet[encounterID] == true
 end
 
--- 标准条体只由 EXUI TimerBarWidget 承担；模块仅声明自己的三段文字语义。
--- 不使用 showTarget/showTimer 顶层开关，两个文字的显示由各自 fontgroup.enabled 控制。
+
+
 local MYTHIC_TIMER_BAR_SCHEMA = {
     timerBarKey = "timerGroup",
     layoutKey = "layout",
     offsetXKey = "posX",
     offsetYKey = "posY",
-    -- false 明确覆盖 StandardTimerBar 默认的 showTarget/showTimer 持久化键；
-    -- 目标与时间可见性只受各自 fontgroup.enabled 控制。
+
+
     showTextBKey = false,
     showTextCKey = false,
     textA = { key = "font_spell", role = "spellName", gridKey = "font_spell" },
@@ -540,15 +540,15 @@ StartFramePicker = function()
     EnsureAnchorController():StartFramePicker()
 end
 
--- =============================================================
--- 事件处理与状态管理
--- =============================================================
+
+
+
 
 local function OnEvent(event, unit)
-    -- [Fix] 严格过滤：仅监控敌对单位血条(nameplate)，排除玩家以及友方/队友单位
+
     if not EX_DB.enabled or IsDisabledInBossEncounter() or not unit then return end
-    -- 终止事件必须在 UnitCanAttack 等动态状态过滤之前释放。读条结束时姓名板可能已
-    -- 不再被判定为可攻击，若先过滤会遗留名称与条体。
+
+
     if event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         if string.match(unit, "^nameplate%d+$") then
             ReleaseActiveBarForUnit(unit)
@@ -558,8 +558,8 @@ local function OnEvent(event, unit)
     if not string.match(unit, "^nameplate%d+$") or UnitIsUnit(unit, "player") or not UnitCanAttack("player", unit) then
         return
     end
-    -- 姓名板加入时只让已进入战斗的单位进入施法刷新链路；施法开始事件仍由
-    -- ScheduleCastUpdate 的短延迟复查处理，避免进战瞬间的事件顺序漏报。
+
+
     if event == "NAME_PLATE_UNIT_ADDED" and not UnitAffectingCombat(unit) then
         return
     end
@@ -610,7 +610,7 @@ local function DisableEnvEvents()
         ExwindTools:UnregisterEvent(e, EXWIND_MODULE_KEY)
     end
 
-    -- 彻底清理
+
     for unit, bar in pairs(activeBars) do
         ReleaseBar(bar)
     end
@@ -622,8 +622,8 @@ local function DisableEnvEvents()
 end
 
 local function CheckEnvStatus()
-    -- State 在模块按需加载时可能还未完成第一次刷新；原生副本类型是当前状态的
-    -- 直接来源。二者任一确认是五人副本即可注册，离开副本后的 State 更新会再清理。
+
+
     local inInstance, instanceType = IsInInstance()
     local isParty = (inInstance == true and instanceType == "party")
         or (ExwindTools.State and ExwindTools.State.InstanceType == "party")
@@ -636,7 +636,7 @@ local function CheckEnvStatus()
     end
 end
 
--- 监听 InstanceType 变化 (进入/离开副本)
+
 ExwindTools:WatchState("InstanceType", EXWIND_MODULE_KEY, function(newType)
     CheckEnvStatus()
 end)
@@ -664,8 +664,8 @@ ExwindTools:WatchState(EXWIND_MODULE_KEY .. ".ButtonClicked", EXWIND_MODULE_KEY,
     end
 end)
 
--- 模块可能在 PLAYER_ENTERING_WORLD 之后按需加载；不能只依赖该事件，否则锚点
--- 从未创建、环境事件从未注册，后续条体即使被创建也没有可见的父层。
+
+
 local function InitializeMythicCastRuntime()
     CreateAnchor()
     SyncAnchorVisibility()
@@ -679,7 +679,7 @@ end)
 
 ExwindTools:ReportReady(EXWIND_MODULE_KEY)
 
--- 覆盖按需加载：回调会在本文件完成加载后执行，不重置用户当前的预览状态。
+
 C_Timer.After(0, InitializeMythicCastRuntime)
 
 function Module:GetModuleDB()
@@ -711,8 +711,8 @@ local PREVIEW_SAMPLES = {
     { name = L["测试施法"] .. " 5", remaining = 10.0, icon = 136116 },
 }
 
--- Panel/world 的静态目标统一显示当前玩家身份。只读 ExwindState 的普通身份
--- 快照，绝不读取任何真实施法目标或 Secret runtime 值。
+
+
 local function GetPreviewTargetIdentity()
     local state = ExwindTools.State or {}
     local classID = tonumber(state.ClassID) or 0
@@ -723,11 +723,11 @@ local function GetPreviewTargetIdentity()
     return name ~= "" and name or L["玩家"], color
 end
 
--- =============================================================
--- 唯一 Renderer：真实、世界编辑、设置页只更换宿主与输入，不更换可见树。
--- StandardTimerBarCollection 是三文字/Secret 条体的明确 EXUI 入口；它不理解
--- Mythic 的单位、团队标记或业务判断。
--- =============================================================
+
+
+
+
+
 local function EnsureCollection(kind, parent)
     if kind == "runtime" then
         if not runtimeCollection then
@@ -750,8 +750,8 @@ end
 local RAID_MARKER_ELEMENT_ID = "elements.raidMarker"
 local PLAYER_TARGET_ELEMENT_ID = "elements.playerTargetIndicator"
 
--- 只声明现有 presentation 的五个可交互语义槽。EXUI 统一生成 slot、处理右键
--- Focus、局部移动 DB 写回与 Grid 回读；模块不得再保留私有 intent handler。
+
+
 local INTERACTION_SCHEMA = {
     ["core.spellName"] = {
         textRole = "A", movable = true, guiKey = "font_spell", tooltip = L["法术名称"],
@@ -784,10 +784,10 @@ local function BuildMythicPresentation(record, mode)
     local elements = EX_DB.elements or {}
     local raidMarkerStyle = elements.raidMarker and elements.raidMarker.texture
     local playerTargetStyle = elements.playerTargetIndicator and elements.playerTargetIndicator.texture
-    -- GetRaidTargetIndex() is nil for an unmarked unit.  The native raid-marker
-    -- texture API accepts an opaque index but does not accept nil, so the
-    -- producer must make this ordinary presence declaration before forwarding
-    -- the native value to EXCORE.
+
+
+
+
     local hasRaidTargetIndex = record.extra and record.extra.hasRaidTargetIndex == true
     local normalColor = CreateColor(group.barColorR or 1, group.barColorG or 0.7, group.barColorB or 0, group.barColorA or 1)
     local nrR, nrG, nrB, nrA = GetColor("nonInterruptColor")
@@ -795,9 +795,9 @@ local function BuildMythicPresentation(record, mode)
         db = EX_DB,
         schema = MYTHIC_TIMER_BAR_SCHEMA,
         content = record.content,
-        -- 施法由原生 Duration direction=0 左→右填满；引导 direction=1 在同一
-        -- 左锚条体上右→左消退。这里不能再让旧 timerGroup.fillDirection 覆盖
-        -- 该固定业务语义。
+
+
+
         styleOverrides = {
             timerBar = { fillDirection = "LEFT_TO_RIGHT" },
         },
@@ -860,9 +860,9 @@ end
 local GetSemanticLayout
 local function BuildSampleRecords()
     local records = {}
-    -- Panel/World always materialize the maximum legal preview slots.  Changing
-    -- maxVisible can then reveal or hide existing items through layout only;
-    -- GUI refresh never needs to Acquire or Render a new sample item.
+
+
+
     local count = MYTHIC_PREVIEW_BAR_COUNT
     for index = 1, count do
         local sample = PREVIEW_SAMPLES[((index - 1) % #PREVIEW_SAMPLES) + 1]
@@ -870,7 +870,7 @@ local function BuildSampleRecords()
         local record = {
             id = "mythiccast-sample:" .. index,
             content = { icon = sample.icon, textA = sample.name, textB = targetName, textC = string.format("%.1f", sample.remaining), progress = sample.remaining, maximum = 15 },
-            -- 预览必须完整展示该可配置 Atlas；真实运行仍使用每单位原生 Boolean。
+
             extra = { hasRaidTargetIndex = true, raidTargetIndex = 8, isPlayerTarget = true },
             targetColor = targetColor,
         }
@@ -889,8 +889,8 @@ local function RenderSampleCollection(collection)
     collection:SetItems(items, GetSemanticLayout())
 end
 
--- StandardPreviewSurface 只负责复用/释放同一 panel session；样本仍完全由本模块
--- 的唯一 presentation 生成，不能在页面私建第二个 Collection。
+
+
 local function BuildMythicPanelPresentation(_, mode)
     if mode ~= "panel" then error("MythicCast panel surface only accepts panel mode", 2) end
     local records, entries = BuildSampleRecords(), {}
@@ -935,8 +935,8 @@ ReLayout = function()
 end
 
 RefreshAll = function(options)
-    -- 无参调用保留既有完整刷新；标准 Slider commit 明确标记只有无法直接
-    -- Patch 的结构字段才重建当前 Panel Preview。
+
+
     local rebuildPanelPreview = options == nil or options.rebuildPanelPreview == true
     if worldEditing then
         if worldCollection then RenderSampleCollection(worldCollection) end
@@ -1082,8 +1082,8 @@ local SLIDER_GROUP_PATHS = {
     font_timer = "font_timer",
 }
 
--- 唯一正式 config 根、预览移动与 Slider 的路径白名单。此处不缓存 DB，也不创建
--- 兼容表；reset 后 GetDB 仍返回同一模块唯一新表。
+
+
 local STANDARD_SCHEMA_PATHS = {
     ["posX"] = true, ["posY"] = true,
     ["attachToCustom"] = true, ["customAttachTarget"] = true,
@@ -1160,8 +1160,8 @@ STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
         end
         local layout = GetSemanticLayout()
         reapply(panelPreview, samplePresentation("panel"), layout)
-        -- This is intentionally after the in-place layout pass: maxVisible,
-        -- spacing and direction immediately update the preview dock height.
+
+
         ResizePanelDock()
         reapply(worldCollection, samplePresentation("world"), layout)
         reapply(runtimeCollection, runtimePresentation, layout)
@@ -1174,8 +1174,8 @@ local function RefreshActiveSurfaces(_, _, phase)
 end
 EXUI:RegisterModuleValueController(EXWIND_MODULE_KEY, { RefreshActiveSurfaces = RefreshActiveSurfaces })
 
--- 同一 module/dock/rule 只复用这一个 Core panel session；切换 dock 或释放页面时
--- Surface 负责释放旧 hitbox 与 collection，MythicCast 不再私有管理 panel tree。
+
+
 panelSurface = EXUI:CreateStandardPreviewSurface({
     moduleKey = EXWIND_MODULE_KEY,
     kind = "timerbar",
@@ -1191,7 +1191,7 @@ panelSurface = EXUI:CreateStandardPreviewSurface({
     },
 })
 
--- 世界编辑只换成普通样本 collection；Core 仍拥有 SelectionFrame、整体拖动与右键。
+
 ExwindTools.UI:RegisterEditableModule({
     addon = "EXBoss",
     key = "mythiccast",
@@ -1210,29 +1210,29 @@ ExwindTools.UI:RegisterEditableModule({
     GetWorldBounds = function() return Module:GetWorldBounds() end,
 })
 
--- 重置注册（供 ToolsPage 重置按钮调用）
+
 ExBoss.ResetModuleConfig = ExBoss.ResetModuleConfig or {}
 ExBoss.ResetModuleConfig[EXWIND_MODULE_KEY] = function()
     local moduleDB = _G.EXBOSS12S2 and _G.EXBOSS12S2.ModuleDB
     if not moduleDB then return end
 
-    -- 重置不能保留旧表再逐项清空：页面、运行时和预览均以 EX_DB 为唯一引用，
-    -- 直接丢弃本模块整张 DB 后再由唯一 EX_DEFAULTS 声明创建，才能保证没有旧字段或旧引用残留。
+
+
     moduleDB[EXWIND_MODULE_KEY] = nil
     EX_DB = GetDB()
     EXUI:NotifyModuleValueChanged(EXWIND_MODULE_KEY, "*", "committed")
 end
 
--- =============================================================
--- GUI 渲染接口（由 GlobalSettingsPage embed 调用）
--- =============================================================
+
+
+
 ExBoss.UI = ExBoss.UI or {}
 ExBoss.UI.Panel = ExBoss.UI.Panel or {}
 ExBoss.UI.Panel.MythicCastPage = ExBoss.UI.Panel.MythicCastPage or {}
 GUIPage = ExBoss.UI.Panel.MythicCastPage
 
--- Page 只声明既有 layout、Preview 调用和 Slider 合同；Dock、Scroll、延迟
--- Render、watch、OnHide/release 与 ActivePage 全由 StandardModulePage 拥有。
+
+
 local function RenderMythicCastPanelPreview(dock)
     Module:ShowPanelPreview(dock)
 end
@@ -1245,7 +1245,7 @@ local function ReleaseMythicCastPanelPreview()
     Module:ReleasePanelPreview()
 end
 
--- [生命周期边界] StandardModulePage 只承接设置页；上方 runtime/world/panel collection 与业务回调均禁止因卡片迁移改动。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = EXWIND_MODULE_KEY,
     page = GUIPage,

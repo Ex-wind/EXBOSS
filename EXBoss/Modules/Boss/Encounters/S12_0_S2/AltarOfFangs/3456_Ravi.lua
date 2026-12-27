@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 do
     local L = (ExBoss and ExBoss.L) or setmetatable({}, { __index = function(_, key) return key end })

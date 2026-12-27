@@ -1,9 +1,9 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/SettingsPage/CountdownPage.lua
--- Countdown 只声明 V2 卡片布局；Dock、Scroll、Watch、延迟 Render、释放和
--- Slider 生命周期均由 EXUI 标准合同拥有。Secret runtime 值绝不进入此页面。
--- =============================================================
+
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -28,9 +28,9 @@ local function GetCountdown()
     return countdown
 end
 
--- 此对象由 Countdown View 的唯一 ANCHOR_SCHEMA 创建。Page 不得复制正式
--- *_1205 key、默认位置或 picker 映射；否则世界整体拖动与 AnchorGroup 会再次
--- 变成两份合同。
+
+
+
 local countdown = GetCountdown()
 if type(countdown.GetStandardAnchorGroupOptions) ~= "function" then
     error("CountdownPage requires Countdown standard anchor contract", 2)
@@ -40,7 +40,7 @@ local ANCHOR_OPTS = countdown:GetStandardAnchorGroupOptions()
 local function TestCountdown()
     local countdown = ExBoss.UI and ExBoss.UI.Countdown
     if countdown and type(countdown.Show) == "function" then
-        -- 固定普通样本；不读取或替换任何 runtime Secret 文本/图标。
+
         countdown:Show({
             displayName = L["坦克尖刺"],
             spellID = 46968,
@@ -64,7 +64,7 @@ local COMMON_OPTS = {
     },
 }
 
--- 保留原设置块次序与组合控件身份；带回调的选项由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -114,7 +114,7 @@ local function ReleaseStandardPreview()
     GetCountdown():ReleasePanelPreview()
 end
 
--- [生命周期边界] StandardModulePage 继续拥有 Scroll、Watch、预览与 release；布局迁移只改声明几何。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,

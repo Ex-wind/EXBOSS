@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -22,7 +22,7 @@ local function GetScheduler()
     return ExBoss and ExBoss.Timeline and ExBoss.Timeline.Scheduler or nil
 end
 
--- 仅在 Runtime Debug 开启时写入聊天与调试缓冲；每个读条序号、每个阶段只记一次。
+
 local function DebugPriorityPreviewVoice(runtime, stage, detail)
     local controller = ExBoss and ExBoss.TrashCD and ExBoss.TrashCD.Runtime or nil
     if not (controller and type(controller.AppendExternalDebug) == "function") then
@@ -148,10 +148,10 @@ local function CurrentStartSpellListContains(spellList, spellData)
 end
 
 local function SpellHasTargetClearFingerprint(spellData)
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    return type(spellData) == "table" and type(spellData.targetClearOnCastStart) == "boolean"
-    ]]
+
+
+
+
     return false
 end
 
@@ -190,8 +190,8 @@ local function TryResolveRuntimeStartCandidate(runtime)
     if type(runtime) ~= "table" then
         return nil
     end
-    -- 输出层没有身份判定权。它只能读取 Runtime 已接受的 L2 身份锁，
-    -- 绝不能重新采样并用优先级结果覆写当前读条的归因。
+
+
     local npcID = tonumber(runtime.identityLockedNPCID)
     if not npcID then
         return nil
@@ -206,8 +206,8 @@ local function TryResolveRuntimeStartCandidate(runtime)
     }
 end
 
--- 预判语音是一个严格受限的输出授权，不是身份结论。它只能读取 Runtime
--- 在本轮推理中记录的 priority 候选，且必须与当前本地排程的 map/NPC 一致。
+
+
 local function GetRuntimePriorityPreviewVoiceNPCID(runtime)
     if type(runtime) ~= "table" or tonumber(runtime.identityLockedNPCID) then
         return nil
@@ -289,57 +289,57 @@ function Mod.RuntimeNeedsTargetHostileFingerprint(runtime, kind)
 end
 
 local function RuntimeNeedsTargetUnitFingerprint(runtime, kind)
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    local mobData = GetRuntimeMobData(runtime)
-    local spells = type(mobData) == "table" and type(mobData.spells) == "table" and mobData.spells or nil
-    if not spells then
-        return false
-    end
-    for _, spellData in pairs(spells) do
-        if type(spellData) == "table"
-            and type(spellData.castStartTargetUnitExists) == "boolean"
-            and SpellMatchesStartKind(spellData, kind or runtime.activeCastKind) then
-            return true
-        end
-    end
-    ]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return false
 end
 
 local function RuntimeNeedsTargetClearFingerprint(runtime, kind)
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    local mobData = GetRuntimeMobData(runtime)
-    local spells = type(mobData) == "table" and type(mobData.spells) == "table" and mobData.spells or nil
-    if not spells then
-        return false
-    end
-    for _, spellData in pairs(spells) do
-        if SpellHasTargetClearFingerprint(spellData) and SpellMatchesStartKind(spellData, kind or runtime.activeCastKind) then
-            return true
-        end
-    end
-    ]]
+
+
+
+
+
+
+
+
+
+
+
+
+
     return false
 end
 
 local function RuntimeNeedsTargetSwitchFingerprint(runtime, kind)
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    local mobData = GetRuntimeMobData(runtime)
-    local spells = type(mobData) == "table" and type(mobData.spells) == "table" and mobData.spells or nil
-    if not spells then
-        return false
-    end
-    for _, spellData in pairs(spells) do
-        if type(spellData) == "table"
-            and type(spellData.castStartChangeTarget) == "boolean"
-            and SpellMatchesStartKind(spellData, kind or runtime.activeCastKind) then
-            return true
-        end
-    end
-    ]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return false
 end
 
@@ -362,24 +362,24 @@ local function SpellMatchesRuntimeFingerprints(spellData, runtime)
         and spellData.targetHostile ~= runtime.activeCastTargetHostile then
         return false
     end
-    --[[
-    12.1 弃用旧施法开始指纹，先行注释保留。
-    if type(runtime.activeCastTargetUnitExists) == "boolean"
-        and type(spellData.castStartTargetUnitExists) == "boolean"
-        and spellData.castStartTargetUnitExists ~= runtime.activeCastTargetUnitExists then
-        return false
-    end
-    if runtime.activeCastTargetClearResolved == true
-        and type(spellData.targetClearOnCastStart) == "boolean"
-        and spellData.targetClearOnCastStart ~= (runtime.activeCastTargetClearedOnStart == true) then
-        return false
-    end
-    if runtime.activeCastTargetSwitchResolved == true
-        and type(spellData.castStartChangeTarget) == "boolean"
-        and spellData.castStartChangeTarget ~= (runtime.activeCastTargetSwitched == true) then
-        return false
-    end
-    ]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return true
 end
 
@@ -664,7 +664,7 @@ local function DelayRuntimeCastStartVoice(runtime, kind)
         if tostring(runtime.activeCastKind or "") ~= tostring(kind or "") then
             return
         end
-        -- 重新走完整的指纹门槛；不能绕过 0.2 秒目标敌对指纹。
+
         Mod.PlayRuntimeCastStartVoice(runtime, kind)
     end)
     return true

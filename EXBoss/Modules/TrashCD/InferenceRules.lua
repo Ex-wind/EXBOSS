@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -172,7 +172,7 @@ local function AppendRuleDuration(list, kind, duration, tolerance, first)
 end
 
 local function UnpackRow(row)
-    ---@diagnostic disable-next-line: undefined-field
+
     local _fn = _G.EXDB and _G.EXDB._r
     if type(row) ~= "table" or row[1] == nil or type(_fn) ~= "function" then
         return row

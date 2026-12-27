@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field
+
 
 ExBoss.UI.Panel.TrashCDPage = ExBoss.UI.Panel.TrashCDPage or {}
 local Page = ExBoss.UI.Panel.TrashCDPage
@@ -22,7 +22,7 @@ end
 local SPELL_SETTINGS_MODULE_KEY = "ExBoss.TrashCD.SpellEditor"
 local C = {
     SPELL_CARD = {
-        -- 小怪页使用左侧单列技能导航；右侧只承载详情与设置。
+
         cols = 1,
         gapX = 0,
         gapY = 2,
@@ -33,7 +33,7 @@ local C = {
     VOICE_TIMELINE_HEIGHT = 84,
 }
 
--- 在这里写入小怪面板左侧 被点名提示的图标法术ID
+
 ExBoss.TargetAlert = ExBoss.TargetAlert or {}
 ExBoss.TargetAlert.SupportedTrashSpellIDs = {
     [1262508] = true,
@@ -122,8 +122,8 @@ local spellDividerPool = {}
 local selectedMapID
 local selectedNPCID
 local selectedSpellID
--- 编辑器只是当前控件的页面显示值，绝不是持久配置镜像；提交始终按字段
--- 直接写入 CurrentUser 与唯一 Runtime。
+
+
 local spellEditorDraft
 local spellEditorContext
 local _suspendSpellSettingPersist = false
@@ -165,7 +165,7 @@ local function GetEffectiveDisplayLocale()
     return "zhCN"
 end
 
--- 页面分帧任务的每帧预算（毫秒）。
+
 local FRAME_TASK_BUDGET_MS = 6
 
 local function CreateSectionBackdrop(parent)
@@ -204,9 +204,9 @@ local function NormalizeMapNameKey(name)
     return s
 end
 
--- 小怪静态资料以挑战地图 ID（例如 249）索引；Boss 页与 EXDB 以实例地图 ID
--- （例如 1762）索引。显示层必须先解析到同一份 EXDB 副本元数据，不能用挑战
--- 地图 ID 直接查 InstanceNoteByMapID，否则会落回小怪资料中的原始名称。
+
+
+
 local function GetLocalizedDBName(meta, locale)
     if type(meta) ~= "table" then return nil end
     local value = meta[locale]
@@ -843,8 +843,8 @@ local function ResolveSpellEntryBorderColor(cfg)
     return nil
 end
 
--- 事件类型是 Excel 导出的战斗事实；图标绝不能从用户的颜色设置反推。
--- 此映射与 Boss Factory 的 eventTypeSchemes 完全一致：特殊和机制共用 mechanic。
+
+
 local EVENT_TYPE_SCHEMES = {
     ["坦克"] = "tank",
     ["治疗"] = "heal",
@@ -854,7 +854,7 @@ local EVENT_TYPE_SCHEMES = {
     ["其他"] = "cooldown",
 }
 
--- 与 Boss 技能卡使用的同一组类别图标；此处不读取任何用户配置。
+
 local EVENT_SCHEME_ICONS = {
     tank = "icons_64x64_tank",
     heal = "icons_64x64_heal",
@@ -993,7 +993,7 @@ local function PlayVoicePreview(sourceType, label, customLSM, customPath)
     end
 end
 
--- The draft keeps its identity while V2 owns controls and layout.
+
 local function BuildSettingsLayout()
     local row = GetSelectedSpellRow()
     local notice = GetAuthorVoiceDisableText(row and GetRuntimeSpellEntry(row))
@@ -1058,7 +1058,7 @@ local function BuildSettingsLayout()
                         Field("tr2CountdownLead", "segment", { options = Options(COUNTDOWN_LEAD_ITEMS) }),
                     }, { enabled = "voiceAllowed" }),
                     Setting("tr2Row", L["播放名称"], "tr2PlayTextEnabled", { Sound("tr2") }, { enabled = "voiceAllowed" }),
-                    -- 时间轴直接放卡片里铺满整行；▶ 试听按钮在组件内部右下角（普通页卡片不能直接放按钮）。
+
                     { id = "voiceTimeline", kind = "component", ref = "voiceTimeline", custom = "EXBoss.VoiceTimeline" },
                 } },
             { id = "target", kind = "card", title = L["被点名提示"], row = 2, column = 2, children = {
@@ -1187,8 +1187,8 @@ local function RefreshTrashVoicePreviewDisplay()
     RefreshTrashVoicePreviewTimeline(sequence)
 end
 
--- 序列预览播的是一串 C_Timer.After，没有单一声音句柄，用不了 RunSoundPreview；
--- 播放态只能由调用方用 SetSoundPreviewPlaying 告知公共试听按钮。只改外观，不碰播放。
+
+
 local function SetTrashVoiceSequencePreviewPlaying(playing)
     local button = voicePreviewTimeline and voicePreviewTimeline.playButton
     if button then
@@ -1196,7 +1196,7 @@ local function SetTrashVoiceSequencePreviewPlaying(playing)
     end
 end
 
--- 作废在排的序列并立刻收回播放态。切换技能／重新套表面、页面隐藏都经过这里。
+
 local function CancelTrashVoiceSequencePreview()
     voicePreviewGeneration = voicePreviewGeneration + 1
     SetTrashVoiceSequencePreviewPlaying(false)
@@ -1233,8 +1233,8 @@ local function StartTrashVoiceSequencePreview()
         return
     end
     SetTrashVoiceSequencePreviewPlaying(true)
-    -- 序列正常走完：Core 不知道这串计时器何时结束，必须由本页收回播放态。
-    -- 本次之后又点了播放／被取消时 generation 已变，这里不再回写。
+
+
     C_Timer.After(lastDelay, function()
         if generation ~= voicePreviewGeneration then
             return
@@ -1334,7 +1334,7 @@ local function CreateTrashSettingsOwner()
                 self._layoutBusy = true
                 local count = 7
                 local width = math.max(1, self:GetWidth() or 1)
-                -- 右侧 38 留给右下角的试听按钮。
+
                 local axisWidth = math.max(1, width - 6 - 38)
                 local slotWidth = axisWidth / count
                 local occupied = {}
@@ -1444,7 +1444,7 @@ local function CreateTrashSettingsOwner()
             timeline:ClearAllPoints()
             timeline:SetPoint("TOPLEFT")
             timeline:SetSize(width, height)
-            -- 背景按布局给的宽高重画，挂载时画的是初始 320 宽。
+
             EXUI:SetControlSurface(timeline, 5, GC.panel, GC.cardBorder)
             timeline:_layout()
         end,
@@ -1469,7 +1469,7 @@ local function CreateTrashSettingsOwner()
     return owner
 end
 
--- 技能头持有常驻控件，切换技能时只换绑当前草稿。
+
 function Page._BindSpellSummarySwitch(db)
     local switch = Page._detailEnableSwitch
     if not switch then
@@ -1599,9 +1599,9 @@ local function LoadSelectedSpellToEditor()
         db.ringRenameText = tostring(cfg.ringRenameText or "")
         db.castProgressBarEnabled = cfg.castProgressBarEnabled == true
         db.castProgressBarRenameEnabled = cfg.castProgressBarRenameEnabled == true
-        -- Keep the cast-bar rename field consistent with the other preset text
-        -- fields above: Factory stores the stable source label, while the UI
-        -- shows its active-client localization (for example 群控 → CC).
+
+
+
         db.castProgressBarRenameText = LocalizeDynamicText(cfg.castProgressBarRenameText or "")
         db.ringCastCheckEnabled = cfg.ringCastCheckEnabled == true
         db.targetAlertStartEnabled = cfg.targetAlertStartEnabled == true
@@ -1676,9 +1676,9 @@ local function RefreshDungeonButtonVisuals()
         if btn and btn.text then
             local active = btn.mapID == selectedMapID
             local hovered = btn._hovered == true
-            -- 与 Boss 页面左上副本切换完全同一视觉：外按钮透明，状态只作用于图标框。
+
             EXUI:SetControlSurface(btn, 10, { 0, 0, 0, 0 }, { 0, 0, 0, 0 })
-            -- 选中走 Core 公共选中外观：图标框底色沿用各自原底（未选中 GC.input／悬停时沿用悬停底）。
+
             EXUI:PaintSelectCell(btn.iconFrame, active, 10)
             if active then
                 EXUI:SetControlSurface(btn.iconFrame, 10, hovered and GC.secondaryHoverFill or GC.input, GC.transparent)
@@ -1870,8 +1870,8 @@ local function AcquireSpellRow()
     meta:SetJustifyV("MIDDLE")
     meta:SetWordWrap(false)
     meta:SetMaxLines(1)
-    -- 用户 2026-10-05 第五批第 67 项：技能行右侧的怪物名称字号 +1 号
-    -- （GM.font.hint 11 → GM.font.small 12），只改这一个字号。
+
+
     meta:SetFont(ExwindTools.MAIN_FONT, GM.font.small, "")
     meta:SetTextColor(unpack(GC.textDim))
     row.meta = meta
@@ -1942,7 +1942,7 @@ local function UpdateDetailCard()
     end
     detailBody:SetText((desc ~= "" and tostring(desc)) or L["暂无描述。"])
     if detailBodyScroll then detailBodyScroll:SetVerticalScroll(0) end
-    -- 用户要求删除 Off 状态右侧“技能已停用，配置仍保留”说明；停用状态由 On/Off 标签表达。
+
     detailInfo:SetText("")
     detailInfo:Hide()
     if detailDivider then detailDivider:Hide() end
@@ -1977,7 +1977,7 @@ local function RelayoutDungeonNavigation()
     mapPane:SetHeight(visibleHeight + 4)
 end
 
--- [业务排序边界] 地图按钮顺序来自 GetDungeonRows；迁移只能改变选择卡几何/皮肤，不能重排或复制数据。
+
 local function BuildDungeonButtons()
     ReleaseDungeonButtons()
     if not mapScrollChild then
@@ -2005,8 +2005,8 @@ local function BuildDungeonButtons()
 
         local gridRow = math.floor((i - 1) / perRow)
         local gridCol = (i - 1) % perRow
-        -- 原生布局按像素边界向上取整。不能只把 cellWidth 改为 ceil：四列
-        -- 会累加溢出。以左右边界分别 ceil 后取差，既向上取整又严格填满可视宽度。
+
+
         local cellLeft = math.ceil(gridCol * columnUnit)
         local cellRight = math.ceil((gridCol + 1) * columnUnit)
         local cellWidth = math.max(1, cellRight - cellLeft)
@@ -2034,7 +2034,7 @@ local function BuildDungeonButtons()
         contentHeight = gridRow * (cellHeight + gapY) + cellHeight
     end
 
-    -- 只更新内容高度，绝不覆盖宿主已分配的左栏宽度。
+
     mapScrollChild:SetHeight(math.max(1, contentHeight + topPad + 4))
     local visibleRows = math.min(2, math.max(1, math.ceil(#rows / perRow)))
     RelayoutDungeonNavigation()
@@ -2042,7 +2042,7 @@ local function BuildDungeonButtons()
     RefreshDungeonButtonVisuals()
 end
 
--- [业务排序边界] 法术列表维持解析后的 map/NPC/spell 顺序与当前筛选；紧凑行可换外观，但不能重排、改选择身份或每次重建整页。
+
 function Page:RefreshSpellList()
     _spellListBuildToken = _spellListBuildToken + 1
     local token = _spellListBuildToken
@@ -2135,7 +2135,7 @@ function Page:RefreshSpellList()
         row._selected = (rowData.npcID == selectedNPCID and rowData.spellID == selectedSpellID)
         row._hovered = false
         row._applyVisual = function(self)
-            -- 悬停抬底；选中走 Core 公共选中外观（底色不随选中改变）。
+
             if self._hovered then
                 EXUI:SetControlSurface(self, 4, GC.menuHover, { 0, 0, 0, 0 })
             else
@@ -2224,7 +2224,7 @@ local function PrepareTrashSettingsSelection()
             end)
         end
     end
-    -- A color picker callback must retire before the selected draft is reloaded.
+
     if ColorPickerFrame and ColorPickerFrame:IsShown() then ReleaseTrashSettingsCardSession() end
 end
 
@@ -2254,14 +2254,14 @@ function Page:RefreshSelectedSpell()
         if not IsValid() then
             return
         end
-        -- 加载和回填之间不让出执行权，避免旧控件写入新选择的草稿。
+
         RefreshSelectedSpellSync()
     end
 
     EXUI:StartFrameTask("EXBoss_TrashCD_SelectedSpell", FRAME_TASK_BUDGET_MS, RunAsync)
 end
 
--- Re-read the same draft into live V2 controls; selection identity stays in Store.
+
 function Page:RenderSettingsV2(resetScroll)
     if not (settingsScrollChild and settingsPane and settingsPane:IsShown()) then return end
     if BuildSettingsLayout() then
@@ -2277,7 +2277,7 @@ function Page:RenderSettingsV2(resetScroll)
     if not Page._settingsCardSession then
         Page._settingsCardSession = MountTrashDeclaration(settingsScrollChild, SETTINGS_LAYOUT, CreateTrashSettingsOwner())
     end
-    -- 已挂载的会话由下面的 RefreshSettingsDynamicWidgets 统一 Refresh 一次。
+
     if detailOutputHost and GetSelectedSpellRow() then
         detailOutputHost:Show()
         RefreshDetailCardLayout()
@@ -2286,7 +2286,7 @@ function Page:RenderSettingsV2(resetScroll)
     _suspendSpellSettingPersist = suspended
 end
 
--- [混合函数边界] EnsureUI 内只可迁移三 pane、详情卡、Scroll/V2 的外观与 SetPoint/SetSize；池、OnClick、异步 Spell 数据、预览与回调禁止修改。
+
 local function EnsureUI(parent)
     if root then
         return
@@ -2308,15 +2308,15 @@ local function EnsureUI(parent)
     local topRightH = C.SPELL_DETAIL_HEIGHT
     local gap = 14
 
-    -- Boss 页左上没有副本选择的外层 Backdrop；这里只保留不可见定位容器，滚动框自身
-    -- 即为唯一可见边界，消除小怪页多出来的一层嵌套框。
+
+
     mapPane = CreateFrame("Frame", nil, root)
     mapPane:SetPoint("TOPLEFT", 8, -8)
     mapPane:SetSize(leftW, topLeftH)
     mapPane:SetClipsChildren(true)
 
-    -- 左栏下半部与 Boss 页一致：仅作布局宿主，不再套一层可见 Backdrop。
-    -- 法术行默认无外框，只在悬停或选中时显示背景状态。
+
+
     spellPane = CreateFrame("Frame", nil, root)
     spellPane:SetPoint("TOPLEFT", mapPane, "BOTTOMLEFT", 0, -gap)
     spellPane:SetPoint("BOTTOMLEFT", 8, 8)
@@ -2363,7 +2363,7 @@ local function EnsureUI(parent)
     settingsPane:SetPoint("TOPLEFT", detailPane, "BOTTOMLEFT", 0, -8)
     settingsPane:SetPoint("BOTTOMRIGHT", -8, 8)
 
-    -- 副本选择固定两排八项，不建立滚动视口或滚动条。
+
     mapScrollFrame = CreateFrame("Frame", nil, mapPane)
     mapScrollFrame:SetAllPoints(mapPane)
     mapScrollFrame:SetClipsChildren(true)
@@ -2520,9 +2520,9 @@ local function EnsureUI(parent)
     SetDetailCardEmpty(L["点击左侧技能后，可在此查看法术描述。"])
 end
 
--- Unified Shell 的 B+C 必须由 Core 按 20:80 分配。本页原本把这套结构硬编码
--- 在单一 root 的 380px 左栏内；这里仅重新挂接既有 pane，不改副本/法术/设置数据。
--- [共享宿主边界] 只可调整 left/map 与 content/spell/settings 三 pane 的锚点；Unified 挂载、独立滚动与选择状态禁止修改。
+
+
+
 local function ApplyHostLayout(leftHost, contentHost)
     if not root or not contentHost then return end
     local contentWidth, contentHeight = contentHost:GetWidth(), contentHost:GetHeight()
@@ -2561,9 +2561,9 @@ local function ApplyHostLayout(leftHost, contentHost)
     detailPane:SetPoint("TOPLEFT", root, "TOPLEFT", mainLeft, -16)
     detailPane:SetPoint("TOPRIGHT", root, "TOPRIGHT", -16, -16)
     detailPane:SetHeight(C.SPELL_DETAIL_HEIGHT)
-    -- EnsureUI may run before the unified hosts have their final size.  Reapply
-    -- the same surface after final anchoring so a direct first open has the
-    -- same border as a page that has already gone through hide/show.
+
+
+
     EXUI:SetControlSurface(detailPane, 10, GC.card, GC.panelBorder)
     settingsPane:SetParent(root)
     settingsPane:ClearAllPoints()
@@ -2578,7 +2578,7 @@ local function ApplyHostLayout(leftHost, contentHost)
     settingsPane:Show()
 end
 
--- Geometry-only resize, preserving the mounted controls and all selection state.
+
 function Page:RelayoutPrototype()
     if not (Page._visible and Page._prototypeContentHost) then return end
     ApplyHostLayout(Page._prototypeLeftHost, Page._prototypeContentHost)
@@ -2614,8 +2614,8 @@ function Page:RelayoutPrototype()
     if Page._settingsCardSession then Page._settingsCardSession:Invalidate() end
 end
 
--- The Core controller intentionally receives no field route.  Persist every
--- current draft field as the editor's single reapply transaction.
+
+
 local function RefreshActiveSurfaces()
     if _suspendSpellSettingPersist or Page._visible ~= true then return end
     CancelTrashVoiceSequencePreview()
@@ -2623,9 +2623,9 @@ local function RefreshActiveSurfaces()
         "enabled", "showBunBar", "showTimerBar", "showNameplate",
         "eventColorEnabled", "eventColorMode", "eventColor", "centralEnabled",
         "centralLead", "centralText", "countdownEnabled",
-        -- countdownLead 没有自己的 V2 控件，它由 PersistEditorToSelectedSpell 的互写
-        -- 与 LoadSelectedSpellToEditor 同步。放进这张表会在 tr2CountdownLead 之前执行，
-        -- 用旧值把刚选中的秒数覆盖回去，分段切换因此点不动。
+
+
+
         "tr2CountdownLead", "preAlertText", "timerBarRenameEnabled",
         "timerBarRenameText", "ringEnabled", "ringRenameEnabled", "ringRenameText",
         "castProgressBarEnabled", "castProgressBarRenameEnabled", "castProgressBarRenameText",
@@ -2637,9 +2637,9 @@ local function RefreshActiveSurfaces()
     }
     for _, key in ipairs(fields) do PersistEditorToSelectedSpell(key) end
     RefreshSettingsDynamicWidgets()
-    -- The description-card ON/OFF is the only visible enabled control now.
-    -- Keep the existing Store/controller write path and only refresh the two
-    -- current-page visual consumers after that write has completed.
+
+
+
     local selectedRow = GetSelectedSpellRow()
     local runtimeCfg = selectedRow and GetRuntimeSpellEntry(selectedRow) or nil
     if selectedRow and type(runtimeCfg) == "table" then
@@ -2688,9 +2688,9 @@ if ExwindTools and not Page._eventsRegistered then
     Page._eventsRegistered = true
 end
 
--- [页面生命周期边界] Render 仅可新增安全 reflow；不得改变页面 generation、列表刷新次序、draft 身份与预览启动。
+
 function Page:Render(leftHost, contentFrame)
-    -- 兼容旧独立面板调用：Render(contentFrame)。
+
     if contentFrame == nil then
         contentFrame = leftHost
         leftHost = nil
@@ -2713,13 +2713,13 @@ function Page:Render(leftHost, contentFrame)
     self:RefreshSpellList()
 end
 
--- [释放边界] 必须保留 ActivePage 清理、V2 控件归还、draft/context 作废、三个 pane/屏幕预览停止；卡壳不得重复释放。
+
 function Page:Hide()
     Page._visible = false
-    -- 作废序列并收回播放态必须在释放卡片会话之前：之后拿不到预览按钮。
+
     CancelTrashVoiceSequencePreview()
     ReleaseTrashSettingsCardSession()
-    -- 页面显示值永远不跨页面保存；下次显示重新读取当前 Runtime。
+
     spellEditorDraft = nil
     spellEditorContext = nil
     _suspendSpellSettingPersist = false

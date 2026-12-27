@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- FlashTextMedium display migration.
--- The module has one TextCollection renderer.  It accepts ordinary central
--- notices, native Duration notices, and HealthThreshold's curve-coloured rows.
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -14,8 +14,8 @@ local MODULE_KEY = "ExBoss.FlashTextMedium"
 local L = ExBoss.L or setmetatable({}, { __index = function(_, key) return key end })
 
 local anchorController, anchorFrame, runtimeCollection, worldCollection, panelSurface, panelPreview, panelDock
--- 血量阈值沿用原版独立 healthFrame：不能进入中央文本的 Collection。
--- 该 Collection 负责普通公告/倒数，二者的生命周期与可见性完全不同。
+
+
 local healthFrame, healthTexts, healthEntries = nil, {}, {}
 local worldEditing, entries, sequence, activeFlashID = false, {}, 0, nil
 local fadeFrame, fadeDirection, fadeElapsed = nil, 0, 0
@@ -85,14 +85,14 @@ local function BuildPresentation(record)
         style = CopyUnboundedStyle(font), text = record.text or "", secretText = record.secretText == true, durationObject = record.durationObject,
         durationOptions = record.durationOptions, color = record.color, unboundedWidth = true, panelAnchorLocked = false,
         anchor = { point = "CENTER", relativePoint = "CENTER", x = SafeNum(font.x, 0), y = SafeNum(font.y, 0) },
-        -- Geometry is deliberately constant for a collection: it is not a text width cap.
+
         declaredBounds = { left = -BODY_WIDTH * .5, right = BODY_WIDTH * .5, bottom = -BODY_HEIGHT * .5, top = BODY_HEIGHT * .5 },
         semanticSlot = "announcement", interaction = EXUI:BuildStandardPreviewInteraction("Text", DB(), INTERACTION_SCHEMA),
     }
 end
 local function BuildLayout(count)
-    -- 血量阈值依靠颜色曲线决定哪一行可见；所有行必须占用同一中央位置，
-    -- 不能因规则表序号向上累积偏移。
+
+
     return { mode = "SEMANTIC", direction = "OVERLAY", spacing = 0, maxVisible = math.max(1, tonumber(count) or #entries) }
 end
 local function ApplyHealthFont(fs, font)
@@ -107,7 +107,7 @@ local function EnsureHealthText(index)
     if not healthFrame then return nil end
     local fs = healthTexts[index]
     if fs then return fs end
-    -- 与 GitHub 原版一致：血量行是 healthFrame 的直接 FontString，不走 TextWidget。
+
     fs = healthFrame:CreateFontString(nil, "OVERLAY")
     fs:SetJustifyH("CENTER")
     fs:SetJustifyV("MIDDLE")
@@ -204,8 +204,8 @@ function FlashText:RenderWorld(host)
     if worldCollection then worldCollection:Release() end
     EnsureRuntime(); worldEditing = true; runtimeCollection:SetItems({}, BuildLayout())
     if healthFrame then healthFrame:Hide() end
-    -- The shared runtime anchor is normally hidden without active notices.
-    -- The world-edit collection uses the same parent and needs it visible.
+
+
     anchorFrame:Show()
     worldCollection = EXUI:CreateTextCollection(host, "world", MODULE_KEY); RenderCollection(worldCollection, BuildPreviewEntries())
 end

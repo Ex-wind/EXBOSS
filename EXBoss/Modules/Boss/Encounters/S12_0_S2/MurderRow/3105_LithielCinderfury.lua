@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 do
     local ExwindTools = _G.ExwindTools

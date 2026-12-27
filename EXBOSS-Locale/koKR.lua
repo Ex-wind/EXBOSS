@@ -1,17 +1,17 @@
----@diagnostic disable: undefined-global
+
 
 local L = ExBoss and ExBoss.NewLocale and ExBoss:NewLocale("koKR")
 if not L then
     return
 end
 
--- GUI reload confirmation.
+
 L["重载界面"] = "UI 새로고침"
 L["现在重载"] = "지금 새로고침"
 L["取消切换"] = "전환 취소"
 
--- English placeholder generated 2026-08-21 22:59
--- added 2026-09-11 existing L translations
+
+
 L["副本额外设置"] = "던전 추가 설정"
 L["单位名称"] = "유닛 이름"
 L["血量百分比"] = "생명력 백분율"
@@ -2122,7 +2122,7 @@ L["LSM 音频打包"] = "LSM 오디오 포장"
 L["QQ 群"] = "QQ 그룹"
 L["QQ群组所有反馈的小伙伴"] = "의견을 보내 주신 모든 QQ 그룹 멤버"
 
--- Dungeon navigation abbreviations.
+
 L["诸王"] = "KR"
 L["神庙"] = "ToS"
 L["红玉"] = "RLP"
@@ -2132,7 +2132,7 @@ L["夺目"] = "BV"
 L["虚空"] = "VA"
 L["毒牙"] = "AoF"
 
--- Settings and home page text.
+
 L["保留外观"] = "외형 유지"
 L["保留配置数据"] = "설정 데이터 유지"
 L["分类管理"] = "분류 관리"

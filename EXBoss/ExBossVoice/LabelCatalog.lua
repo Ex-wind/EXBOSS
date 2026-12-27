@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global
 
--- 标签清单唯一来自构建器写入 EXBoss 核心的 PackManifest。
--- 不读取旧静态表、旧语音包 Lua 或 LibSharedMedia，避免“可选但不能播放”的幽灵条目。
+
+
+
 ExBoss = ExBoss or {}
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.LabelCatalog = ExBoss.Voice.LabelCatalog or {}
@@ -35,7 +35,7 @@ function Catalog.GetStandardLabels()
     return GetManifestLabels()
 end
 
--- 给语音页触发器下拉使用：返回 {text, value} 格式。
+
 function Catalog.GetDropdownItems()
     local out = {}
     for _, label in ipairs(GetManifestLabels()) do

@@ -1,5 +1,5 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- 中央文字公告（中）：runtime / world edit / panel 均只消费同一 TextPresentation。
+
+
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
 local EXUI = ExwindTools.UI
@@ -10,8 +10,8 @@ local FlashText = ExBoss.UI.FlashTextMedium
 local MODULE_KEY = "ExBoss.FlashTextMedium"
 local L = ExBoss.L or setmetatable({}, { __index = function(_, key) return key end })
 
--- 唯一可编辑默认值真源。runtime、panel、world 与 Page 都只读取同一 ModuleDB；
--- 禁止在页面或 renderer 保留第二份 fallback/defaults。
+
+
 local EX_DEFAULTS = {
     module = {
         enabled = true, anchorX_1205 = 37.989440917969, anchorY_1205 = 172.64614868164,
@@ -79,8 +79,8 @@ local function DB()
     return ExwindTools:GetModuleDB(MODULE_KEY)
 end
 
--- 整体锚点的唯一声明。runtime AnchorController 与 Page anchorgroup 都只能从此处
--- 取得字段、默认位置与 FramePicker；不得在 Page 复制第二份映射。
+
+
 local ANCHOR_SCHEMA = {
     moduleKey = MODULE_KEY,
     frameName = "ExBoss_FlashTextMediumAnchor",
@@ -128,8 +128,8 @@ local function CopyStyle(source)
     local copy = {}
     for key, value in pairs(type(source) == "table" and source or {}) do copy[key] = value end
     copy.justifyH, copy.justifyV = "CENTER", "MIDDLE"
-    -- 中央公告是单纯文本，不允许 ModuleDB 的旧宽度字段、页面控件或任一宿主
-    -- 把它截断、压窄或强制换行。底层 TextWidget 亦以此标记跳过所有宽度限制。
+
+
     copy.autoWidth, copy.fixedWidth, copy.maxWidth, copy.unboundedWidth = true, 0, 0, true
     copy.wordWrap = false
     return copy
@@ -137,8 +137,8 @@ end
 
 local function TextBounds(db)
     local font = db.font_text or {}
-    -- 这是 Secret/Duration 无法测量时的交互几何兜底，不是视觉宽度；普通文本
-    -- 会在 TextCollection 中以 FontString 实际宽度替换它。
+
+
     return 1, math.max(1, SafeNum(font.size, 35) * 1.55)
 end
 
@@ -184,8 +184,8 @@ local function BuildPreviewEntries()
     return { { id = "flashtextmedium-preview", text = L["文字公告预览 5.0"] } }
 end
 
--- Panel 样本仍复用 BuildPresentation；StandardPreviewSurface 只持有 Core 的唯一
--- TextPanel session，不创建模块私有 Collection 或第二棵预览 Frame 树。
+
+
 local function BuildPanelSurfacePresentation(_, mode)
     if mode ~= "panel" then error("FlashTextMedium panel surface only supports panel mode", 2) end
     local db, records = DB(), {}
@@ -377,8 +377,8 @@ function FlashText:RefreshVisuals(options)
     EnsureFrames()
     EnsureAnchorController():ApplyPosition()
     if worldEditing then RenderCollection(worldCollection, BuildPreviewEntries(), DB()) else RenderCollection(runtimeCollection, entries, DB()) end
-    -- 外部调用未传 options 时保留完整 Panel 刷新；标准 Slider 放开时仅同步
-    -- 正式 runtime/world，只有 旧字段补丁 要求重建才刷新 Panel。
+
+
     if options == nil or options.rebuildPanelPreview == true then
         RenderPanelPreview()
     end
@@ -417,7 +417,7 @@ local STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
         reapply(worldCollection)
         reapply(runtimeCollection)
     end,
-    -- 拖动只更新已物化 TextWidget；不 Render、不创建或重套 Panel Item。
+
     schemaPaths = CONFIG_SCHEMA_PATHS,
 })
 

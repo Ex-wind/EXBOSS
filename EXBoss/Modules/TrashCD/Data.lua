@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -69,8 +69,8 @@ function Data.GetAreaInfoName(areaID)
     return name
 end
 
--- WMOAreaTable 与 C_Map 区域表是两套 ID。这里不读取客户端语言，
--- 只把 Excel 导出的所有语言名称反查为 WMO ID；任一语言文本命中即可。
+
+
 local function GetWMOAreaIDsByName()
     if type(wmoAreaIDsByName) == "table" then
         return wmoAreaIDsByName

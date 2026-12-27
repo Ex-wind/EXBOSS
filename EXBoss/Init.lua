@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- Init.lua — 启动序列（最后加载）
--- =============================================================
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then
@@ -63,8 +63,8 @@ local function EnsureGeneralDB()
     return g
 end
 
--- This is the same scene decision used by Scheduler. Keep the encounter
--- entrypoint behind it so disabled scenes do not start EXBoss scheduling.
+
+
 local function IsCurrentBossSceneEnabled()
     local bossCfg = ExBoss and ExBoss.BossConfig
     if bossCfg and type(bossCfg.IsCurrentSceneEnabled) == "function" then
@@ -118,8 +118,8 @@ local function WriteGenericCVar(name, value)
 end
 
 
--- 用户保存的预警选择是唯一真源。监听三个 CVar 并在 DBM 等外部插件
--- 改动后恢复它们，不能反过来用外部 CVar 覆盖用户的选择。
+
+
 local PROTECTED_ENCOUNTER_CVARS = {
     encounterWarningsEnabled = true,
     encounterTimelineEnabled = true,
@@ -140,8 +140,8 @@ local function GetDesiredEncounterCVarValue(name)
         return (g.encounterWarningsEnabled ~= false) and "1" or "0"
     end
     if key == "encounterTimelineEnabled" then
-        -- 团本例外由 DisplayPolicy 统一判断；PLAYER_ENTERING_WORLD 的修复会在
-        -- 进出团本后重新按当前场景应用这个值。
+
+
         return ExBoss.DisplayPolicy.ShouldEnableBlizzardEncounterTimeline(g) and "1" or "0"
     end
     if key == "Sound_EnableEncounterWarningsSounds" then
@@ -184,7 +184,7 @@ local function ScheduleAllProtectedEncounterCVarRepairs()
     ScheduleProtectedEncounterCVarRepair("Sound_EnableEncounterWarningsSounds")
 end
 
--- ── ADDON_LOADED：初始化 DB ───────────────────────────────────
+
 ExwindTools:RegisterEvent("ADDON_LOADED", "ExBoss_Init_Loaded", function(event, addonName)
     local name = tostring(addonName or ""):lower()
     if name ~= "exboss" then return end
@@ -193,10 +193,10 @@ ExwindTools:RegisterEvent("ADDON_LOADED", "ExBoss_Init_Loaded", function(event, 
         ExBoss.DB:Init()
     end
 
-    -- DB 已经初始化后，强制审计全部标准显示合同。PreviewSurface 是页面首次
-    -- mount 时按 Dock 懒创建的对象，加载期不得要求它已存在；页面在完成
-    -- preview mount 后再以 requireSurface=true 审计当前模块。
-    -- 每个页面首次 Grid Render 还会由 StandardModulePage 校验实际 Slider 控件。
+
+
+
+
     local ui = ExwindTools.UI
     if not ui or type(ui.AssertRegisteredDisplayModules) ~= "function" then
         error("EXBoss requires EXUI standard display contract auditor", 2)
@@ -218,8 +218,8 @@ ExwindTools:RegisterEvent("ADDON_LOADED", "ExBoss_Init_Loaded", function(event, 
         requireSlider = true,
     })
 
-    -- EXBOSS12S2 is now loaded; re-apply the saved locale mode so _currentLocale
-    -- reflects the user's choice instead of the load-time default.
+
+
     if type(EXBOSS12S2) == "table" and type(EXBOSS12S2.locale) == "table" then
         ExBoss:SetLocaleMode(EXBOSS12S2.locale.mode)
     end
@@ -253,10 +253,10 @@ ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", "ExBoss_EncounterCVarGuardPEW
     C_Timer.After(0.5, ApplySoundNumChannels128)
 end)
 
--- ── 显示对象池预热：分帧物化 Runtime TimerBar / BunBar / Nameplate Icon ──
--- 编辑模式建立的是独立 world preview，不是正式 runtime 实例，不能承担这项
--- 生命周期。这里用每帧 1ms 预算的分帧任务；不进入 Scheduler，也不读取
--- timer、timeline event 或任何战斗业务数据。
+
+
+
+
 local DISPLAY_PREWARM_TASK = "ExBoss_DisplayRuntimePrewarm"
 local DISPLAY_PREWARM_BUDGET_MS = 1
 local displayPrewarm = {
@@ -302,8 +302,8 @@ local function ReleaseHeldDisplayPrewarmObjects()
 end
 
 local function CancelDisplayPrewarm()
-    -- 分帧任务只会在显式 yield 处让出；这里拿到的对象都已经完整构造。
-    -- 先归还完整对象，再丢弃协程，绝不把半物化对象留在 active pool 外。
+
+
     ReleaseHeldDisplayPrewarmObjects()
     ExwindTools.UI:StopFrameTask(DISPLAY_PREWARM_TASK)
     displayPrewarm.running = false
@@ -328,8 +328,8 @@ local function StartDisplayPrewarm()
 
     displayPrewarm.running = true
     ExwindTools.UI:StartFrameTask(DISPLAY_PREWARM_TASK, DISPLAY_PREWARM_BUDGET_MS, function()
-        -- 所有类型同时持有到创建阶段结束，保证共享的 Icon/Text 子池按
-        -- TimerBar + BunBar + 姓名板的并发需求扩容，而不是互相借同一对象。
+
+
         for _, owner in ipairs(jobs) do
             if InCombatLockdown() then
                 CancelDisplayPrewarm()
@@ -346,7 +346,7 @@ local function StartDisplayPrewarm()
             coroutine.yield()
         end
 
-        -- 创建阶段已经保证对象彼此不同；归还也继续受同一 1ms 帧预算约束。
+
         while #displayPrewarm.held > 0 do
             local entry = table.remove(displayPrewarm.held)
             entry.owner:ReleasePrewarmObject(entry.object)
@@ -369,7 +369,7 @@ ExwindTools:RegisterEvent("PLAYER_REGEN_ENABLED", "ExBoss_DisplayRuntimePrewarmR
     StartDisplayPrewarm()
 end)
 
--- ── 进本预热：提前算好当前副本内所有 boss 的静态配置缓存 ────────
+
 ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", "ExBoss_PrewarmEncounterConfigs", function()
     local scheduler = ExBoss.Timeline and ExBoss.Timeline.Scheduler
     if not (scheduler and scheduler.PrewarmEncounterConfigs) then
@@ -386,7 +386,7 @@ ExwindTools:RegisterEvent("ADDON_LOADED", "ExBoss_EncounterCVarGuardDBM", functi
     end
 end)
 
--- ── ENCOUNTER_START：启动计时引擎 ────────────────────────────
+
 ExwindTools:RegisterEvent("ENCOUNTER_START", "ExBoss_Init_EncStart", function(_, encounterID)
     if not IsCurrentBossSceneEnabled() then
         local scheduler = ExBoss and ExBoss.Timeline and ExBoss.Timeline.Scheduler
@@ -404,7 +404,7 @@ ExwindTools:RegisterEvent("ENCOUNTER_START", "ExBoss_Init_EncStart", function(_,
     end
 end)
 
--- ── ENCOUNTER_END：停止计时引擎 ──────────────────────────────
+
 ExwindTools:RegisterEvent("ENCOUNTER_END", "ExBoss_Init_EncEnd", function()
     if ExBoss.Timeline and ExBoss.Timeline.Scheduler and ExBoss.Timeline.Scheduler.HandleEncounterEnd then
         ExBoss.Timeline.Scheduler:HandleEncounterEnd("exwind")

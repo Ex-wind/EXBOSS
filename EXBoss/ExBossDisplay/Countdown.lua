@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- Countdown display migration.
--- Business only supplies Countdown:Show(spec).  This file owns one IconCollection
--- presentation for runtime, world edit and panel; no business event owns visuals.
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -62,9 +62,9 @@ local function GetRowHeight(db)
     local icon = type(db.icon) == "table" and db.icon or {}
     local text = type(db.font_text) == "table" and db.font_text or {}
     local time = type(db.font_time) == "table" and db.font_time or {}
-    -- The collection Body is the actual row, not the historical 54px edit
-    -- hitbox.  This makes stackGap, maxVisible and UP/DOWN one direct layout
-    -- contract with no hidden conversion layer.
+
+
+
     local iconHeight = math.max(1, SafeNum(icon.height, 30))
     local textHeight = math.max(1, SafeNum(text.size, 24))
     local timeHeight = math.max(1, SafeNum(time.size, 22))
@@ -92,7 +92,7 @@ local EX_DEFAULTS = {
         shadowColorB = 0, shadowColorA = 1, shadowX = 2, shadowY = -2, rotation = 0, gradientEnabled = false,
         gradientStart = 0, gradientLength = 0, x = 0, y = -7.197392933818,
     },
-    -- 数字是独立控件：只继承倒数事件色，不和技能名称共用字体或位置配置。
+
     font_time = {
         font = "默认", size = 22, r = 1, g = 1, b = 1, a = 1, enabled = true, autoWidth = false, fixedWidth = 64, maxWidth = 0,
         justifyH = "CENTER", justifyV = "MIDDLE", outline = "OUTLINE", shadow = true, shadowColorR = 0, shadowColorG = 0,
@@ -124,8 +124,8 @@ local function EnsureAnchorController()
 end
 function Countdown:GetStandardAnchorGroupOptions() EnsureAnchorController(); return anchorGroupOptions end
 
--- 名称的原生 FontString 是唯一定位原点。图标和时间直接锚定其左右边缘，
--- 因而名称长短由客户端自动带动；Lua 不读取或测量普通／秘密名称。
+
+
 local function GetRowGeometry(db)
     local icon = type(db.icon) == "table" and db.icon or {}
     local time = type(db.font_time) == "table" and db.font_time or {}
@@ -191,9 +191,9 @@ local function BuildPresentation(record, mode)
     local db, icon = DB(), DB().icon or {}
     local geometry = GetRowGeometry(db)
     local static = mode ~= "runtime"
-    -- Normal and Secret labels deliberately share the same fixed centre slot.
-    -- Secret text is still passed through the native label path, but it never
-    -- needs to be inspected or measured to position the icon or time text.
+
+
+
     local label = record.text
     if record.textMode ~= "SECRET" then label = label or "" end
     local remaining = math.max(0, SafeNum(record.remaining, 5))
@@ -202,8 +202,8 @@ local function BuildPresentation(record, mode)
         or { mode = "DURATION", duration = record.durationObject, clearIfZero = true }
     local labelStyle = ApplyEventColor(CopyStyle(db.font_text, 0, 0), record.color)
     local countdownStyle = ApplyEventColor(CopyStyle(db.font_time or EX_DEFAULTS.font_time, 0, 0), record.color)
-    -- 不能为名称设置固定 Bounds；其原生内容区域必须保持实际字宽，才能让
-    -- 两侧锚点在 Secret 名称下也由客户端正确更新。
+
+
     labelStyle.autoWidth, labelStyle.unboundedWidth, labelStyle.justifyH = true, true, "CENTER"
     countdownStyle.autoWidth, countdownStyle.fixedWidth, countdownStyle.justifyH = false, geometry.timeWidth, "CENTER"
     return {
@@ -212,11 +212,11 @@ local function BuildPresentation(record, mode)
         countdownTextVisible = true, cooldownDone = not static,
         bodySize = { width = BODY_WIDTH, height = GetRowHeight(db) },
         declaredBounds = { left = -BODY_WIDTH * .5, right = BODY_WIDTH * .5, bottom = -GetRowHeight(db) * .5, top = GetRowHeight(db) * .5 },
-        -- 名称锚点可携带 Secret 几何；保留已经建立的边框视觉，但禁止
-        -- Backdrop 在之后读取该 Secret 尺寸并重算九宫格坐标。
+
+
         suppressIconBorderGeometry = true,
-        -- label/time 被提升为 IconWidget 外的同级控件，才能让图标安全地
-        -- 锚定名称的真实 FontString 边缘而不形成父子锚点环。
+
+
         detachedCoreSlots = { label = true, time = true },
         coreLayout = {
             label = {
@@ -238,10 +238,10 @@ end
 local PREVIEW_SPELL_IDS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
 local function BuildPreviewRecords()
     local records = {}
-    -- Preview reads top-to-bottom as 5 / 4 / 3 in either growth mode.  For
-    -- UP the first semantic item is the bottom/root item, so its source order
-    -- is reversed; DOWN keeps the natural source order.  Runtime event order
-    -- is intentionally not changed here.
+
+
+
+
     local growingUp = DB().growDir ~= "DOWN"
     for index = 1, PREVIEW_COUNT do
         local spellID = PREVIEW_SPELL_IDS[((index - 1) % #PREVIEW_SPELL_IDS) + 1]
@@ -297,9 +297,9 @@ local function RenderRuntime()
     EnsureRuntime()
     if worldEditing then return end
 
-    -- SetDurationObject may synchronously complete while ApplyItem is still
-    -- using the item. Defer the recursive render and any release until the
-    -- outer render has fully returned from the collection.
+
+
+
     if runtimeRendering then
         runtimeRenderPending = true
         return
@@ -318,9 +318,9 @@ local function RenderRuntime()
     if #active > 0 then anchorFrame:Show() else anchorFrame:Hide() end
 end
 
--- Native Cooldown completion is the immediate display signal.  The record's
--- one-shot expiry remains the authoritative fallback, exactly as before the
--- migration, so a missing native callback cannot leave a stale countdown.
+
+
+
 CancelActiveExpiry = function(record)
     if type(record) ~= "table" then return end
     record.expiryGeneration = (tonumber(record.expiryGeneration) or 0) + 1
@@ -373,8 +373,8 @@ function Countdown:RenderWorld(host)
     if not host then return end
     if worldCollection then worldCollection:Release() end
     EnsureRuntime(); worldEditing = true; runtimeCollection:SetItems({}, BuildLayout(DB()))
-    -- The shared runtime anchor is hidden when no live countdown exists.
-    -- World edit renders into that same anchor, so it must be shown explicitly.
+
+
     anchorFrame:Show()
     worldCollection = EXUI:CreateIconCollection(host, "world", MODULE_KEY); RenderCollection(worldCollection, BuildPreviewRecords(), "world")
 end
@@ -403,9 +403,9 @@ function Countdown:Show(spec)
         if configured and configured > 0 then icon = configured end
     end
     local text = spec.displayName
-    -- EncounterTimeline may pass spellName as a secret string without an
-    -- explicit textMode marker. Detect that official value at the boundary;
-    -- it must stay on the dedicated native label path in tainted execution.
+
+
+
     local isSecretText = spec.textMode == "SECRET"
         or (type(issecretvalue) == "function" and issecretvalue(text) == true)
     local textMode = isSecretText and "SECRET" or "NORMAL"

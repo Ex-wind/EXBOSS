@@ -1,6 +1,6 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- BunBar settings is a declaration-only StandardModulePage.  EXUI owns its
--- standard top PreviewDock, lifecycle, state watch, V2 focus and Slider paths.
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -45,7 +45,7 @@ local COMMON_OPTS = {
     fields = COMMON_FIELDS,
 }
 
--- 保留原设置块次序与组合控件身份；运行期锚点选项由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -107,7 +107,7 @@ local function ReleasePreview()
     if module then module:ReleasePanelPreview() end
 end
 
--- StandardModulePage 继续拥有 Dock、Scroll、回读、定位与 preview release。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,

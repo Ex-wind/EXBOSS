@@ -1,9 +1,9 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- EXBoss ExtraShieldBar
--- 唯一可见路径：BuildPresentation -> ApplyRecord -> SetItems。
--- Runtime / World Edit / Panel 只改变 payload、parent 和交互权限。
--- =============================================================
+
+
+
+
+
+
 
 do
     ExBoss = ExBoss or {}
@@ -19,8 +19,8 @@ do
     local RUNTIME_RECORD_ID = "extrashield:runtime"
     local SAMPLE_RECORD_ID = "extrashield:sample"
     local PANEL_PREVIEW_MIN_HEIGHT = 160
-    -- 唯一可编辑默认值真源。运行、世界编辑、Panel 与 Page 只读取同一
-    -- ModuleDB；禁止 GetModuleDB 第二 defaults、fallback 或旧 DB 兼容层。
+
+
     local EX_DEFAULTS = {
         module = {
             enabled = true, showValue = false, anchorX = 11, anchorY = -348,
@@ -65,8 +65,8 @@ do
     }
     local DEFAULTS = ExwindTools:DeclareModuleDefaults(MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
-    -- 模块仅声明可命中元素、GUI key 和同一 ModuleDB 的位置路径。EXUI
-    -- 统一拥有 Panel 右键 Focus、拖动写回与 Grid 回读。
+
+
     local INTERACTION_SCHEMA = {
         ["core.spellName"] = {
             guiKey = "font_spell", movable = true, tooltip = L["护盾名称"], textRole = "label",
@@ -113,8 +113,8 @@ do
     local anchorFrame, anchorController
     local runtimeCollection, worldCollection, panelPreview, panelDock, panelSurface
     local currentSourceKey, currentPayload, runtimeRecord
-    -- 第五种护盾渲染模式：秘密进度直传主原生 StatusBar。
-    -- 它不进入 Collection，只由显式请求该模式的护盾模块使用。
+
+
     local directSecretFrame, directSecretWidget, directSecretActive
 
     local function DB()
@@ -132,8 +132,8 @@ do
         return value or fallback
     end
 
-    -- 旧版护盾条用 AbbreviateNumbers 将秘密护盾值交给原生格式化器，得到
-    -- 可直接写入 FontString 的秘密百分比文本；不得在 Lua 中计算 value / maxValue。
+
+
     local function FormatSecretShieldPercent(secretValue, maxValue)
         local maximum = Num(maxValue, 0)
         if maximum <= 0 or type(AbbreviateNumbers) ~= "function" then return nil end
@@ -164,8 +164,8 @@ do
         return { mode = "FLOW", direction = direction, spacing = layout.spacing, maxVisible = 1 }
     end
 
-    -- 整体锚点只在这里声明。世界编辑整体拖动与 Page AnchorGroup 消费同一个
-    -- CreateStandardModuleAnchor 返回值，禁止再手写第二份 key/default/picker。
+
+
     local ANCHOR_SCHEMA = {
         moduleKey = MODULE_KEY,
         frameName = "ExBoss_ExtraShieldBar_Anchor",
@@ -299,9 +299,9 @@ do
         local shownText = payload.text ~= nil
         local progress
         if secretProgress then
-            -- `value` may be a Blizzard secret number.  Keep it entirely out
-            -- of Lua fallback/clamp code and let TimerBarCollection forward it
-            -- through TimerBarWidget:SetSecretProgress.
+
+
+
             progress = { mode = "SECRET", value = payload.value, maximum = payload.maxValue, minimum = payload.minValue }
         elseif comparison then
             progress = { value = 0, maximum = 1 }
@@ -354,7 +354,7 @@ do
             id = SAMPLE_RECORD_ID,
             payload = {
                 name = L["护盾样本"],
-                -- 1282770 是法术 ID；TimerBarWidget 需要的是实际纹理 FileID。
+
                 icon = spell and spell.iconID or 136197,
                 value = 68,
                 maxValue = 100,
@@ -370,8 +370,8 @@ do
         SetItems(collection, { record })
     end
 
-    -- Panel 样本仍复用 BuildPresentation；StandardPreviewSurface 只持有 Core
-    -- 唯一 session，模块不得自行 Acquire/Apply/SetItems 另一棵预览树。
+
+
     local function BuildPanelSurfacePresentation(_, mode)
         if mode ~= "panel" then error("ExtraShieldBar panel surface only supports panel mode", 2) end
         local record = SampleRecord()
@@ -413,12 +413,12 @@ do
 
     function Mod:RenderWorld(host)
         if not host then return end
-        -- AnchorController 的宿主默认隐藏。世界编辑和 runtime 共享这个语义
-        -- Anchor；进入编辑时必须显式显示它，而不是另建 preview Frame。
+
+
         local anchor = EnsureAnchor()
         anchor:Show()
-        -- 世界样本替代 runtime item。仅 Hide 旧 root 会把 runtime collection
-        -- 留在同一 Anchor 上；清空 collection 才能保证这里只有一棵样本树。
+
+
         if runtimeCollection then runtimeCollection:SetItems({}, GetLayout()) end
         runtimeRecord = nil
         if worldCollection then worldCollection:Release() end
@@ -468,8 +468,8 @@ do
         else
             RenderRuntime()
         end
-        -- 外部调用未传 options 时保留完整 Panel 刷新；标准 Slider 放开时，
-        -- 仅同步 runtime/world，只有 旧字段补丁 明确要求重建才刷新 Panel。
+
+
         if options == nil or options.rebuildPanelPreview == true then
             self:RefreshPanelPreview()
         end
@@ -531,7 +531,7 @@ do
             reapply(worldCollection)
             reapply(runtimeCollection)
         end,
-        -- 拖动仅改当前已物化的 Panel Item；不 Render、不 Acquire/Release。
+
         schemaPaths = CONFIG_SCHEMA_PATHS,
     })
     local function RefreshActiveSurfaces()

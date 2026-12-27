@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -259,10 +259,10 @@ local function ResolvePlateAnchorTarget(plate, unit)
         return nil
     end
 
-    -- Native path is owned by EXCORE.  It returns Blizzard's own full health
-    -- bar container, which is the correct geometry for side decorations.
-    -- Third-party nameplate add-ons intentionally return no native anchor and
-    -- continue through their existing adapter/fallback paths below.
+
+
+
+
     local EXUI = ExwindTools and ExwindTools.UI
     if EXUI and type(EXUI.GetBlizzardNameplateAnchor) == "function" then
         local native = EXUI:GetBlizzardNameplateAnchor(unit)
@@ -293,14 +293,14 @@ local function ResolvePlateAnchorTarget(plate, unit)
                 end
             end
         end
-        -- Platynator hides Blizzard's UnitFrame right after it installs its
-        -- own display.  Falling back to that bar would follow a hidden frame.
+
+
         return nil
 
     elseif addonType == "plater" then
-        -- Plater maintains this frame itself after every nameplate layout pass:
-        -- it is parented and edge-anchored to the live health bar.  Prefer it
-        -- over a guessed child so side icons follow Plater's exact bar bounds.
+
+
+
         local anchor = plate.PlaterAnchorFrame
         if IsUsableAnchorCandidate(anchor, plate) then
             return anchor
@@ -343,24 +343,88 @@ local function ResolvePlateAnchorTarget(plate, unit)
     return plate
 end
 
+
+
+
+
+local platynatorAnchors = {}
+
+local function GetPointFactor(point)
+    point = tostring(point or "CENTER")
+    local x = point:find("LEFT", 1, true) and -0.5 or point:find("RIGHT", 1, true) and 0.5 or 0
+    local y = point:find("BOTTOM", 1, true) and -0.5 or point:find("TOP", 1, true) and 0.5 or 0
+    return x, y
+end
+
+
+local function GetPlatynatorBarRect(display, bar)
+    local details = bar.details
+    local width, height = bar.rawWidth * details.scale, bar.rawHeight * details.scale
+    local anchor = details.anchor
+    local point, x, y = "CENTER", 0, 0
+    if anchor.isRelative then
+        for _, target in ipairs(display.widgets or {}) do
+            if target.kind == anchor.relativeKind and target.kindIndex == anchor.relativeIndex and target.rawWidth then
+                local targetX, targetY, targetWidth, targetHeight = GetPlatynatorBarRect(display, target)
+                local factorX, factorY = GetPointFactor(anchor[2])
+                point = anchor[1]
+                x = targetX + factorX * targetWidth + anchor[3]
+                y = targetY + factorY * targetHeight + anchor[4]
+                break
+            end
+        end
+    elseif #anchor == 3 then
+        point, x, y = anchor[1], anchor[2], anchor[3]
+    elseif #anchor == 2 then
+        x, y = anchor[1], anchor[2]
+    elseif #anchor == 1 then
+        point = anchor[1]
+    end
+    local factorX, factorY = GetPointFactor(point)
+    return x - factorX * width, y - factorY * height, width, height
+end
+
+local function GetPlatynatorBarAnchor(bar)
+    local display = bar:GetParent()
+    if type(bar.rawWidth) ~= "number" or type(bar.rawHeight) ~= "number" then
+        return display
+    end
+    local anchor = platynatorAnchors[display]
+    if not anchor then
+        anchor = CreateFrame("Frame", nil, display)
+        platynatorAnchors[display] = anchor
+    end
+    local x, y, width, height = GetPlatynatorBarRect(display, bar)
+    if anchor.x ~= x or anchor.y ~= y or anchor.width ~= width or anchor.height ~= height then
+        anchor.x, anchor.y, anchor.width, anchor.height = x, y, width, height
+        anchor:SetSize(width, height)
+        anchor:ClearAllPoints()
+        anchor:SetPoint("CENTER", display, "CENTER", x, y)
+    end
+    return anchor
+end
+
 local function AnchorUnitFrameToPlate(frame, plate, unit)
     if not (frame and plate) then
         return
     end
     local anchorTarget = frame._anchorPlate == plate and frame._anchorTarget or nil
-    -- Platynator keeps one display per style under each plate and hides /
-    -- unanchors the inactive ones, so a cached health widget can go stale
-    -- when the unit returns with another style.
+
+
+
     if anchorTarget and GetNameplateAddonType() == "platynator" and not IsUsableAnchorCandidate(anchorTarget, plate) then
         anchorTarget = nil
     end
     if not anchorTarget then
         anchorTarget = ResolvePlateAnchorTarget(plate, unit)
-        -- Nil only while Platynator has not installed its display yet: follow
-        -- the plate for now and resolve again on the next refresh.
+
+
         frame._anchorPlate = anchorTarget and plate or nil
         frame._anchorTarget = anchorTarget
         anchorTarget = anchorTarget or plate
+    end
+    if anchorTarget.statusBar and GetNameplateAddonType() == "platynator" then
+        anchorTarget = GetPlatynatorBarAnchor(anchorTarget)
     end
     frame:ClearAllPoints()
     if type(frame.SetAllPoints) == "function" then
@@ -423,8 +487,8 @@ local function InitNameplateIconStructure(icon)
     icon:SetSize(ICON_SIZE, ICON_SIZE)
     icon:EnableMouse(false)
 
-    -- 专用池保留完整复合结构；底层图标、Cooldown、边框和文字仍全部由
-    -- EXUI IconWidget 建立，不在业务模块复制一套控件实现。
+
+
     local widget = ExwindTools.UI:CreateIconWidget(icon)
     widget:ClearAllPoints()
     widget:SetAllPoints(icon)
@@ -509,7 +573,7 @@ local function AcquireNameplateIcon(owner)
     cooldown:Hide()
     icon.cooldown = cooldown
 
-    -- IconWidget 自带的 countdown TextWidget 是小怪 CD 数字的唯一运行时文字来源。
+
     icon.textOverlay = widget.textLayer
     icon.countWidget = widget.countdownText
     icon.count = icon.countWidget.text
@@ -632,9 +696,9 @@ local function ApplyCooldown(icon, row, reverse, shown)
         error("TrashCD nameplate cooldown requires Cooldown:SetCooldownFromDurationObject", 2)
     end
     local durationObject = C_DurationUtil.CreateDuration()
-    -- Scheduler supplies the original startTime.  Recreating the native object
-    -- from this stable end time never restarts the cooldown during a marker
-    -- refresh; do not replace it with GetTime() + remaining.
+
+
+
     durationObject:SetTimeFromEnd(startTime + duration, duration, 1)
     icon.cooldown:SetCooldownFromDurationObject(durationObject, true)
     icon.cooldown:Show()
@@ -688,17 +752,17 @@ local function ApplyTextStyle(icon, layout)
     })
 end
 
--- 姓名版图标没有全局世界锚点：运行时每一组图标都必须依附对应的真实姓名版。
--- 因此此处只交出一份标准 panel 预览快照；假姓名版是 collection decoration，
--- 用来如实表达图标相对姓名版的位置，绝不是第二个 renderer 或可保存的世界 anchor。
+
+
+
 local PREVIEW_NAMEPLATE_WIDTH = 220
 local PREVIEW_NAMEPLATE_HEIGHT = 28
--- 第一枚与姓名版边缘的间距必须和运行时 ICON_CENTER_GAP 相同；后续图标
--- 则使用用户配置的 nameplateIcon.spacing。
+
+
 local PREVIEW_ICON_GAP = ICON_CENTER_GAP
 local PREVIEW_HEALTH_FILL = 0.70
--- EXCORE/ExwindMedia.lua 注册的 EX_WhiteForeground 状态条预设资源。
--- 预览模型使用其实际路径，不能退回 Blizzard 的 UI-StatusBar。
+
+
 local EX_WHITE_FOREGROUND_TEXTURE = "Interface\\AddOns\\ExwindCore\\Textures\\Borders\\EX_WhiteForeground.tga"
 local EX_WHITE_BACKGROUND_TEXTURE = "Interface\\AddOns\\ExwindCore\\Textures\\Borders\\EX_WhiteBackground.tga"
 local PREVIEW_BORDER_TEXTURE = "Interface\\Buttons\\WHITE8X8"
@@ -774,8 +838,8 @@ local function PreviewNameFontStyle(name)
     }
 end
 
--- 预览名称不是运行时单位资料。它只从 Core 已整理的本地化 NPC 名称池中取一个
--- 当前客户端可见语言的样本，避免在英文/韩文等客户端上固定显示中文占位字。
+
+
 local previewNPCNamesByLocale = {}
 local previewNPCNameSelectionByLocale = {}
 local function GetRandomLocalizedPreviewNPCName()
@@ -798,8 +862,8 @@ local function GetRandomLocalizedPreviewNPCName()
         previewNPCNamesByLocale[locale] = candidates
     end
     selected = #candidates > 0 and candidates[math.random(1, #candidates)] or L["敌对怪物预览"]
-    -- Deliberately retain the selection for this Lua session: reapplying a
-    -- settings preview must never make its sample NPC appear to change.
+
+
     previewNPCNameSelectionByLocale[locale] = selected
     return selected
 end
@@ -833,9 +897,9 @@ local function GetPreviewNameplateStyle(EXUI)
         color = type(thirdParty.color) == "table" and thirdParty.color or fallback.color,
         backgroundTexture = type(thirdParty.backgroundTexture) == "string" and thirdParty.backgroundTexture or fallback.backgroundTexture,
         backgroundColor = type(thirdParty.backgroundColor) == "table" and thirdParty.backgroundColor or fallback.backgroundColor,
-        -- The settings canvas deliberately does not emulate third-party border
-        -- skins.  They are decorative and their geometry differs per addon;
-        -- use one stable black 1px outline for every backend instead.
+
+
+
         border = {
             texture = PREVIEW_BORDER_TEXTURE,
             color = { r = 0, g = 0, b = 0, a = 1 },
@@ -903,9 +967,9 @@ function Mod:BuildPreview()
                 ["core.stacks"] = { shown = false },
             },
             children = {
-                -- 标准图标本体本身永远固定在所属 preview item 中；这个透明声明
-                -- 子元素只负责把“图标相对姓名版”的业务坐标转换成 intent，避免
-                -- 让标准 renderer 直接修改固定本体或写模块 DB。
+
+
+
                 {
                     id = "iconPosition", kind = "texture", movable = true, focusable = true,
                     guiTarget = "nameplateIcon", tooltip = L["姓名版图标位置"],
@@ -927,9 +991,9 @@ function Mod:BuildPreview()
                     width = nameplate.width, height = nameplate.height,
                 },
                 {
-                    -- The empty bar is the base. Keep the live fill above it:
-                    -- pooled textures at the same layer have no stable sibling
-                    -- draw order and could make the fill look dark.
+
+
+
                     id = "nameplate", kind = "texture", layer = "child", movable = false,
                     focusable = false, guiTarget = "nameplateIcon", tooltip = L["模拟姓名版当前血量"],
                     anchor = { point = "LEFT", relativeElement = "nameplateBackground", relativePoint = "LEFT" },
@@ -953,7 +1017,7 @@ function Mod:BuildPreview()
                     { id = "trashcd:nameplate-icon:1", icon = 136243, remaining = 7, timeText = "7" },
                     { id = "trashcd:nameplate-icon:2", icon = 136197, remaining = 1, timeText = "1" },
                 }) do
-                    -- 与运行时同一条规则：0=不隐藏；正数时只显示剩余不超过阈值的图标。
+
                     if hideAboveSeconds <= 0 or sample.remaining <= hideAboveSeconds then
                         visibleIndex = visibleIndex + 1
                         items[#items + 1] = {
@@ -994,14 +1058,14 @@ function Mod:BuildPreview()
     }
 end
 
--- =============================================================
--- 设置面板 Slider 实时预览
---
--- 这不是 StandardPreview 的通用 Patch 接口。姓名版模块知道自己只有一张
--- 假姓名版、一个 IconWidget 与一个倒数 TextWidget，因此只公开这组已经
--- materialize 的控件可安全就地修改的字段。它绝不写 Store/User Delta，
--- 也绝不调用 preview:Materialize；正式持久化仍由设置页的 commit 处理。
--- =============================================================
+
+
+
+
+
+
+
+
 local LIVE_ICON_FIELDS = {
     width = true, height = true, x = true, y = true,
     borderSize = true, borderPadding = true, spacing = true,
@@ -1033,8 +1097,8 @@ local function GetLivePreviewState(preview, settings)
     }
     CopyLiveFields(state.nameplateIcon, runtime.nameplateIcon)
     CopyLiveFields(state.nameplateIcon, settings.nameplateIcon)
-    -- spacing 不在拖动/尺寸 live 字段内，但后续图标的起点必须始终读取实际
-    -- 配置；否则改第一枚宽度时第二枚会用默认间距重新排列。
+
+
     state.nameplateIcon.spacing = tonumber(settings.nameplateIcon and settings.nameplateIcon.spacing)
         or tonumber(runtime.nameplateIcon and runtime.nameplateIcon.spacing)
         or ICON_GAP
@@ -1073,9 +1137,9 @@ local function ApplyLiveIconPosition(preview, item, state, sampleIndex)
     end
 end
 
--- 公共窄接口：只允许页面在 Slider live 阶段调用。
--- 返回 false 表示该字段需要在 commit 后按正常路径 Materialize，调用方不能
--- 猜测 StandardPreview/Widget 的内部 Region 来强行修补。
+
+
+
 function Mod:ApplyLiveVisual(preview, path, value, settings)
     if type(preview) ~= "table" or type(path) ~= "string" then return false end
     local items = type(preview.items) == "table" and preview.items or nil
@@ -1161,9 +1225,9 @@ function Mod:ApplyPreviewLayoutIntent(intent)
     return true
 end
 
--- 设置页全屏预览必须直接调用正式的 SetUnitTimers(unit, rows)；不能另建测试
--- Frame，否则就不是 Runtime -> NameplateMarker 的同一条显示链。关闭时由
--- Runtime 重套其真实 rows，或在 Runtime 未运行时隐藏这些测试 unit。
+
+
+
 local screenPreviewUnits = {}
 local screenPreviewEnabled = false
 
@@ -1199,7 +1263,7 @@ function Mod:SetScreenNameplatePreview(enabled)
     local function TryShowUnit(unit)
         if type(unit) ~= "string" or seenUnits[unit] then return end
         seenUnits[unit] = true
-        -- nameplateN 只涵盖当前屏幕已物化的姓名版；过滤掉友方与玩家本身。
+
         if UnitExists(unit) and UnitCanAttack("player", unit) and not UnitIsUnit("player", unit)
             and GetNameplate(unit) then
             Mod.SetUnitTimers(unit, {
@@ -1216,8 +1280,8 @@ function Mod:SetScreenNameplatePreview(enabled)
             shown = shown + 1
         end
     end
-    -- 主路径直接读取当前已显示的姓名版；部分姓名版插件不会立即暴露完整的
-    -- nameplateN 序号，因此仍保留 token 扫描作为兼容兜底。
+
+
     local namePlateAPI = _G.C_NamePlate
     if type(namePlateAPI) == "table" and type(namePlateAPI.GetNamePlates) == "function" then
         for _, plate in ipairs(namePlateAPI.GetNamePlates() or {}) do
@@ -1385,9 +1449,9 @@ function Mod.SetUnitTimers(unit, timers, runtimeSettings)
         icon:Show()
     end
     HideUnusedIcons(frame.rightIcons, #right + 1)
-    -- SetUnitTimers is also the direct entry for the screen-nameplate test.
-    -- Runtime normally reaches SetUnitText first (which shows this parent),
-    -- but the test deliberately renders icons only.  A visible child cannot
-    -- escape a hidden parent frame.
+
+
+
+
     frame:Show()
 end

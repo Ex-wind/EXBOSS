@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global
 
--- Appearance profiles own exactly the non-Boss/non-trash settings declared by
--- the settings-page router.  Boss data, Author/User layers and trash data
--- must never cross this boundary.
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then
@@ -20,9 +20,9 @@ local TRANSFER_PREFIX = "!EXBOSSAP1!"
 local MAX_TRANSFER_LENGTH = 250000
 local MAX_VALUE_DEPTH = 40
 local MAX_VALUE_COUNT = 30000
--- ui.general owns the CVar-backed global switches.  It must remain in every
--- appearance payload even if a runtime settings-route registration is late or
--- absent when the profile is exported.
+
+
+
 local REQUIRED_ROOT_PATHS = { "ui.general" }
 
 local function AppearanceSpec()
@@ -71,11 +71,11 @@ local function Root()
     return root
 end
 
--- Keep the CVar-backed general switches on the same round trip that the
--- pre-refactor exporter used: capture reads their live CVar state into the
--- exported copy, and apply writes an imported value back immediately.
--- This is intentionally local to the transferable ui.general root; it never
--- reads or writes Boss/trash settings.
+
+
+
+
+
 local function ReadCVarValue(name)
     local key = tostring(name or "")
     if key == "" then return nil end
@@ -113,8 +113,8 @@ local function SyncGeneralCVarsIntoExport(general)
         general.encounterWarningsEnabled = warnings ~= "0"
     end
     local timeline = ReadCVarValue("encounterTimelineEnabled")
-    -- 团本例外生效时 CVar 的 1 是场景覆盖的结果，不是用户的全局选择；照原样
-    -- 反推会把已保存的「关闭暴雪原生计时条」写回成未关闭。
+
+
     local raidTimelineOverride = general.enableBlizzardTimelineInRaid == true
         and select(2, GetInstanceInfo()) == "raid"
     if timeline ~= nil and not raidTimelineOverride then
@@ -237,9 +237,9 @@ local function Only(tableValue, allowed)
     return true
 end
 
--- ModuleDB can contain transient runtime fields (for example FlashText's
--- temporary duration override).  The declared module schema is the only
--- trustworthy boundary for a transferable module configuration.
+
+
+
 local function ProjectDeclaredModule(moduleKey)
     local declarations = ExwindTools.ModuleDefaultDeclarations
     local registered = type(declarations) == "table" and declarations[moduleKey] or nil
@@ -293,12 +293,12 @@ local function CaptureAppearance()
         local value = root.ModuleDB[key]
         if type(value) == "table" then
             local copied, reason = ProjectDeclaredModule(key)
-            -- A module may have a SavedVariables table before its schema has
-            -- registered (or may be disabled for this login).  That must not
-            -- make the whole default appearance profile disappear.  It is
-            -- simply omitted until it can be exported through its declared
-            -- schema; omitted fields are deliberately non-destructive when a
-            -- profile is later enabled.
+
+
+
+
+
+
             if copied and not reason then
                 modules[key] = copied
             end
@@ -331,8 +331,8 @@ local function ValidateAppearance(value)
     if not Only(value.modules, spec.moduleKeySet) then
         return false, "appearance configuration contains an unknown module"
     end
-    -- uiGeneral/voiceColors/Kyrakka are accepted only so existing profiles and
-    -- exported strings remain readable.  New captures use root.settings.
+
+
     if not Only(value.root, { settings = true, uiGeneral = true, voiceColors = true, kyrakkaWindFirePosition = true }) then
         return false, "invalid appearance root configuration"
     end
@@ -411,10 +411,10 @@ local function ProfileName(profile, fallback)
     if name == "" then
         name = fallback or L["外观配置"]
     end
-    -- Default names created before locale support were persisted in the
-    -- SavedVariables as Chinese.  They are system labels rather than user
-    -- names, so resolve their display value at render/export/import time.
-    -- Any other profile name stays exactly as the user entered it.
+
+
+
+
     if name == "默认外观" or name == "Default Appearance" then
         name = L["默认外观"]
     elseif name == "导入的外观" or name == "Imported Appearance" then
@@ -476,8 +476,8 @@ local function ApplyAppearance(appearance)
         return false, rootReason
     end
 
-    -- Copy every selected value before touching live settings.  A malformed
-    -- profile therefore cannot leave a partly-applied visual setup behind.
+
+
     local prepared, copyReason = Copy(appearance)
     if not prepared then
         return false, copyReason
@@ -485,9 +485,9 @@ local function ApplyAppearance(appearance)
     local spec, specReason = AppearanceSpec()
     if not spec then return false, specReason end
 
-    -- Convert the already-prepared payload, preserving the saved profile and
-    -- all of its other fields.  An old profile's enum remains authoritative
-    -- for that profile; a profile with timelineBars keeps its newer choice.
+
+
+
     local general = prepared.root.settings and prepared.root.settings["ui.general"]
     if type(general) == "table" and (general.barDisplayMode ~= nil or general.timelineBars ~= nil) then
         ExBoss.DisplayPolicy.InitializeTimelineBars(general)
@@ -513,8 +513,8 @@ local function ApplyAppearance(appearance)
         end
     end
 
-    -- Settings roots merge rather than clear: new profile fields apply, while
-    -- unknown future fields and all Boss/trash data remain untouched.
+
+
     for path, source in pairs(prepared.root.settings or {}) do
         local ok, mergeReason = MergeSettings(EnsureRootPath(root, path), source)
         if not ok then return false, path .. ": " .. tostring(mergeReason) end
@@ -523,8 +523,8 @@ local function ApplyAppearance(appearance)
         end
     end
 
-    -- Compatibility for pre-router profiles.  These are deliberately merged;
-    -- their old partial root snapshots must never erase newer settings.
+
+
     if type(prepared.root.uiGeneral) == "table" then
         local ok, mergeReason = MergeSettings(EnsureRootPath(root, "ui.general"), prepared.root.uiGeneral)
         if not ok then return false, "ui.general: " .. tostring(mergeReason) end
@@ -713,11 +713,11 @@ function Profiles:ExportActiveProfileString()
     })
 end
 
--- Older/inactive profiles can predate a route root (or have been created by
--- the short-lived router build that emitted root.settings = {}).  They must
--- never export an empty settings section merely because selecting a profile
--- other than the active one does not run SaveActiveProfile.  Fill only absent
--- roots from the live capture; existing profile roots remain authoritative.
+
+
+
+
+
 local function HydrateMissingAppearanceRoots(appearance)
     if type(appearance) ~= "table" or type(appearance.root) ~= "table" then
         return false, "invalid appearance configuration"
@@ -739,8 +739,8 @@ local function HydrateMissingAppearanceRoots(appearance)
     return true
 end
 
--- The combined Boss transfer uses this typed payload directly.  Keeping the
--- codec here private means it cannot accidentally package unrelated settings.
+
+
 function Profiles:GetProfilePayload(profileID)
     local store = EnsureStore()
     if not store then return nil, "appearance profile store is unavailable" end
@@ -862,9 +862,9 @@ function Profiles:ActivateProfile(profileID, automatic)
     if automatic ~= true then store.defaultProfileID = id end
     local ui = ExwindTools and ExwindTools.UI
     ui:NotifyModuleValueChanged("ExBoss.GeneralOverview", "ui.general.timelineBars", "committed")
-    -- Reapply only modules included in this appearance.  BatchEdit owns the
-    -- Boss override editor, while GeneralOverview's controller also fills
-    -- missing root defaults; neither belongs in this refresh path.
+
+
+
     local spec = AppearanceSpec()
     if spec and ui and type(ui.NotifyModuleValueChanged) == "function" then
         for _, key in ipairs(spec.moduleKeys) do

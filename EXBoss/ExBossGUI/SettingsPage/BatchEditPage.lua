@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -1036,7 +1036,7 @@ local function GetOperations(db)
     return out
 end
 
--- Batch editing writes only the current User paths this page owns.
+
 local MPLUS_BATCH_EVENT_FIELDS = {
     "enabled", "centralEnabled", "preAlertEnabled", "preAlert", "timerBarRenameEnabled",
     "triggers", "rules", "color", "timerTextColorEnabled", "timerTextColorR",
@@ -1427,7 +1427,7 @@ local function CreateBatchOwner(db)
     predicates.voiceFile = function() return predicates.voiceReplace() and NormalizeVoiceSource(db.voiceSource) == "file" end
     predicates.voiceTTS = function() return predicates.voiceReplace() and NormalizeVoiceSource(db.voiceSource) == "tts" end
 
-    -- Keep the standard V2 binding, row layout and release; only the choices are owner data.
+
     local function AddDropdown(key, label, itemsFor, active, size)
         local binding = EXUI:CreateSettingsV2Binding(MODULE_KEY, db, key)
         local adapter = EXUI:CreateSettingsV2Control({ controlType = "select", label = label, options = {}, size = size }, function() return binding end)

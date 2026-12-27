@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -27,7 +27,7 @@ local ACADEMY_ZONE_ROUTED_NPCS = {
 }
 
 local function UnpackRow(row)
-    ---@diagnostic disable-next-line: undefined-field
+
     local _fn = _G.EXDB and _G.EXDB._r
     if type(row) ~= "table" or row[1] == nil or type(_fn) ~= "function" then
         return row
@@ -61,13 +61,13 @@ local function NormalizeNameKey(name)
     return s
 end
 
--- [性能修复 2026-07-28] BuildCandidates 之前每次调用都对全赛季所有副本的小怪特征表
--- （目前114行）做线性扫描 + UnpackRow 解码 + NormalizeNameKey 归一化比较，只为了筛出属于
--- 当前副本的那几行；小怪读条/姓名版事件每次触发都会调一次 BuildCandidates，房间小怪越多
--- 触发越频繁，这个O(114)扫描的固定成本却不会因为副本收窄而降低。这里按"rows表 + 副本key"
--- 建一份缓存：同一份数据源、同一个副本第一次调用时做一次扫描+解码，结果缓存下来，之后同一
--- 副本内的调用直接复用缓存的行子集，不用每次都重新扫全部114行。
--- rows 来自 Data.GetTrashMobTraitsRoot()，是静态游戏数据，运行时不会被修改，缓存解码结果是安全的。
+
+
+
+
+
+
+
 local dungeonRowsIndexCache = setmetatable({}, { __mode = "k" })
 
 local function GetDungeonRows(rows, normalizedDungeonKey)
@@ -347,8 +347,8 @@ function Mod.MatchRow(row, obs, runtime, dungeonMapID, options)
         return false, 0, 0, "minimap-id"
     end
 
-    -- WMO 与普通小地图过滤相同：只有 Excel 为该候选行填写 WMO地图时才比对。
-    -- 留空表示此行没有 WMO 限制，不能因为玩家正处于某个 WMO 房间而被排除。
+
+
     if type(row.wmoAreaIDs) == "table"
         and Data and type(Data.IsCurrentWMOAreaSetAllowed) == "function"
         and Data.IsCurrentWMOAreaSetAllowed(row.wmoAreaIDs) ~= true then

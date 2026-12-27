@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.Engine = ExBoss.Voice.Engine or {}
@@ -116,8 +116,8 @@ local function EnsureDB()
     }
 end
 
--- Runtime 在配置系统重构后按场景拆分。语音层必须通过 EXBossData 读取当前
--- 场景的 Runtime，不能继续读取已经不存在的 ExBoss.Runtime 旧别名。
+
+
 local function GetSceneRuntime(category)
     category = category == "raid" and "raid" or "mplus"
     local api = _G.EXBossData
@@ -582,7 +582,7 @@ local function ResolveEventConfig(db, timer)
     return nil, nil
 end
 
--- 语音包候选列表（全局单一选择，无 per-event 覆盖）
+
 local function BuildPackCandidates(globalCfg)
     local list = {}
     local function Add(name)
@@ -591,7 +591,7 @@ local function BuildPackCandidates(globalCfg)
         list[#list + 1] = name
     end
     Add(globalCfg and globalCfg.selectedVoicePack)
-    -- 若所选包的文件无法播放，按客户端语言回退到标准包；不检查 AddOn 启用状态。
+
     Add(GetLocaleFallbackVoicePack())
     return list
 end
@@ -646,14 +646,14 @@ local function ResolveLabelSoundInfo(globalCfg, eventCfg, label)
 
     local soundPath = nil
 
-    -- 1. event 自定义 LSM key（直接 LSM key，bypass 语音包逻辑）
+
     local customLSM = eventCfg and eventCfg.customLSM
     local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
     if type(customLSM) == "string" and customLSM ~= "" and LSM then
         soundPath = LSM:Fetch("sound", customLSM, true)
     end
 
-    -- 2. 标准语音包：核心映射 + 已选 AddOn 目录，直接播放文件。
+
     local fallbackPath = nil
     if not soundPath then
         soundPath, fallbackPath = ResolveStandardPackPaths(globalCfg, label)
@@ -791,7 +791,7 @@ local function HasMeaningfulTriggerSource(triggerCfg)
     return type(triggerCfg.label) == "string" and triggerCfg.label ~= ""
 end
 
--- ── 公开 API ──────────────────────────────────────────────────────────────
+
 
 function Engine:InvalidateLabelCache()
     _labelPackCache = {}
@@ -989,7 +989,7 @@ function Engine:TryPlayForTimer(timer, trigger)
     return ok, err
 end
 
--- ── C_EncounterEvents 注册：分批（10条/批，批间隔1秒）───────────────────
+
 
 local function ResolveApplyScope(opts)
     opts = type(opts) == "table" and opts or {}
@@ -1033,7 +1033,7 @@ local function ResolveApplyScope(opts)
 
     return {
         instanceID = instanceID,
-        mapID = tonumber(opts.mapID or (state and state.MapID)) or nil, -- 仅用于展示
+        mapID = tonumber(opts.mapID or (state and state.MapID)) or nil,
         encounterID = encounterID,
         instanceType = instanceType,
         reason = tostring(opts.reason or ""),
@@ -1235,8 +1235,8 @@ local function ApplyOneEntry(entry)
     end
 end
 
--- 首次进本/重载后需要尽快把颜色与语音覆盖下发完成，
--- 否则开场第一轮技能可能命中默认色。
+
+
 local BATCH_SIZE     = 500
 local BATCH_INTERVAL = 0.05
 local _applyScheduleToken = 0
@@ -1293,8 +1293,8 @@ local function ApplyInBatches(entries)
         for i = idx, limit do
             ApplyOneEntry(entries[i])
         end
-        -- C_EncounterEvents 颜色/语音分批下发后，立即刷新现有条体，
-        -- 避免先出现的时间轴条停留在旧颜色。
+
+
         RefreshTimelineVisuals()
         idx = limit + 1
         if idx <= total then
@@ -1443,12 +1443,12 @@ function Engine:ScheduleApplyEventOverrides(delays)
                 reason = "schedule:" .. tostring(d),
             })
             local _, instanceType = GetInstanceInfo()
---                 "|cffff4400Ex|r|cff00ccffBoss|r 颜色+语音注册执行 delay=%.1fs ctx=%s result=%s%s",
---                 d,
---                 tostring(instanceType or "unknown"),
---                 tostring(ok),
---                 err and (" err=" .. tostring(err)) or ""
---             ))
+
+
+
+
+
+
         end)
     end
 end
@@ -1518,7 +1518,7 @@ function Engine:GetRegistrationSnapshot(opts)
     return snap
 end
 
--- ── 注册时机：仅在副本内注册当前本；ENCOUNTER_START 补注册 ───────────
+
 
 if ExwindTools and not Engine._eventsRegistered then
     local function ApplyCurrentInstance(reason, encounterID)
@@ -1597,13 +1597,13 @@ if ExwindTools and not Engine._eventsRegistered then
     end)
 
     ExwindTools:RegisterEvent("ENCOUNTER_END", "ExBossVoice.Engine.OnEncounterEnd", function()
-        -- 首领战结束后回到副本级作用域（去掉 encounter 级收窄）
+
         C_Timer.After(0, function()
             ApplyCurrentInstance("event:ENCOUNTER_END", nil)
         end)
     end)
 
-    -- 初始化补一次（支持副本中 /reload）
+
     C_Timer.After(0.5, function()
         Engine:RefreshSelectedVoicePackForLocale({
             applyOverrides = false,

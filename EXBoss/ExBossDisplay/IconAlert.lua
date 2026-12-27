@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossDisplay/IconAlert.lua
--- 通用图标容器：由其他模块通过 API 推入条目，统一负责图标/扫光/发光/堆叠布局。
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -42,8 +42,8 @@ local DEFAULTS = {
         x = 0,
         y = -6,
     },
-    -- 图标标准固定文字槽位。名称仍是业务 child；倒数时间与层数属于 core.time /
-    -- core.stacks，由标准 renderer 建立，模块只提供样式与相对位置。
+
+
     font_time = {
         enabled = true,
         autoWidth = false,
@@ -107,8 +107,8 @@ local DEFAULTS = {
     glowOffset = 0,
 }
 
--- IconAlert 的唯一 ModuleDB 声明。root 字段和已有嵌套字段保持原名，runtime、
--- panel、world 与 Page 均只经 GetModuleDB(MODULE_KEY) 读取这一份配置。
+
+
 local EX_DEFAULTS = {
     module = {
         enabled = DEFAULTS.enabled,
@@ -154,9 +154,9 @@ local DEFAULT_SCHEMA = {
 }
 ExwindTools:DeclareModuleDefaults(MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
--- 标准图标面板交互只声明语义与同一 ModuleDB 的位置字段。EXUI 统一生成
--- presentation slots，并拥有右键 Focus、拖动写回和 Grid 回读；本模块不再处理
--- Panel intent。
+
+
+
 local INTERACTION_SCHEMA = {
     ["core.label"] = {
         guiKey = "font_text", movable = true, tooltip = L["技能名称"], textRole = "label",
@@ -232,8 +232,8 @@ local worldEditing = false
 local active = {}
 local activeOrder = {}
 local serial = 0
--- 每次 runtime presentation 都使用唯一 ID。旧 Cooldown 的完成通知即使晚到，
--- 也不能命中同 owner 的新记录或池化后的新 Item。
+
+
 local runtimeGeneration = 0
 local layoutInProgress = false
 local layoutRequested = false
@@ -241,15 +241,15 @@ local EnsureAnchorController
 local ApplyCollectionRecord
 local RefreshAllActiveVisuals
 
--- ANCHOR_SCHEMA 在本文件较早建立；必须先声明同一 ModuleDB 入口。
--- Lua 的 local function 只从声明行起可见，放在后面会让 schema 捕获 global nil。
+
+
 local function DB()
     return ExwindTools:GetModuleDB(MODULE_KEY)
 end
 
--- 整体锚点只在此处声明。运行时 AnchorController 与设置页 AnchorGroup 必须
--- 消费同一次 CreateStandardModuleAnchor 返回的合同，禁止复制 DB key、默认位置
--- 或 frame picker 映射。
+
+
+
 local ANCHOR_SCHEMA = {
     moduleKey = MODULE_KEY,
     frameName = "ExBoss_IconAlertAnchor",
@@ -271,7 +271,7 @@ local ANCHOR_SCHEMA = {
         anchorX = { min = -1000, max = 1000, step = 1 },
         anchorY = { min = -600, max = 600, step = 1 },
     },
-    -- 此声明在 SafeNum helper 定义之前建立，故不能调用后声明的 local helper。
+
     initialWidth = math.max(20, tonumber(DEFAULTS.icon.width) or 64),
     initialHeight = math.max(20, tonumber(DEFAULTS.icon.height) or 64),
     clampedToScreen = false,
@@ -298,12 +298,12 @@ local function ClampInt(v, minValue, maxValue, def)
     return n
 end
 
--- Fixed Panel/World sample topology.  Declare this before any layout helper:
--- Lua locals are lexical, so a later declaration is not visible above it.
+
+
 local PREVIEW_SLOT_COUNT = 8
 
--- Panel, World and Runtime share this normalized layout.  Its ceiling equals
--- the fixed sample topology, so Slider changing only reapplies existing items.
+
+
 local function GetCollectionLayout(db)
     local source = type(db and db.layout) == "table" and db.layout or DEFAULTS.layout
     local direction = tostring(source.direction or DEFAULTS.layout.direction):upper()
@@ -497,8 +497,8 @@ local function ResolveDisplayName(entry)
     return ""
 end
 
--- 运行时普通倒数的唯一构造点。expirationTime 是业务状态确定时刻，后续外观
--- 刷新只能复用这个同一 Duration Object，绝不能用 GetTime 重建旧数字路径。
+
+
 local function CreateRuntimeDurationObject(expirationTime, duration, modRate)
     if not (C_DurationUtil and type(C_DurationUtil.CreateDuration) == "function") then
         error("IconAlert requires C_DurationUtil.CreateDuration for runtime cooldowns", 2)
@@ -517,8 +517,8 @@ local function BuildIconPresentation(record, db, static)
     if static ~= true and entry.hideCooldown == true then
         cooldownVisualVisible, countdownTextVisible = false, false
     end
-    -- hideCooldown 只覆盖当前 presentation 的可见性；样式始终是同一份
-    -- ModuleDB.icon，Duration Object 仍保留以接收正式完成通知。
+
+
     local width, height = math.max(1, SafeNum(icon.width, 64)), math.max(1, SafeNum(icon.height, 64))
     local labelHeight = math.max(18, SafeNum((db.font_text or {}).size, 13) + 7)
     local textX, textY = SafeNum((db.font_text or {}).x, 0), SafeNum((db.font_text or {}).y, -4)
@@ -528,33 +528,33 @@ local function BuildIconPresentation(record, db, static)
     local labelBottom = -height * 0.5 + textY - labelHeight
     return {
         style = { icon = icon, text = { label = db.font_text or DEFAULTS.font_text, countdown = db.font_time or DEFAULTS.font_time, stacks = db.font_stacks or DEFAULTS.font_stacks } },
-        -- Collection presentation is shared by runtime, world edit, and panel
-        -- preview.  Resolve the texture with the same formal ModuleDB snapshot
-        -- supplied to this render pass; do not let this path fall back to an
-        -- implicit/preview database.
+
+
+
+
         icon = ResolveTexture(entry, db),
         label = ResolveDisplayName(entry),
         stacks = entry.stacks,
-        -- panel/world 是静态样本；runtime 只能传正式 DURATION Object，禁止把
-        -- { start, duration } 交给旧 IconWidget 数字逐帧路径。
+
+
         cooldown = static and { static = true, remaining = record.remaining or 3, duration = record.duration or 10 } or
             (runtimeDuration and {
                 mode = "DURATION",
                 duration = record.durationObject,
                 clearIfZero = true,
             } or nil),
-        -- 只允许有正式 Duration Object 的 runtime presentation 接收原生完成通知。
-        -- Secret/无 duration 的语义不会被这里推断、比较或误删。
+
+
         cooldownDone = runtimeDuration ~= nil,
         hideCooldownVisual = static ~= true and entry.hideCooldown == true,
         cooldownVisualVisible = cooldownVisualVisible,
         countdownTextVisible = countdownTextVisible,
-        -- ItemRoot 只代表固定 Icon Body；名称和 glow 只扩大声明选择范围。
+
         bodySize = { width = width, height = height },
         declaredBounds = { left = -width * 0.5 - math.max(20, glowMargin), right = width * 0.5 + math.max(20, glowMargin),
             bottom = math.min(labelBottom, -height * 0.5 - glowMargin), top = height * 0.5 + glowMargin },
-        -- 固定 core 槽位的布局是纯 presentation。IconCollection 在建立 panel
-        -- hitbox 前物化它；模块不再取得 Widget 或注册 render/release hook。
+
+
         coreLayout = {
             label = {
                 bounds = { width = width + 40, height = labelHeight },
@@ -581,8 +581,8 @@ ApplyCollectionRecord = function(record, db, collection, static)
     local renderID = record.renderID
     local itemID = tostring(renderID or recordKey or record.id or "iconalert-preview")
     local item = collection:AcquireItem(itemID)
-    -- 先登记再 Apply：若一个已到期的 native Duration 在 Apply 中同步完成，
-    -- 回调会释放当前 item，而不是留下刚 acquire 的孤儿。
+
+
     record.collectionItem = item
     local presentation = BuildIconPresentation(record, db, static)
     collection:ApplyItem(item, presentation)
@@ -654,8 +654,8 @@ local function LayoutRecordsOnce()
     for i = 1, #activeOrder do
         local record = active[activeOrder[i]]
         if record then
-            -- 即使超过显示上限，仍要把正式 Duration Object 交给 native Cooldown。
-            -- WidgetLayout 会隐藏超额项，但它们仍能在到期时各自回调并释放。
+
+
             records[#records + 1] = record
         end
     end
@@ -682,8 +682,8 @@ local function LayoutRecordsOnce()
     end
 end
 
--- 原生 OnCooldownDone 可以发生在一次完整 Layout 的 Apply 过程中；把重入压成
--- 本轮结束后的一次重排，避免旧 item 在外层 layout 返回时被重新加入。
+
+
 local function LayoutRecords()
     if layoutInProgress then
         layoutRequested = true
@@ -710,23 +710,23 @@ local function StopAllActive()
     end
 end
 
--- 图标 Collection 的样本唯一内容真源。世界编辑和设置页面板都只消费同一
--- record -> BuildIconPresentation 链；运行时 active 记录绝不承担编辑样本。
+
+
 local PREVIEW_SPELL_IDS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
--- 设置页预览的硬下限：不论用户将 runtime maxVisible 设为多少，也必须至少有
--- 两个可见样本，才能同时检查图标、名称、倒数、层数与排列。这个下限仅适用于
--- panel/world 静态样本，绝不改变 runtime 的真实显示上限。
--- Keep the complete legal topology materialized.  Layout settings may only
--- hide/reposition those slots; a maxVisible slider must never change the
--- panel/world Item count during its live in-place reapply.
+
+
+
+
+
+
 local PREVIEW_FALLBACK_SAMPLES = {
-    -- 这里故意不依赖本地化表：即使语言包尚未加载，fallback 也必须是可渲染字符串。
+
     { spellID = 1311923, name = L["测试样本 1"], iconID = "Interface\\Icons\\INV_Misc_QuestionMark" },
     { spellID = 1310025, name = L["测试样本 2"], iconID = "Interface\\Icons\\INV_Misc_QuestionMark" },
 }
 
--- 优先使用客户端 API 返回的真实法术信息；API 无结果时只在静态预览补足明确的
--- fallback，不允许设置页产生零样本。
+
+
 local function BuildPreviewSpells()
     local spells = {}
     if C_Spell and type(C_Spell.GetSpellInfo) == "function" then
@@ -738,9 +738,9 @@ local function BuildPreviewSpells()
         end
     end
 
-    -- PTR、旧客户端或尚未缓存这些法术时，API 可合法返回 nil。预览不能因此成为
-    -- 空白页：补足两个可循环使用的静态 question-mark 样本；正式 runtime
-    -- 不消费此列表。
+
+
+
     local fallbackIndex = 1
     while #spells < 2 do
         local fallback = PREVIEW_FALLBACK_SAMPLES[((fallbackIndex - 1) % #PREVIEW_FALLBACK_SAMPLES) + 1]
@@ -756,15 +756,15 @@ end
 
 local function BuildCollectionPreviewRecords()
     local result, spells = {}, BuildPreviewSpells()
-    -- The slot count is deliberately constant.  maxVisible belongs solely to
-    -- the shared semantic layout, which keeps changing/committed reapply
-    -- topology-safe and makes the maximum slider authoritative at every value.
+
+
+
     for index = 1, PREVIEW_SLOT_COUNT do
         local sample = spells[((index - 1) % #spells) + 1]
         result[#result + 1] = {
             key = "iconalert-preview:" .. index,
-            -- 直接携带 API 返回的 iconID；不要在预览二次查询 GetSpellTexture，避免
-            -- 一个可用 GetSpellInfo 结果被另一个 API 的 nil 再次变成空白/问号。
+
+
             entry = { spellID = sample.spellID, icon = sample.iconID, displayName = sample.name, stacks = index },
             duration = 15,
             remaining = math.max(1, 15 - (index - 1) * 3),
@@ -794,8 +794,8 @@ local function BuildPanelPreviewEntries(db, records)
     return entries
 end
 
--- Panel 的唯一 session 由 StandardPreviewSurface 持有；这里仍只把既有静态样本
--- 转成同一份 Icon presentation，不创建第二棵 Collection 树。
+
+
 local function BuildPanelSurfacePresentation(records, mode)
     if mode ~= "panel" then error("IconAlert panel surface only supports panel mode", 2) end
     local db = DB()
@@ -903,7 +903,7 @@ local function Ensure()
 
     frame = EnsureAnchorController():Ensure()
     runtimeCollection = ExwindTools.UI:CreateIconCollection(frame, "runtime", MODULE_KEY, {
-        -- 到期由 Blizzard Cooldown 原生通知；不读取剩余时间、不建 Lua 逐帧/Ticker。
+
         onCooldownDone = function(content)
             local renderID = content and tostring(content.itemID or "") or ""
             if RemoveRecordByRenderID(renderID) then
@@ -959,7 +959,7 @@ function IconAlert:ShowEntry(entry, forcedRemaining)
     runtimeGeneration = runtimeGeneration + 1
     record.renderID = key .. "@" .. tostring(runtimeGeneration)
     record.expirationTime = expirationTime
-    -- hideCooldown 仍须交给原生 Duration 完成回调，只是 presentation 会隐藏视觉。
+
     record.durationObject = CreateRuntimeDurationObject(expirationTime, duration, SafeNum(entry.modRate, 1))
     LayoutRecords()
     return key
@@ -999,8 +999,8 @@ function IconAlert:StopByOwner(owner)
     return removed
 end
 
--- 游戏内手动渲染检查：/run ExBoss.UI.IconAlert:Test()
--- 只通过现有 ShowEntry API 推入一条稳定记录；重复调用会替换同一 owner。
+
+
 function IconAlert:Test()
     local owner = "ExBoss.IconAlert.Test"
     self:StopByOwner(owner)
@@ -1031,8 +1031,8 @@ function IconAlert:RefreshVisuals(options)
     ApplyAnchorPosition()
     RefreshAllActiveVisuals()
     if worldCollection then RenderIconCollection(worldCollection, BuildCollectionPreviewRecords(), DB(), true) end
-    -- 外部调用未传 options 时保留完整 Panel 刷新；标准 Slider 放开时仅同步
-    -- 正式 runtime/world，只有 旧字段补丁 明确要求重建才刷新 Panel。
+
+
     if options == nil or options.rebuildPanelPreview == true then
         RenderPanelPreview()
     end
@@ -1068,7 +1068,7 @@ C_Timer.After(0, function()
     end
 end)
 
--- 编辑模式仅注册已有 Core 的 anchor/world renderer 合同；不创建另一套预览树。
+
 ExwindTools.UI:RegisterEditableModule({
     addon = "EXBoss",
     key = "iconalert",
@@ -1109,7 +1109,7 @@ local STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
         reapply(worldCollection)
         reapply(runtimeCollection)
     end,
-    -- 拖动只改当前已物化 Icon/Text/Layout；不调用模块私有的重套路径。
+
     schemaPaths = CONFIG_SCHEMA_PATHS,
 })
 

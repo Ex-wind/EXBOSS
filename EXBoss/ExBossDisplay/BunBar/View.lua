@@ -1,12 +1,12 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossDisplay/BunBar/View.lua
--- 束状条 HUD（图标沿时间轴向触发线滑动）
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
---(无意义的注释 仅测试用)
+
 local BunBar                = ExBoss.UI.BunBar
 local BorderUtil            = ExBoss.BorderUtil
 local L                     = ExBoss.L or setmetatable({}, { __index = function(_, key) return key end })
@@ -216,8 +216,8 @@ local function EaseInCubic(t)
     return t * t * t
 end
 
--- BunBar 只声明这一份 ModuleDB。运行时、设置页、Scheduler 读取同一个根，
--- 不再回退或同步旧 EXBOSS12S2.timer.bunBar。
+
+
 local EX_DEFAULTS = {
     module = {
         enabled           = true,
@@ -340,9 +340,9 @@ local DEFAULT_SCHEMA = {
 }
 ExwindTools:DeclareModuleDefaults(MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
--- 标准显示合同：页面、Panel 局部拖动、世界整体锚点和 runtime 只读写同一
--- ModuleDB。BunBar 的 runtime 时间轴仍是白名单业务 OnUpdate；这里不把它
--- 扩散成通用 preview 计时器。
+
+
+
 local INTERACTION_SCHEMA = {
     ["core.icon"] = { guiKey = "icon", movable = false, tooltip = L["主图标"] },
     ["core.spellName"] = {
@@ -399,17 +399,17 @@ local DEFAULT_FONT_TIME = EX_DEFAULTS.font_timer
 
 local anchorFrame = nil
 local anchorController = nil
-local activeNodes = {}     -- [timerID] = frame
+local activeNodes = {}
 local nodeList = {}
-local syntheticTimers = {} -- [timerID] = timer
-local testIDs = {}         -- [timerID] = true
+local syntheticTimers = {}
+local testIDs = {}
 local _textElapsed = 0
 local _sortDirty = false
 local _testSeed = 0
 local _updateFrame = nil
 local _runtimeConfig = nil
--- runtime 仍使用其业务 Node/OnUpdate；Panel 与 World 的静态样本改由 EXUI
--- Timeline session 物化，模块只交声明，绝不再私有 Acquire Node/拖动 hitbox。
+
+
 local worldTimelinePreview = nil
 local panelSurface = nil
 local CONFIG_BINDING = nil
@@ -443,7 +443,7 @@ local function GetRuntimeConfig()
     return _runtimeConfig
 end
 
--- 调度器每帧对每个计时器取提前量，走运行时配置，设置改变时随它一起失效。
+
 function BunBar:GetLeadTimeSeconds()
     return GetRuntimeConfig().hideLongTimersSeconds
 end
@@ -464,8 +464,8 @@ local function RefreshAnchorVisibility()
     local show = ShouldShowAnchor()
     local standardWorld = anchorFrame.__ExwindStandardWorldPreview == true or worldTimelinePreview ~= nil
     if standardWorld then
-        -- 编辑世界的轨道只能由 BuildPreview() 的 collection decoration 呈现；
-        -- 运行时 anchor 自带的背景/线条不能叠成第二个预览。
+
+
         if anchorFrame.BgTexture then anchorFrame.BgTexture:Hide() end
         if anchorFrame.FiveSecLine then anchorFrame.FiveSecLine:Hide() end
         HideBackdropBorder(anchorFrame.BorderFrame)
@@ -518,7 +518,7 @@ local function InitNodeStructure(node)
     node:SetSize(36, 36)
     SetClickThrough(node)
 
-    -- 束状条节点的主图标由 EXUI Runtime IconWidget 承担。
+
     local runtimeIcon = ExwindTools.UI:CreateIconWidget(node)
     runtimeIcon:SetPoint("CENTER", node, "CENTER")
     node.RuntimeIconWidget = runtimeIcon
@@ -601,7 +601,7 @@ local function UpdateOutro(node, now)
     node._displayY = baseY
     node:SetScale(scaleValue)
     if anchorFrame then
-        -- WoW 对父坐标系缩放会引起锚点漂移；用反向补偿锁定视觉中心。
+
         node:ClearAllPoints()
         node:SetPoint("CENTER", anchorFrame, "TOPLEFT", baseX / safeScale, -(baseY / safeScale))
     end
@@ -643,7 +643,7 @@ local function ApplyAnchorSkin(surface)
     local conf = db.bgSettings or {}
     local inset = math.max(0, SafeNum(conf.inset, 2))
     local bgTex = surface.BgTexture or ExwindTools.UI:CreateVisualTexture(surface, EXBACKGROUNDFRAME)
-    -- 背景可回退默认材质；边框是否显示则必须只由同一份 ModuleDB 决定。
+
     local bgFile = FetchLSM("background", conf.texture, "Interface\\Buttons\\WHITE8X8") or "Interface\\Buttons\\WHITE8X8"
     local edgeFile = nil
     if conf.showBorder ~= false then
@@ -1081,8 +1081,8 @@ local function UpdateNodeVisuals(node, priority)
     UpdateAlertIcons(node, node._iconFlags, ResolveAlertIconDB(db))
 end
 
--- runtime、world 与 panel 都先将业务 record 投影为同一份普通 presentation；
--- Node 只物化这个结果，宿主不再决定名称、图标或样式语义。
+
+
 local function BuildBunBarPresentation(timer)
     local spellInfo = timer and timer.spellID and C_Spell.GetSpellInfo(timer.spellID) or nil
     local name, countText = ResolveBunBarDisplayName(timer, spellInfo)
@@ -1240,16 +1240,16 @@ local function RebuildTrackOrder()
     _sortDirty = false
 end
 
--- BunBar 的唯一标准预览真源。时间轴本质是“绝对排布的标准图标集合 + 一张
--- collection 级轨道材质。函数只返回普通快照，
--- 不创建 Frame、不读取运行时 timer、也不保存编辑状态。
+
+
+
 local BUNBAR_PREVIEW_SPELL_IDS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
 local BUNBAR_PREVIEW_TIMES = { "3", "6", "9", "12", "15" }
--- 预览必须展示单 Atlas 与双 Atlas；双 Atlas 与 runtime 一样最多两个、各缩为半尺寸上下排列。
+
 local BUNBAR_PREVIEW_ICON_FLAGS = { 3, 4, 24, 32, 96, 128 }
 local PANEL_TIMELINE_OFFSET_X, PANEL_TIMELINE_OFFSET_Y = -80, 45
 
--- 仅 panel/world 静态节点使用；缺失信息直接跳过，绝不退回假名称或图标。
+
 local function BuildBunBarPreviewSpells()
     local spells = {}
     if not (C_Spell and type(C_Spell.GetSpellInfo) == "function") then return spells end
@@ -1262,9 +1262,9 @@ local function BuildBunBarPreviewSpells()
     return spells
 end
 
--- The Panel and world-edit samples intentionally share this one static
--- declaration.  It contains no runtime timer, Scheduler record, or module
--- Frame/overlay; EXUI's timeline session owns those visual nodes.
+
+
+
 local SAMPLE_REMAINING = { 3, 6, 9, 12, 15 }
 
 local function BuildBunBarPreviewFont(style, fallback)
@@ -1383,12 +1383,12 @@ local function BuildBunBarTimelinePresentation(mode)
     return { timeline = timeline, entries = entries }
 end
 
--- =============================================================
--- Standard static timeline preview
--- =============================================================
--- The runtime pool and OnUpdate below remain BunBar business. Preview is a
--- declarative snapshot only: no runtime Node, Scheduler record, or private
--- hitbox is ever created by this module.
+
+
+
+
+
+
 local function RenderWorldTimeline(host)
     if worldTimelinePreview then worldTimelinePreview:Release() end
     for _, node in pairs(activeNodes) do node:Hide() end
@@ -1596,8 +1596,8 @@ local function ApplyPlacement(node, targetX, targetY, remaining, introKind, isQu
     if node.NameText then
         node.NameText:SetShown(cfg.showName)
     end
-    -- 实战条到达时间轴终点后仍可等待施放/调度清理；只隐藏时间文字，
-    -- 节点本体、图标与其他视觉状态保持正常显示。
+
+
     local showTimeText = cfg.showTimer and remaining > 0
     if node.TimeText then
         node.TimeText:SetShown(showTimeText)
@@ -1688,13 +1688,13 @@ RuntimeTick = function(elapsed, nowOverride)
                         end
                         remaining = 0
                     else
-                        -- 实战条不在这里提前删，保持在触发线直到 OnCast / 调度清理。
+
                         remaining = 0
                     end
                 end
 
                 if node._outroEnd then
-                    -- 已进入退场动画，跳过轨道计算
+
                 elseif remaining > QUEUE_HIDE_SECS then
                     node:Hide()
                     node._displayX = nil
@@ -1849,8 +1849,8 @@ function BunBar:OnCast(timer)
     end
 end
 
--- 副本通用机制的独立倒数入口：使用本模块已有 synthetic timer 生命周期，
--- 不写入 Scheduler，也不会参与普通时间轴的施放回调。
+
+
 function BunBar:StartExternalTimer(timer)
     if not ExBoss.DisplayPolicy.IsTimelineBarEnabled("bun") then return false end
     if type(timer) ~= "table" or timer.id == nil then
@@ -1877,7 +1877,7 @@ function BunBar:StopExternalTimer(timerID)
 end
 
 function BunBar:OnPreAlert(timer)
-    -- 束状条不需要额外预警动画
+
 end
 
 function BunBar:ReleaseAll()
@@ -1906,8 +1906,8 @@ function BunBar:RefreshVisuals(options)
     end
     _sortDirty = true
     InvalidateRuntimeConfig()
-    -- Slider drag has already patched the materialized Timeline session.  Only
-    -- a path whose Core patch reports unsupported may rebuild it on mouse-up.
+
+
     if rebuildPanelPreview and panelSurface then BunBar:RefreshPanelPreview(panelSurface.dock) end
     if worldTimelinePreview then
         local presentation = BuildBunBarTimelinePresentation("world")
@@ -1991,7 +1991,7 @@ BunBar.InteractionSchema = INTERACTION_SCHEMA
 BunBar.BuildPreviewPresentation = BuildBunBarTimelinePresentation
 local function RefreshActiveSurfaces(_, changedPath, phase)
     local allPatched = CONFIG_BINDING.reapplyExisting()
-    -- 拖动期间只走 Core 的轻量补丁；松开滑块时若该字段不能补丁，才完整重建。
+
     if phase == "committed" and allPatched ~= true then
         BunBar:RefreshVisuals({ rebuildPanelPreview = true })
     end
@@ -2002,8 +2002,8 @@ function BunBar:GetStandardPreviewSurface()
     return EnsurePanelSurface()
 end
 
--- 运行时节点池的空闲期预热入口。预热对象不进入 activeNodes/nodeList，
--- 因而不会参与 Scheduler、轨道排序或 BunBar 的运行时 OnUpdate。
+
+
 function BunBar:GetPrewarmTargetCount()
     return ExBoss.DisplayPolicy.IsTimelineBarEnabled("bun") and PREWARM_NODE_COUNT or 0
 end
@@ -2046,16 +2046,16 @@ ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", MODULE_KEY .. "_init", functi
     end)
 end)
 
--- 模块只交出身份、整体 anchor、纯预览快照与 panel intent 回写；世界编辑的
--- 生命周期、覆盖层、左拖和右键路由均由唯一 ExwindEditMode.lua 管理。
+
+
 EXUI:RegisterEditableModule({
     addon = "EXBoss",
     key = "bunbar",
     name = L["束状条"],
     settingsPage = "bunbar",
     orientation = "VERTICAL",
-    -- 运行时 anchor 的语义原点是竖向轨道中心；名称向右延展不能把整个
-    -- anchor 改写为内容并集中心，否则世界覆盖层会只落到文字一侧。
+
+
     worldAnchorMode = "semantic-root",
     editOverlay = { titleFontSize = 30 },
     getAnchor = function()
@@ -2067,8 +2067,8 @@ EXUI:RegisterEditableModule({
     ReleaseWorld = function() return BunBar:ReleaseWorld() end,
     GetWorldBounds = function() return BunBar:GetWorldBounds() end,
     OnWorldPreviewStateChanged = function(_)
-        -- 唯一编辑模式已切换标准世界预览标记：进入时隐藏运行时轨道，退出时
-        -- 根据真实 activeNodes 决定是否恢复。该模块不拥有 world preview 生命周期。
+
+
         RefreshAnchorVisibility()
     end,
 })

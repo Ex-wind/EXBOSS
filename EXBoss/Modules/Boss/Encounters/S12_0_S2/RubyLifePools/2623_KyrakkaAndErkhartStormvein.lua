@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 do
     local L = (ExBoss and ExBoss.L) or setmetatable({}, { __index = function(_, key) return key end })
@@ -114,8 +114,8 @@ do
         RefreshTexts()
     end
 
-    -- [运行时 GUI 排除边界：风火图面板]
-    -- EXBossKyrakkaWindFirePanel 是遭遇运行时自定义面板，不是设置页/卡片/Grid 内容；只记录其现有 parent、拖动、关闭、动画与显示/隐藏生命周期，本轮禁止修改。
+
+
     local function EnsurePanel()
         if panel then return end
         panel = CreateFrame("Frame", "EXBossKyrakkaWindFirePanel", UIParent, "BackdropTemplate")
@@ -131,8 +131,8 @@ do
         end
         panel:SetScript("OnDragStop", StopPanelDrag)
         panel:HookScript("OnHide", StopPanelDrag)
-        -- 位置由统一容器拥有；旧 kyrakkaWindFirePosition 数据保留，不迁移或删除。
-        -- 本文件加载早于显示容器，真正显示时才建立相对锚点。
+
+
         panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
         panel:SetBackdropColor(0, 0, 0, 0.55)
         panel:SetBackdropBorderColor(1, 1, 1, 0.6)
@@ -302,7 +302,7 @@ R:Register({
     dungeon = { key = "ruby_life_pools", name = "Ruby Life Pools", zhCN = "红玉新生法池" },
     boss = { key = "kyrakka_and_erkhart_stormvein", name = "Kyrakka and Erkhart Stormvein", zhCN = "基拉卡与厄克哈特·风脉" },
     healthThresholds = {
-        -- 任何一只降到 40% 即转阶段（另一只来合体），两只各自按真实血量显示。
+
         { unit = "boss1", threshold = 40, preset = "phase_transition" },
         { unit = "boss2", threshold = 40, preset = "phase_transition" },
     },

@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.BossEncounters = ExBoss.BossEncounters or {}
@@ -61,8 +61,8 @@ function Registry:GetAll()
     return self.byEncounterID
 end
 
--- [卡片/Grid 迁移边界] extras 的数组顺序、key/defaults/layout/onChanged 是遭遇声明合同；只由页面迁移其布局呈现，本 Registry 不重排、不改业务。
--- Ordered encounter-local cards. These are settings declarations, not timeline events.
+
+
 function Registry:GetExtras(encounterID)
     local def = self:Get(encounterID)
     return type(def) == "table" and type(def.extras) == "table" and def.extras or {}
@@ -93,8 +93,8 @@ function Registry:GetDungeonOptions(dungeonKey)
                     local optionKey = type(option) == "table" and tostring(option.key or "") or ""
                     if optionKey ~= "" and not seen[optionKey] then
                         seen[optionKey] = true
-                        -- The Factory is the only default-value truth.  This
-                        -- registry owns display/layout metadata only.
+
+
                         out[#out + 1] = CopyWithFactoryDefault(option, GetFactoryDungeonDefault(key, optionKey))
                     end
                 end
@@ -112,8 +112,8 @@ function Registry:GetDungeonOptionsForEncounter(encounterID)
     return options, dungeonKey
 end
 
--- 首领专属通用设置：布局与默认值由各 encounter 文件声明，
--- 不与副本级 dungeonOptions 混用。
+
+
 function Registry:GetBossSettings(encounterID)
     local def = self:Get(encounterID)
     local settings = type(def) == "table" and def.bossSettings or nil

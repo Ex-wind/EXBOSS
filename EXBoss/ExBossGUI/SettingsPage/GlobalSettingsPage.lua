@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -38,12 +38,12 @@ local ResetDisplayStylesOnly
 local ResetAllConfigExceptAppearance
 local ResetAllConfigIncludingAppearance
 
--- titleKey/descKey are locale keys resolved at render time via GetTitle/GetDesc,
--- avoiding the load-time capture bug where L["..."] would always return zhCN
--- because EXBOSS12S2 (and the saved locale mode) is not yet available at file load.
--- [卡片/Grid 迁移边界：设置目录]
--- ITEMS 顺序、key/mode/moduleKey/appearanceRoots 是路由与导出业务合同，禁止因视觉迁移改名、重排或补入不可达旧页。
--- 允许迁移的是左侧目录项外观和各真实右侧页面自己的内容布局；目录项不是大型内容卡。
+
+
+
+
+
+
 local ITEMS = {
     { key = "overview",           category = "general", titleKey = "通用设置",         descKey = "全局显示模式与语音输出。",                                                                                                          mode = "embedded", moduleKey = "ExBoss.GeneralOverview", appearanceRoots = { "ui.general", "voice.global", "autoGossip" } },
     { key = "countdownvoice",     category = "general", titleKey = "语音设置",          descKey = "开怪倒数与数字语音。",                                                                                                               mode = "embedded", moduleKey = "ExBoss.CountdownVoiceSettings", appearanceRoots = { "voice.countdown" } },
@@ -96,8 +96,8 @@ function Page:GetExportModuleKeys()
     return out
 end
 
--- 外观导出唯一从设置路由取范围：新增非 Boss／小怪设置页时，模块配置会
--- 自动纳入；只有直接写根 SavedVariables 的页面才需要在同一项声明其根路径。
+
+
 function Page:GetAppearanceProfileSpec()
     local modules, roots, seenModules, seenRoots = {}, {}, {}, {}
     local function add(out, seen, value)
@@ -117,7 +117,7 @@ function Page:GetAppearanceProfileSpec()
             end
         end
     end
-    -- Tools 模块拥有独立模块页；注册到 ExBoss.ModuleList 即自动随外观走。
+
     for _, module in ipairs((ExBoss and ExBoss.ModuleList) or {}) do
         add(modules, seenModules, module.Key)
     end
@@ -170,7 +170,7 @@ local function GetColorModule()
     return ExBoss and ExBoss.Voice and ExBoss.Voice.ColorSchemes
 end
 
--- 颜色与重置页只声明标准设置行，布局和控件释放由 Core 持有。
+
 local COLOR_PAGE_ID = "ExBoss.GeneralColor"
 local RESET_PAGE_ID = "ExBoss.ResetSettings"
 local standardGlobalPagesRegistered = false
@@ -178,7 +178,7 @@ local standardGlobalPagesRegistered = false
 local function CreateGlobalColorControl(path)
     local adapter = EXUI:CreateSettingsV2Control({ controlType = "color" }, function()
         local binding = EXUI:CreateSettingsV2Binding(COLOR_PAGE_ID, EXBOSS12S2, path)
-        -- 已上市颜色方案使用记录内 r/g/b；通知仍带完整的原存档路径。
+
         binding.Parent = function(self) return self:Read() end
         binding.Key = function() return "" end
         return binding
@@ -529,8 +529,8 @@ local STYLE_MODULE_KEYS = {
     "ExBoss.RingProgress",
     "ExBoss.IconAlert",
     "ExBoss.CastProgressBar",
-    -- ExtraShieldBar owns only display configuration in its ModuleDB, so its
-    -- complete DB is part of the appearance snapshot/reset contract.
+
+
     "ExBoss.ExtraShieldBar",
 }
 
@@ -787,8 +787,8 @@ local function ItemMatchesSearch(item)
 end
 
 local function HideEmbeddedPages()
-    -- 目录切换只直接隐藏各页 _scrollFrame 并在下方清 ActivePageFrame/CurrentModule，不调用 page:Hide()。
-    -- StandardModulePage 依靠 ScrollFrame OnHide 进入 teardown；非标准页只执行各自已有的 OnHide。迁移不得把预期的完整释放写成现状或另造第二条释放链。
+
+
     local pages = {
         colorSettingsPage,
         resetSettingsPage,
@@ -976,7 +976,7 @@ local function RefreshList()
     listChild:SetHeight(math.max(1, -y + 8))
 end
 
--- [混合函数边界] EnsureUI 内只可调整目录/宿主/内置区的几何与外观；搜索、ITEMS 顺序、embedded host、回调和释放链禁止修改。
+
 local function EnsureUI(leftFrame, contentFrame)
     RegisterStandardGlobalPages()
     if leftRoot and rightRoot then return end

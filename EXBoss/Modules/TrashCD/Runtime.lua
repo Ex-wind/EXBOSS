@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -106,8 +106,8 @@ local function DebugPrint(msg)
     if Mod._debug ~= true then
         return
     end
-    -- 详细诊断只保存在缓冲区。战斗中的仇恨/刷新事件会非常频繁，
-    -- 不能把内部过程逐条输出到聊天框。
+
+
     AppendBufferLine("TrashCD", msg, false)
 end
 
@@ -141,8 +141,8 @@ function Mod.GetDebugBufferText()
     return table.concat(buffer, "\n")
 end
 
--- [窗口边界：Trash 调试复制窗] 只可迁移窗口 chrome、输入/滚动几何；调试缓冲、复制文本、焦点、全选与关闭行为禁止修改。
--- 此函数是混合业务文件中唯一获准的设置外 GUI 区块，其余 Runtime 逻辑不属于卡片迁移范围。
+
+
 local function EnsureDebugCopyFrame()
     if type(Mod._debugCopyFrame) == "table" then
         return Mod._debugCopyFrame
@@ -404,8 +404,8 @@ local function PrintMatchDebug(unit, context)
         and string.format("第%s号BOSS前", tostring(bossProgressIndex))
         or "未取得"
 
-    -- 聊天框只保留一条、且仅在身份/候选/观测状态变化时输出。
-    -- 这样开启调试后可以直接看，而不会被每次仇恨刷新淹没。
+
+
     DebugChat(string.format(
         "match unit=%s reason=%s ExcelBoss前=%s obs=[L%s P%s lt=%s fam=%s cast=%s ch=%s int=%s combat=%s] L1=%s L2=%s inferred=%s accepted=%s source=%s lock=%s co=%s targetHostile=%s",
         tostring(unit or "?"),
@@ -852,8 +852,8 @@ local function ClearRuntimeIdentityLock(runtime)
     runtime.priorityPreviewVoiceSource = nil
 end
 
--- 优先级候选只可在 Excel 白名单技能上临时授权读条语音；它不是身份锁，
--- 不能参与 Population、同场证据、缓存或任何其他身份业务。
+
+
 local function ClearRuntimePriorityPreviewVoice(runtime)
     if type(runtime) ~= "table" then
         return
@@ -882,9 +882,9 @@ local function SyncRuntimePriorityPreviewVoice(runtime, candidate, resolutionSou
         return
     end
 
-    -- 读条刚开始时，单帧快照可能暂时无法复现 L1/L2 候选；Calibration 会继续
-    -- 保留同一预判候选的本地排程。此时不能先清掉语音授权，否则真实读条会被静音。
-    -- 一旦候选实际变更、正式锁定或排程被重置，下面的匹配条件自然失效或被清除。
+
+
+
     if not npcID
         and tonumber(runtime.priorityPreviewVoiceNPCID) == tonumber(runtime.matchedNPCID)
         and tonumber(runtime.priorityPreviewVoiceMapID) == tonumber(runtime.matchedMapID) then
@@ -894,8 +894,8 @@ local function SyncRuntimePriorityPreviewVoice(runtime, candidate, resolutionSou
     ClearRuntimePriorityPreviewVoice(runtime)
 end
 
--- Runtime 是唯一可接受身份结论的入口。
--- priority 只做预览；只有 L2 唯一结论才可把 nameplate 身份锁定。
+
+
 local function AcceptRuntimeIdentity(runtime, result, mapID)
     if type(runtime) ~= "table" then
         return nil, nil, false
@@ -914,7 +914,7 @@ local function AcceptRuntimeIdentity(runtime, result, mapID)
     local inferredLockEligible = type(result) == "table" and result.identityLockEligible == true
 
     if lockedNPCID then
-        -- 同一 nameplate 已锁后不可被一次新的推理翻转；若出现矛盾 L2，保留锁以便调试。
+
         if inferredLockEligible and inferredNPCID and inferredNPCID ~= lockedNPCID then
             local conflictSignature = tostring(lockedNPCID) .. ":" .. tostring(inferredNPCID)
             if runtime._debugLastIdentityConflict ~= conflictSignature then
@@ -1142,7 +1142,7 @@ function Mod:RefreshUnit(unit, reason, forceSnapshot, combatConfirmed)
         return
     end
 
-    -- 只保存已取得的 L1 快照；不会额外调用游戏 API。
+
     if State and type(State.SyncL1Observation) == "function" then
         State.SyncL1Observation(unit, obs)
     end
@@ -1157,8 +1157,8 @@ function Mod:RefreshUnit(unit, reason, forceSnapshot, combatConfirmed)
     end
     local result
     local resolved, resolutionSource, identityJustLocked
-    -- identityLockedNPCID 的业务语义是同一 runtime 生命周期内不可再被推理翻转。
-    -- 正常路径直接使用锁定候选；debug 模式仍跑完整推理以保留冲突诊断。
+
+
     if type(runtime) == "table" and tonumber(runtime.identityLockedNPCID) and Mod._debug ~= true then
         resolved, resolutionSource, identityJustLocked = AcceptRuntimeIdentity(runtime, nil, trashMapID)
     end
@@ -1211,7 +1211,7 @@ function Mod:RefreshUnit(unit, reason, forceSnapshot, combatConfirmed)
         coPresenceJustRegistered = CoPresence.MarkRuntimeLocked(runtime, trashMapID, runtime.identityLockedNPCID) == true
     end
     SyncRuntimePriorityPreviewVoice(runtime, resolved, resolutionSource, trashMapID)
-    -- 预览候选不能占用 bossCounts 名额；只有已经上锁的真实身份才写 Population。
+
     if runtime and tonumber(runtime.identityLockedNPCID)
         and resolved and Population and type(Population.MarkResolved) == "function" then
         Population.MarkResolved(runtime, resolved, trashMapID, resolutionSource, obs.inCombat == true)
@@ -1266,9 +1266,9 @@ function Mod:RefreshUnit(unit, reason, forceSnapshot, combatConfirmed)
         end
         SyncUnitCDTimers(unit, obs, resolved, trashMapID)
     elseif keepLockedRuntime then
-        -- 单帧快照可能因为施法/引导状态变化而无法重新推理 NPC。
-        -- 已锁定且仍在战斗中时保留 runtime，并继续同步旧 runtime，
-        -- 否则 pendingSucceeded / pendingInterrupted 会卡到下一次事件才结算。
+
+
+
         local lockedMapID = tonumber(runtime and runtime.matchedMapID) or tonumber(trashMapID)
         local lockedResolved = {
             npcID = tonumber(runtime and runtime.matchedNPCID),
@@ -1281,8 +1281,8 @@ function Mod:RefreshUnit(unit, reason, forceSnapshot, combatConfirmed)
         SyncUnitCDTimers(unit, nil, nil, nil)
     end
 
-    -- 锁定或预判在读条期间才取得时，立刻重试一次；同一 activeCastSeq 的后续
-    -- UNIT_SPELLCAST_START / 刷新调用会被 Output 的序号去重挡住。
+
+
     local previewVoicePending = type(runtime) == "table"
         and not tonumber(runtime.identityLockedNPCID)
         and tonumber(runtime.priorityPreviewVoiceNPCID)
@@ -1437,8 +1437,8 @@ function Mod:EnsureRunning()
     return self._running == true
 end
 
--- State 每次检测到单个姓名板进战或脱战时，由 Runtime 重新采样。
--- 进入战斗会建立计时；脱离战斗会走 SyncUnitCDTimers(nil) 清掉旧计时。
+
+
 if State and type(State.SetCombatStateCallback) == "function" then
     State.SetCombatStateCallback(function(unit, inCombat)
         if Mod._running == true then

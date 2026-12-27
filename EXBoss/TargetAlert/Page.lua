@@ -1,7 +1,7 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- TargetAlert/Page.lua
--- =============================================================
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -17,9 +17,9 @@ local TARGET_IDENTITY_ROSTER_REVISION = "ExBoss.TargetIdentity.RosterRevision"
 local ExwindFactory                   = _G.ExwindFactory
 local LSM                             = LibStub and LibStub("LibSharedMedia-3.0", true)
 
--- ------------------------------------------------------------
--- 本地变量
--- ------------------------------------------------------------
+
+
+
 local activeBars                      = {}
 local usedBarsList                    = {}
 local previewBars                     = {}
@@ -328,7 +328,7 @@ local function UpdateBarVisuals(bar)
     local timerFontSz = math.max(8, (db.font_timer and db.font_timer.size) or db.iconModeTimerSize or 16)
     local iconSpacing = db.iconSpacing or 4
     local spellFont = db.font_spell or {}
-    -- 文字 XY 偏移来自 font_timer 的 x/y 字段
+
     local ftx = (db.font_timer and db.font_timer.x) or 0
     local fty = (db.font_timer and db.font_timer.y) or 0
     local style = db.iconStyle or "图标+文字"
@@ -344,7 +344,7 @@ local function UpdateBarVisuals(bar)
     end
 
     if style == "单图标" then
-        -- 用 iconSettings 宽高，图标填满，倒计时叠在图标上
+
         local iconW = math.max(20, (db.iconSettings and db.iconSettings.width) or iconSz)
         local iconH = math.max(20, (db.iconSettings and db.iconSettings.height) or iconSz)
         bar:SetSize(iconW, iconH)
@@ -399,19 +399,19 @@ local function UpdateBarVisuals(bar)
             bar.SpellText:SetShown(EX_DB.showSpellName == true)
         end
     else
-        -- 图标+文字模式：[Icon2] [TimerText] [Icon]
+
         local textW  = math.max(48, timerFontSz * 4)
         local frameW = math.max((group.width or 120), iconSz * 2 + math.abs(iconSpacing) * 2 + textW)
         local frameH = math.max((group.height or iconSz), iconSz)
         bar:SetSize(frameW, frameH)
 
-        -- 先清 TimerText 锚点，切断 单图标 模式遗留的 TimerText→IconFrame 依赖
-        -- 之后 IconFrame→TimerText→bar 是单向链，不会循环
+
+
         if bar.TimerText then bar.TimerText:ClearAllPoints() end
         if bar.IconFrame then bar.IconFrame:ClearAllPoints() end
         if bar.Icon2 then bar.Icon2:ClearAllPoints() end
 
-        -- TimerText 先锚到 bar（无任何对 IconFrame 的依赖）
+
         if bar.TimerText then
             bar.TimerText:SetPoint("CENTER", bar, "CENTER", ftx, fty)
             bar.TimerText:SetJustifyH("CENTER")
@@ -446,7 +446,7 @@ local function UpdateBarVisuals(bar)
             bar.SpellText:SetShown(EX_DB.showSpellName == true)
         end
 
-        -- IconFrame / Icon 锚到 TimerText 右侧（IconFrame→TimerText→bar，单向）
+
         if bar.IconFrame then
             bar.IconFrame:SetSize(iconSz, iconSz)
             bar.IconFrame:SetPoint("LEFT", bar.TimerText, "RIGHT", iconSpacing, 0)
@@ -462,7 +462,7 @@ local function UpdateBarVisuals(bar)
             bar.Icon:Show()
         end
 
-        -- Icon2 锚到 TimerText 左侧
+
         if bar.Icon2 then
             bar.Icon2:SetSize(iconSz, iconSz)
             bar.Icon2:SetPoint("RIGHT", bar.TimerText, "LEFT", -iconSpacing, 0)
@@ -477,14 +477,14 @@ local function UpdateBarVisuals(bar)
         bar.Cooldown:ClearAllPoints()
         if style == "单图标" and bar.IconFrame then
             bar.Cooldown:SetAllPoints(bar.IconFrame)
-            -- 必须高于 IconFrame，否则扫圈渲染在图标后面（被遮住）
+
             bar.Cooldown:SetFrameLevel(bar.IconFrame:GetFrameLevel() + 2)
         else
             bar.Cooldown:SetAllPoints(bar)
             bar.Cooldown:SetFrameLevel(bar:GetFrameLevel() + 1)
         end
         bar.Cooldown:SetReverse(true)
-        -- 单图标模式：开启扫描动画让图标倒计时可见；图标+文字模式关闭避免干扰
+
         bar.Cooldown:SetDrawSwipe(style == "单图标")
         bar.Cooldown:SetDrawEdge(style == "单图标")
         bar.Cooldown:SetDrawBling(false)
@@ -531,7 +531,7 @@ ReLayout = function()
     local isHoriz  = isCenter or dir == "向右" or dir == "向左"
     local maxLimit = EX_DB.maxBars or 5
 
-    -- 单图标模式使用 iconSettings 宽高；否则使用 iconModeSize
+
     local barW, barH
     if style == "单图标" and EX_DB.iconSettings then
         barW = math.max(20, EX_DB.iconSettings.width or iconSz)
@@ -564,8 +564,8 @@ ReLayout = function()
     end
     anchorFrame:SetSize(anchorW, anchorH)
 
-    -- 条体始终相对 AnchorController 的唯一 anchor 排列；旧的私有背景手柄与标题
-    -- 已删除，不能再承担编辑模式视觉或输入。
+
+
     for i, bar in ipairs(list) do
         if i <= maxLimit then
             bar:ClearAllPoints()
@@ -580,7 +580,7 @@ ReLayout = function()
                     bar:SetPoint("TOP", anchorFrame, "TOP", 0, -offset)
                 elseif dir == "向右" then
                     bar:SetPoint("LEFT", anchorFrame, "LEFT", offset, 0)
-                else -- 向左
+                else
                     bar:SetPoint("RIGHT", anchorFrame, "RIGHT", -offset, 0)
                 end
             end
@@ -625,7 +625,7 @@ local function InitCastBarStructure(bar)
     bar.TimerText   = bar.TextFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     bar.Cooldown    = CreateFrame("Cooldown", nil, bar, "CooldownFrameTemplate")
 
-    -- 图标封装 Frame（用于样式渲染）
+
     local iconFrame = CreateFrame("Frame", nil, bar, "BackdropTemplate")
     iconFrame:SetFrameLevel(bar:GetFrameLevel() + 2)
     bar.IconFrame = iconFrame
@@ -906,9 +906,9 @@ function TogglePreview(enable)
     ReLayout()
 end
 
--- =============================================================
--- 事件处理
--- =============================================================
+
+
+
 local function OnEvent(event, unit, castBarID)
     if not EX_DB.enabled or not unit then return end
     if not IsRoleEnabled() then return end
@@ -1009,9 +1009,9 @@ local function CheckEnvStatus()
     end
 end
 
--- GUI writes arrive through the one Core controller.  Only existing runtime
--- bars are restyled here; creation and preview materialisation remain their
--- normal lifecycle responsibility.
+
+
+
 local function RefreshActiveSurfaces()
     for _, bar in pairs(activeBars) do
         UpdateBarVisuals(bar)

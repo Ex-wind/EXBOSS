@@ -1,9 +1,9 @@
----@diagnostic disable: undefined-global
 
--- A slot selects an Author.  Each Author owns exactly one private User override
--- table per scene.  The User table is an implementation detail: it never appears
--- as an independently selectable profile, and therefore can never be attached to
--- an unrelated Author by the settings UI.
+
+
+
+
+
 
 ExBoss = ExBoss or {}
 ExBoss.Modules = ExBoss.Modules or {}
@@ -64,8 +64,8 @@ local function API()
 end
 
 local function IsBossDB(value)
-    -- Selection data is local UI state.  Adding a field must never discard
-    -- existing User configuration names or selections.
+
+
     return type(value) == "table" and type(value.selection) == "table"
         and type(value.names) == "table" and type(value.specSelection) == "table"
 end
@@ -74,8 +74,8 @@ local function NewBossDB()
     return {
         schema = SCHEMA,
         selection = {}, names = {}, specSelection = {},
-        -- selection/specSelection are retained as immutable migration history.
-        -- New code reads only Author selection plus this Author -> User binding.
+
+
         authorSelection = {},
         specAuthorSelection = {},
         userByAuthor = { mplus = {}, raid = {} },
@@ -164,19 +164,19 @@ local function CloneAuthorForLegacyBinding(category, authorID)
     return idOrReason
 end
 
--- Schema 5 stored User selection and Author selection independently.  Convert
--- every old effective pair into an Author-bound pair without deleting a single
--- User table.  If the old model used one Author with different Users, clone the
--- Author artifact for the later assignment; if it reused one User with different
--- Authors, clone that User override.  Both cases retain the prior effective data.
+
+
+
+
+
 local function MigrateToAuthorBoundUsers(db, oldSchema)
     db.authorSelection = type(db.authorSelection) == "table" and db.authorSelection or {}
     db.userByAuthor = type(db.userByAuthor) == "table" and db.userByAuthor or {}
     for _, category in ipairs({ "mplus", "raid" }) do
         db.userByAuthor[category] = type(db.userByAuthor[category]) == "table" and db.userByAuthor[category] or {}
     end
-    -- Schema 6 already completed this Author -> bound User migration.  Schema
-    -- 7 changes only where the active Author selection is stored.
+
+
     if oldSchema >= 6 then return end
 
     local owners = { mplus = {}, raid = {} }
@@ -217,8 +217,8 @@ local function MigrateToAuthorBoundUsers(db, oldSchema)
                     db.authorSelection[slot] = cloneID
                 end
             else
-                -- Keep the first binding active if an unusually early load makes
-                -- cloning impossible.  The original User table is still retained.
+
+
                 return
             end
         end
@@ -234,7 +234,7 @@ local function MigrateToAuthorBoundUsers(db, oldSchema)
         legacyPairs[category][sourceAuthorID][sourceUserID] = authorID
     end
 
-    -- Base entries were always paired with the builtin Author in schema 5.
+
     for _, slot in ipairs(SLOT_ORDER) do
         local category = SlotCategory(slot)
         local authorID = db.authorSelection[slot]
@@ -273,10 +273,10 @@ local function MigrateToAuthorBoundUsers(db, oldSchema)
     end
 end
 
--- Schema 6 accidentally made the active Author choice per-specialization.
--- There must instead be exactly one account-wide choice per role slot.  Keep
--- all old tables intact for safety, but capture the currently effective choice
--- once so an upgrade retains what the player was using at that moment.
+
+
+
+
 local function MigrateToAccountWideAuthorSelection(db, oldSchema)
     if oldSchema >= SCHEMA then return end
     db.authorSelection = type(db.authorSelection) == "table" and db.authorSelection or {}
@@ -532,8 +532,8 @@ function BossConfig:ActivateScene(scene)
     return Activate(self:GetRuntimeSlotForScene(scene))
 end
 
--- Settings pages may build their own scene Runtime for display.  This does
--- not notify combat modules and never replaces the other scene Runtime.
+
+
 function BossConfig:EnsureSceneRuntime(scene)
     return Activate(self:GetRuntimeSlotForScene(scene))
 end
@@ -554,8 +554,8 @@ function BossConfig:GetSelectedUser(slot)
     return Selected(slot)
 end
 
--- Compatibility name retained for callers written during the transitional
--- Author-preset UI.  It now has the same, correct Author meaning.
+
+
 function BossConfig:GetSelectedAuthorPreset(slot)
     return AuthorForSlot(slot)
 end
@@ -612,8 +612,8 @@ function BossConfig:GetRuntimeEvent(scene, eventID)
         and (runtime.events[eid] or runtime.events[tostring(eid)]) or nil
 end
 
--- ENCOUNTER_WARNING 的机制参数由 EXBossData 静态规则定义；显示方式完整沿用
--- Boss 页面原有「被点名提示」配置，不新增或替换任何 GUI 字段。
+
+
 function BossConfig:GetEncounterWarningAlertConfig(scene, eventID)
     local row = self:GetRuntimeEvent(tostring(scene or ""):lower(), eventID)
     if type(row) ~= "table" or row.targetAlertStartEnabled ~= true then
@@ -626,8 +626,8 @@ function BossConfig:IsEncounterWarningAlertEnabled(scene, eventID)
     return self:GetEncounterWarningAlertConfig(scene, eventID) ~= nil
 end
 
--- Boss 页面上的倒数文字和计时条改名都是事件行自身的纯文本字段。这里不能再
--- 从语音 trigger 推导任何后备文字，否则会把两套独立配置重新耦合起来。
+
+
 local function NormalizeLinkedText(value)
     if type(value) ~= "string" then return "" end
     return value:gsub("^%s+", ""):gsub("%s+$", "")
@@ -653,9 +653,9 @@ function BossConfig:GetRuntimeEncounterOption(id, option)
     return type(row) == "table" and row[tostring(option or "")] or nil
 end
 
--- Activation owns initialization and Author -> User resolution. Reads only
--- compare the editor slot with that existing state; stale slots cannot read
--- another configuration, and no per-action EnsureDB/ListAuthors is needed.
+
+
+
 local function CurrentAuraSoundUser(slot)
     slot = NormalizeSlot(slot) or BossConfig:GetRuntimeSlotForScene("mplus")
     if SlotCategory(slot) ~= "mplus" then return nil end
@@ -735,8 +735,8 @@ function BossConfig:IsSceneEnabled(scene)
         or category == "raid" and general.disableEXBossInRaid ~= true
 end
 
--- Extra declarations own their initial scalar values. Runtime (Factory/Author/User)
--- overrides them without materializing defaults in a user's saved configuration.
+
+
 function BossConfig:GetExtraConfig(scene, encounterID, extraKey)
     local registry = ExBoss.BossEncounters
     local extra = registry and registry:GetExtra(encounterID, extraKey)
@@ -769,7 +769,7 @@ function BossConfig:SetExtraValue(scene, slot, encounterID, extraKey, key, value
     end
     local ok, reason = api.SetCurrentUserPath(scene, { "encounterExtras", tonumber(encounterID), extraKey, key }, value)
     if ok and type(extra.onChanged) == "function" then
-        -- Leave the Grid write/notify stack before the business owner stops displays.
+
         C_Timer.After(0, function()
             extra.onChanged(self:GetExtraConfig(scene, encounterID, extraKey))
         end)
@@ -806,8 +806,8 @@ function BossConfig:GetAuthorConfigurationItems(category)
     return out
 end
 
--- Transitional callers used this name for a list of User configurations.
--- Returning Authors here prevents that old UI surface from exposing Users again.
+
+
 function BossConfig:GetConfigurationItems(category)
     return self:GetAuthorConfigurationItems(category)
 end
@@ -859,8 +859,8 @@ function BossConfig:DeleteAuthorConfiguration(category, authorID)
         end
     end
     if type(db.userByAuthor[category]) == "table" then
-        -- The User value table remains in EXBossDataDB.users so deleting an
-        -- imported Author can never destroy the player's personal data.
+
+
         db.userByAuthor[category][authorID] = nil
     end
     local ok, reason = api.DeleteImportedAuthor(category, authorID)
@@ -887,10 +887,10 @@ function BossConfig:ExportAuthorUserPair(category, authorID)
     return { author = author, user = { values = values } }
 end
 
--- Create a fully independent editable Author from the selected Author.  The
--- source may be built in or imported, but it is never changed: its Author
--- values and its bound User override are exported as copies before the new
--- pair is imported under the caller-provided name.
+
+
+
+
 function BossConfig:DuplicateAuthorConfiguration(category, authorID, name)
     category, authorID, name = tostring(category or ""), Trim(authorID), Trim(name)
     if (category ~= "mplus" and category ~= "raid") or not authorID or not name
@@ -914,9 +914,9 @@ function BossConfig:DuplicateAuthorConfiguration(category, authorID, name)
         return false, authorReason or "Author configuration not found"
     end
 
-    -- A missing binding means this Author has no player overrides yet.  Copy
-    -- that state as an empty independent override rather than creating or
-    -- modifying a binding on the source configuration.
+
+
+
     local values = {}
     local db = EnsureDB()
     local bindings = type(db.userByAuthor) == "table" and db.userByAuthor[category] or nil
@@ -969,8 +969,8 @@ function BossConfig:ImportAuthorUserPair(category, pair, importedName)
     if not api or type(api.ImportAuthorConfiguration) ~= "function" or type(api.ImportUserConfiguration) ~= "function" then
         return false, "configuration import unavailable"
     end
-    -- Keep the source payload immutable.  The receiver chooses the visible
-    -- name of every imported Author, while id generation remains internal.
+
+
     local artifact = pair.author
     local displayName = Trim(importedName)
     if displayName then
@@ -1003,9 +1003,9 @@ local function PairMap(pairs)
     return out
 end
 
--- This enforces the import order visible in the UI: role checkboxes first
--- determine the unique pairs, then only those pairs are imported, then only
--- the checked roles are switched to the newly imported Authors.
+
+
+
 function BossConfig:ImportSelectedScene(category, pairs, assignments, selectedSlots, namesByPairID)
     category = tostring(category or "")
     if category ~= "mplus" and category ~= "raid" then return false, "invalid configuration category" end
@@ -1048,8 +1048,8 @@ end
 function BossConfig:PublishRuntimeSelection()
     local _, instanceType = GetInstanceInfo()
     local scene = instanceType == "party" and "mplus" or instanceType == "raid" and "raid" or nil
-    -- Outside an instance, M+ is the only eager scene.  Visiting the raid
-    -- settings page must never make Raid Runtime a future login default.
+
+
     local slot = scene and self:GetRuntimeSlotForScene(scene) or self:GetRuntimeSlotForScene("mplus")
     local ok, reason = Activate(slot)
     if ok then NotifyRuntime() end

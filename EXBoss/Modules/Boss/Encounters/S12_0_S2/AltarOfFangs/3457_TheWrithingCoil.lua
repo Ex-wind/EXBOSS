@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 do
     local ExwindTools = _G.ExwindTools
@@ -78,7 +78,7 @@ do
         if not encounterActive then
             return
         end
-        -- 新一轮 938 窗口覆盖尚未到期的上一轮清理，保证下一次仍从第 1 断开始。
+
         CancelTimer(clearTimer)
         clearTimer = nil
         ClearInterruptState()
@@ -127,7 +127,7 @@ do
     end
 
     local function OnUnitSpellcastStart(_, unitTarget)
-        -- 此事件只读取 unitTarget；castGUID、spellID、castBarID 均不访问。
+
         if windowActive ~= true or unitTarget ~= PRIMARY_BOSS_UNIT then
             return
         end

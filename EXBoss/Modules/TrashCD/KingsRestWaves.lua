@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -211,7 +211,7 @@ local function EnrollUnit(unit, now)
     return batch
 end
 
--- 姓名板加入时先建立批次，避免第一个姓名板在其余同波成员加入前被正式锁定。
+
 function Mod.OnNameplateAdded(unit, mapID)
     unit = NormalizeNameplateUnit(unit)
     if not unit or Mod.IsActive(mapID) ~= true then
@@ -267,7 +267,7 @@ local function SameBatchCondition(left, right)
         and left.groupHasLevel90Power0 == right.groupHasLevel90Power0
 end
 
--- 波次的正常 91 级数量直接由已导入的同组资料计算；不另写死，也不改 Excel。
+
 local function GetExpectedLevel91Count(anchorRow)
     if not HasBatchCondition(anchorRow) then
         return nil
@@ -295,8 +295,8 @@ local function MatchesBatchCondition(row, summary)
         and row.groupHasLevel90Power0 == summary.hasLevel90Power0
 end
 
--- 先由本波内可唯一 L1 锁定的怪物充当锚点，再冻结“这波正常应有几只 91 级”。
--- 活化守卫若已被提前带入，会出现在全场活跃 L1 表内，从而使实际数多于正常数。
+
+
 function Mod.OnIdentityLocked(unit, candidate, mapID)
     unit = NormalizeNameplateUnit(unit)
     if not unit or Mod.IsActive(mapID) ~= true then
@@ -326,8 +326,8 @@ function Mod.OnIdentityLocked(unit, candidate, mapID)
     return true
 end
 
--- 该过滤只作用于刚生成且已完成 0.5 秒窗口的那一批姓名板。
--- 三项批次条件与 NPC 归属完全来自 Excel 导出的行；本模块只保留房间与时序。
+
+
 function Mod.FilterCandidates(candidates, obs, mapID)
     if type(candidates) ~= "table" or type(obs) ~= "table" or Mod.IsActive(mapID) ~= true then
         return candidates, false, nil
@@ -351,8 +351,8 @@ function Mod.FilterCandidates(candidates, obs, mapID)
         if IsRoomScopedRow(row) then
             if MatchesBatchCondition(row, batch.summary) then
                 out[#out + 1] = candidate
-            -- 未填写波次条件的房间行目前只有可带入的活化守卫。
-            -- 锚点锁定且 91 级数未超额时，证明守卫不在场，不得保留其候选制造二选一。
+
+
             elseif HasBatchCondition(row) ~= true and batch.waveAnchorNPCID == nil then
                 out[#out + 1] = candidate
             elseif HasBatchCondition(row) ~= true and batch.hasExtraLevel91 == true then

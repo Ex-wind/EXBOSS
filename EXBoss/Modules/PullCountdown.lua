@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field
+
 
 ExBoss = ExBoss or {}
 ExBoss.PullCountdown = ExBoss.PullCountdown or {}

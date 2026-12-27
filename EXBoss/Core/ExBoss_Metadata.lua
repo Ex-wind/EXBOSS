@@ -1,15 +1,25 @@
--- [[ ExBoss Metadata ]]
--- 此文件由打包脚本自动生成或修改，用于控制版本号。
--- 请勿手动通过 Git 提交修改此文件中的版本号，除非你是为了测试。
+
+
+
 
 ExBoss_MetaData = {
-    version = "v26.12.3.2218",
+    version = "v26.12.27.1836",
     changelog = {
-        version = "v26.11.24.1434",
-        title = "v26.11.24.1434 更新日志",
-        publishedAt = "2026-11-24 14:34",
+        version = "v26.12.27.1836",
+        title = "v26.12.27.1836 更新日志",
+        publishedAt = "2026-12-27 18:36",
         fontSize = 14,
         content = [[
+@H1@ v26.12.27.1836
+
+@CN@ @H2@ EXBOSS
+@CN@ - 修复与 Platynator 姓名板插件的冲突：两个插件同时安装时，小怪姓名板旁的技能图标不显示，并且不断报错
+@CN@ - 我们已经为第三赛季做了非常大量的内容更新，稍后会有完整的第三赛季发布说明
+
+@EN@ @H2@ EXBOSS
+@EN@ - Fixed a conflict with the Platynator nameplate addon: with both addons installed, ability icons next to trash mob nameplates did not show and errors kept appearing
+@EN@ - We have made a very large number of content updates for Season 3. Full Season 3 release notes will follow later
+
 @H1@ v26.11.24.1434
 
 @CN@ @H2@ EXBOSS

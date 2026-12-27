@@ -1,16 +1,16 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossDisplay/TimerBar/View.lua
--- BOSS 技能倒计时条 HUD
---
--- 结构：AnchorController 管固定语义锚点 + EXUI TimerBarCollection
--- 进度：运行时由原生 Duration 驱动；Panel/World 样本使用静态 Progress
--- 编辑模式：AnchorController → 游戏内预览
--- =============================================================
 
--- =============================================================
--- 依赖检查与语言环境判断
--- =============================================================
+
+
+
+
+
+
+
+
+
+
+
+
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
 local EXUI     = ExwindTools.UI
@@ -26,9 +26,9 @@ local function IsNonChineseLocale()
     return locale ~= "zhCN" and locale ~= "zhTW"
 end
 
--- =============================================================
--- 模块常量与运行时状态
--- =============================================================
+
+
+
 local MODULE_KEY                  = "ExBoss.TimerBar"
 local TEST_PREFIX                 = "__exboss_test_"
 local PREWARM_PREFIX              = "__exboss_prewarm_timerbar_"
@@ -36,11 +36,11 @@ local LEGACY_EVENT_KEY            = "encounter" .. "EventID"
 local DEFAULT_ANCHOR_X            = -237
 local DEFAULT_ANCHOR_Y            = 245
 local TIME_SYNC_EPSILON           = 0.01
--- TimerBar 只声明垂直集合能力；WidgetLayout 负责执行并在非法旧值进入时
--- 回退本列表的首项（UP），绝不把横向方向作为兼容后门。
+
+
 local TIMERBAR_ALLOWED_DIRECTIONS = { "UP", "DOWN" }
 
--- 运行时状态
+
 local anchorFrame                 = nil
 local anchorController            = nil
 local runtimeCollection           = nil
@@ -48,14 +48,14 @@ local worldCollection             = nil
 local panelPreview                = nil
 local panelSurface                = nil
 local panelDock                   = nil
-local activeBars                  = {} -- [timerID] = TimerBar renderer record
-local barList                     = {} -- renderer records; only the collection positions their ItemRoot
+local activeBars                  = {}
+local barList                     = {}
 local _worldEditing               = false
 local _sortDirty                  = false
 local _testSeed                   = 0
-local testTimers                  = {} -- [timerID] = { castTime, duration }
--- 非时间轴来源的独立倒数。供副本通用机制使用，不能写进 Scheduler._active。
-local externalTimers              = {} -- [timerID] = timer
+local testTimers                  = {}
+
+local externalTimers              = {}
 local CreateAnchor                = nil
 local EnsureAnchorController      = nil
 local _runtimeCache               = nil
@@ -64,11 +64,11 @@ local FormatTime                  = nil
 local _runtimeDurationTextOptions = nil
 local _prewarmSerial              = 0
 
--- =============================================================
--- 计时条 DB 默认值
--- =============================================================
--- TimerBar 的唯一配置真源。新版本只读取 EXBOSS12S2.ModuleDB，绝不建立第二份
--- 配置镜像或旧结构回退。
+
+
+
+
+
 local DEFAULT_DB                  = {
     enabled = true,
     hideLongTimersEnabled = true,
@@ -179,12 +179,12 @@ local DEFAULT_DB                  = {
     },
 }
 
--- =============================================================
--- 配置 Schema 声明与注册
--- =============================================================
--- Preserve the current single ModuleDB declaration and schema while restoring
--- the V1 renderer below.  Runtime and settings pages therefore continue to
--- read/write the same root fields and four-state fill configuration.
+
+
+
+
+
+
 local EX_DEFAULTS                 = {
     module = {
         enabled = DEFAULT_DB.enabled,
@@ -221,9 +221,9 @@ local DEFAULT_SCHEMA              = {
 }
 ExwindTools:DeclareModuleDefaults(MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
--- =============================================================
--- DB 快捷访问
--- =============================================================
+
+
+
 local function DB()
     return ExwindTools:GetModuleDB(MODULE_KEY)
 end
@@ -232,9 +232,9 @@ function TimerBar:GetDB()
     return DB()
 end
 
--- =============================================================
--- 显示名称与角标文字处理
--- =============================================================
+
+
+
 local function IsSpellCountDisplayEnabled()
     local root = _G.EXBOSS12S2
     return type(root) == "table"
@@ -290,9 +290,9 @@ local function ResolveTimerBarDisplayName(timer)
     return name, FormatOccurrenceCountText(timer)
 end
 
--- =============================================================
--- 数值换算与样式默认值
--- =============================================================
+
+
+
 local function SafeNum(v, def)
     local n = tonumber(v)
     if not n then return def end
@@ -436,18 +436,18 @@ local function ResolveStyle(db)
     return style
 end
 
--- =============================================================
--- 预览样本数据
--- =============================================================
--- 计时条预览样例唯一真源：设置页面板与游戏世界编辑模式都把这些普通
--- 状态交给同一个 EXUI TimerBarCollection。
+
+
+
+
+
 local PREVIEW_SPELL_IDS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
--- 设置页只物化当前需要的 1–6 条样本；隐藏槽位不应常驻并参与 Slider live 重套。
+
 local PANEL_PREVIEW_MIN_SAMPLES = 1
 local PANEL_PREVIEW_MAX_SAMPLES = 6
 local PANEL_PREVIEW_PADDING = 28
 local PANEL_PREVIEW_ABSOLUTE_MIN_HEIGHT = 120
-local PREVIEW_FALLBACK_ICON = 134400 -- INV_Misc_QuestionMark；仅 API 不可用时的静态预览回退。
+local PREVIEW_FALLBACK_ICON = 134400
 
 local function MakeFallbackPreviewSample(index, spellID)
     return {
@@ -460,9 +460,9 @@ local function MakeFallbackPreviewSample(index, spellID)
     }
 end
 
--- 只供 panel/world 静态样本使用；运行时 timer 不经过这里。正常情况必须通过
--- C_Spell 取得真实名称与图标；客户端短暂未返回资料时，仍交付正式可见的静态
--- fallback，设置页不得因此变成空白。
+
+
+
 local function BuildPreviewSamples()
     local samples = {}
     for index, spellID in ipairs(PREVIEW_SPELL_IDS) do
@@ -483,10 +483,10 @@ local function BuildPreviewSamples()
     return samples
 end
 
--- =============================================================
--- 填充模式、进度换算与运行时缓存
--- =============================================================
--- TimerBarWidget 的可见样式只有这一处入口：正常运行、编辑模式与设置页预览共用。
+
+
+
+
 local function Clamp01(v)
     if v <= 0 then return 0 end
     if v >= 1 then return 1 end
@@ -534,8 +534,8 @@ local function GetRuntimeCache()
 end
 
 
--- 运行、世界编辑和面板预览共同使用统一的 progressMode；方向仅由
--- fillDirection 决定，不能再混入四态旧字段。
+
+
 local function ResolveTimerBarProgress(remaining, duration, progressMode)
     local d = math.max(1, tonumber(duration) or 1)
     local rem = math.max(0, tonumber(remaining) or 0)
@@ -625,9 +625,9 @@ local function SetClickThrough(frame)
     end
 end
 
--- =============================================================
--- 计时器事件与颜色辅助函数
--- =============================================================
+
+
+
 local function ResolveTimerEventID(timer)
     if type(timer) ~= "table" then return nil end
     local eventID = tonumber(timer.eventID)
@@ -656,9 +656,9 @@ local function IsBlizzardManagedTimer(timer)
     return type(timer) == "table" and (timer.timelineManaged == true or timer.source == "blizzard")
 end
 
--- =============================================================
--- 警示图标（Alert）系统
--- =============================================================
+
+
+
 local ALERT_FLAG_DEFS = {
     { name = "deadly",  bit = 1,   atlases = { "icons_64x64_deadly", "combattimeline-fx-deadlyglow-base", "common-icon-redx" },                                            texture = { file = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8", left = 0, right = 1, top = 0, bottom = 1 } },
     { name = "enrage",  bit = 2,   atlases = { "icons_64x64_enrage" },                                                                                                     texture = { file = "Interface\\RaidFrame\\ReadyCheck-NotReady", left = 0, right = 1, top = 0, bottom = 1 } },
@@ -843,8 +843,8 @@ end
 
 local ALERT_ELEMENT_ID = "elements.alertIcons"
 
--- TimerBar 只声明局部语义、GUI key 与正式 DB 路径。EXUI 统一拥有 Panel
--- intent、右键 Focus、X/Y 写回与 Grid 回读；额外材质的实际业务绘制仍留在本模块。
+
+
 local INTERACTION_SCHEMA = {
     ["core.spellName"] = {
         guiKey = "font_spell",
@@ -876,12 +876,12 @@ local function BuildStandardTimerBarInteraction(db)
 end
 
 
--- =============================================================
--- 外观 Presentation 构建
--- =============================================================
--- TimerBar 只有这一份 presentation。真实计时、世界编辑样本、GUI 样本都先
--- 变成这份普通数据，再交给同一个 EXUI TimerBarCollection 物化。这里不创建
--- Frame，也不因宿主不同改变文字、图标、层级或尺寸。
+
+
+
+
+
+
 local function BuildTimerBarPresentation(timer, priority, now, runtimeDurationObject)
     local db = DB() or {}
     local sourceStyle = ResolveStyle(db)
@@ -895,8 +895,8 @@ local function BuildTimerBarPresentation(timer, priority, now, runtimeDurationOb
     if type(eventColor) == "table" and tonumber(eventColor.r) and tonumber(eventColor.g) and tonumber(eventColor.b) then
         style.barColorR, style.barColorG, style.barColorB = eventColor.r, eventColor.g, eventColor.b
     end
-    -- Keep the pre-refactor contract: bar fill uses eventColor, while the
-    -- per-event text override is an independent timerTextColor channel.
+
+
     local timerTextColor = type(timer) == "table" and timer.timerTextColor or nil
     local labelStyle = ApplyTimerTextColor(CopyTextStyle(db.font_spell or DEFAULT_FONT_NAME), timerTextColor)
     local timeStyle = ApplyTimerTextColor(CopyTextStyle(db.font_timer or DEFAULT_FONT_TIME), timerTextColor)
@@ -924,8 +924,8 @@ local function BuildTimerBarPresentation(timer, priority, now, runtimeDurationOb
     if runtimeDurationObject then
         timePresentation = BuildRuntimeDurationTimePresentation(runtimeDurationObject, progressMode)
     else
-        -- Panel/world samples stay static.  Only the live runtime surface owns
-        -- native Duration objects.
+
+
         timePresentation = remaining > 0 and { text = FormatTime(remaining), shown = true } or nil
         progressPresentation = { value = progressValue, maximum = progressMaximum }
     end
@@ -942,8 +942,8 @@ local function BuildTimerBarPresentation(timer, priority, now, runtimeDurationOb
             stylePath = "elements.alertIcons.texture",
             style = alert,
             shown = alert.enabled ~= false,
-            -- 第一个图标从统一 texture 的 x/y 挂到条体左侧；后续图标仅链式
-            -- 锚定在前一个 Region，不能重复叠加同一份 x/y。
+
+
             position = previousID and { x = 0, y = 0 } or nil,
             anchor = previousID
                 and { point = "RIGHT", relativeElement = "elements." .. previousID, relativePoint = "LEFT", x = -2 }
@@ -971,9 +971,9 @@ local function BuildTimerBarPresentation(timer, priority, now, runtimeDurationOb
         },
         icon = { value = icon },
         label = name or "???",
-        -- Runtime Duration uses an empty expired text so the bar can remain at
-        -- zero without showing "0.0".  Static previews retain the old text and
-        -- progress presentation.
+
+
+
         time = timePresentation,
         progress = progressPresentation,
         regionElements = regionElements,
@@ -1080,9 +1080,9 @@ local function UpdateRuntimeDuration(collection, record, now)
     if not needsUpdate and not expired then
         needsUpdate = math.abs(castTime - (tonumber(record.boundCastTime) or castTime)) > TIME_SYNC_EPSILON
     end
-    -- Once a Duration has reached zero, Scheduler-owned hold states may keep
-    -- writing castTime=now.  The renderer must remain at the endpoint instead
-    -- of rebinding the native timer every tick.
+
+
+
     if not needsUpdate then return false end
 
     record.durationObject:SetTimeFromEnd(castTime, duration, 1)
@@ -1104,9 +1104,9 @@ local function ApplyRuntimeAlpha(record, now)
     record.alphaWaiting = waiting
 end
 
--- =============================================================
--- Acquire / Release
--- =============================================================
+
+
+
 local function AcquireBar(timerID, priority)
     if not runtimeCollection or not anchorFrame then return nil end
     local record = { id = timerID, priority = priority or 2, timer = { id = timerID } }
@@ -1131,13 +1131,13 @@ local function ReleaseBar(timerID)
     _sortDirty = true
 end
 
--- =============================================================
--- 排列
--- =============================================================
+
+
+
 local _sortBuf = {}
--- TimerBar 的整体语义锚点只在此处声明。运行时 AnchorController 与设置页
--- AnchorGroup 必须消费同一次 CreateStandardModuleAnchor 返回的合同，不能再各自
--- 复制 DB key、默认位置或 frame picker 映射。
+
+
+
 local ANCHOR_SCHEMA = {
     moduleKey = MODULE_KEY,
     frameName = "ExBoss_TimerBarAnchor",
@@ -1165,8 +1165,8 @@ local ANCHOR_SCHEMA = {
     frameStrata = "DIALOG",
     anchorPoint = "CENTER",
     relativePoint = "CENTER",
-    -- 保存的位置就是首个计时条本体的语义原点；新增/移除后续条时，
-    -- collection 只能向设置的方向增长，绝不能为了包络重新移动这个原点。
+
+
     getAppliedOffsets = function(_, _, offsetX, offsetY)
         return offsetX, offsetY
     end,
@@ -1207,7 +1207,7 @@ UpdateAnchorFrameSize = function()
     local width = SafeNum(style.width, DEFAULT_STYLE.width)
     if width < 80 then width = 80 end
     local height = math.max(20, SafeNum(style.height, DEFAULT_STYLE.height))
-    -- AnchorFrame 只代表固定底座，不承载 collection 的视觉包络。
+
     anchorFrame:SetSize(width, height)
 end
 
@@ -1218,9 +1218,9 @@ local function ReLayout(nowOverride)
 
     wipe(_sortBuf)
     for _, record in ipairs(barList) do
-        -- ReLayout owns positions only.  The missing-item guard covers timers
-        -- created while world editing; existing runtime items are never fully
-        -- re-applied just because their order changed.
+
+
+
         if not record.item and not _worldEditing then
             ApplyRecord(runtimeCollection, record, now, true)
         end
@@ -1256,9 +1256,9 @@ local function RefreshRuntimePresentations(nowOverride)
     _sortDirty = true
 end
 
--- =============================================================
--- 倒计时文字
--- =============================================================
+
+
+
 FormatTime = function(secs)
     if secs >= 60 then
         return string.format("%d:%02d", math.floor(secs / 60), math.floor(secs % 60))
@@ -1269,9 +1269,9 @@ FormatTime = function(secs)
     end
 end
 
--- =============================================================
--- OnUpdate 驱动
--- =============================================================
+
+
+
 local function RuntimeTick(elapsed, nowOverride)
     local now = nowOverride or GetTime()
     if _sortDirty and not _worldEditing then
@@ -1292,8 +1292,8 @@ local function RuntimeTick(elapsed, nowOverride)
         end
         if active then
             local remaining = math.max(0, active.castTime - now)
-            -- 测试时钟只保存时间字段；保留 record.timer 的名称、图标与业务标记，
-            -- 再用当前 active 的时间刷新，不能在 tick 时把视觉 state 换成简化表。
+
+
             local renderTimer = record.timer or active
             renderTimer.id = timerID
             renderTimer.castTime = active.castTime or renderTimer.castTime
@@ -1341,9 +1341,9 @@ _updateFrame:SetScript("OnUpdate", function(_, elapsed)
 end)
 TimerBar._updateFrame = _updateFrame
 
--- =============================================================
--- 测试计时条构造
--- =============================================================
+
+
+
 local function CreateTestBars(count)
     if not anchorFrame then CreateAnchor() end
 
@@ -1390,9 +1390,9 @@ local function ClearTestBars()
     end
 end
 
--- =============================================================
--- 锚点创建
--- =============================================================
+
+
+
 CreateAnchor = function()
     if anchorFrame then return end
     local db    = DB()
@@ -1412,9 +1412,9 @@ CreateAnchor = function()
     _updateFrame:Show()
 end
 
--- =============================================================
--- Dispatcher 回调接口
--- =============================================================
+
+
+
 function TimerBar:AddTimer(timer)
     if not ExBoss.DisplayPolicy.IsTimelineBarEnabled("timer") then return end
     if not anchorFrame then CreateAnchor() end
@@ -1443,15 +1443,15 @@ function TimerBar:RefreshTimer(timer)
 end
 
 function TimerBar:OnPreAlert(timer)
-    -- TODO: 进度条脉冲动画
+
 end
 
 function TimerBar:OnCast(timer)
     ReleaseBar(timer.id)
 end
 
--- 副本通用机制的独立倒数入口：不接入 Scheduler，因此不会触发普通时间轴回调。
--- 相同 id 再次调用即原地重置倒数与显示内容。
+
+
 function TimerBar:StartExternalTimer(timer)
     if not ExBoss.DisplayPolicy.IsTimelineBarEnabled("timer") then return false end
     if type(timer) ~= "table" or timer.id == nil then
@@ -1484,15 +1484,15 @@ function TimerBar:ReleaseAll()
     end
 end
 
--- =============================================================
--- 样本渲染（世界编辑 / 设置页预览）
--- =============================================================
+
+
+
 local function GetPreviewLayout(sampleCount)
     local layout = (DB() or {}).layout or {}
     return {
         mode = "FLOW",
-        -- A legacy CENTER_VERTICAL value must not retain its old centered
-        -- semantics. TimerBar always keeps the first bar as its fixed origin.
+
+
         direction = tostring(layout.direction or "UP"):upper() == "DOWN" and "DOWN" or "UP",
         allowedDirections = TIMERBAR_ALLOWED_DIRECTIONS,
         spacing = layout.spacing,
@@ -1519,8 +1519,8 @@ end
 
 local function BuildSampleRecords()
     local records, samples = {}, BuildPreviewSamples()
-    -- Panel/world 在初次物化时固定保留全部合法样本槽；maxVisible 仅由当前
-    -- layout 决定可见范围，因而 Slider 的 changing/committed 都能原位重套。
+
+
     local requested = PANEL_PREVIEW_MAX_SAMPLES
     for index = 1, requested do
         local source = samples[((index - 1) % #samples) + 1]
@@ -1551,8 +1551,8 @@ local function RenderSampleCollection(collection)
     collection:SetItems(items, GetPreviewLayout(#records))
 end
 
--- 设置页只能通过 Core 的 TimerBarPanelPreview 会话物化样本。模块仍只负责
--- BuildTimerBarPresentation；它不再自己 Acquire/Apply/SetItems panel tree。
+
+
 local function BuildTimerBarPanelPresentation(_, mode)
     if mode ~= "panel" then
         error("TimerBar panel surface only accepts panel mode", 2)
@@ -1579,9 +1579,9 @@ local function RenderPanelPreview()
     })
 end
 
--- =============================================================
--- 世界编辑、面板预览与测试计时条接口
--- =============================================================
+
+
+
 function TimerBar:RenderWorld(host)
     if not host then return end
     CreateAnchor()
@@ -1590,8 +1590,8 @@ function TimerBar:RenderWorld(host)
         if record.item and record.item.root then record.item.root:Hide() end
     end
     if worldCollection then worldCollection:Release() end
-    -- 世界编辑只开放 AnchorController 的整体拖动；局部文字/额外子元素的
-    -- intent 只属于 GUI 面板预览。这里仍是同一可见 renderer，只关闭无视觉 hitbox。
+
+
     worldCollection = ExwindTools.UI:CreateTimerBarCollection(host, "world", MODULE_KEY)
     RenderSampleCollection(worldCollection)
 end
@@ -1616,8 +1616,8 @@ function TimerBar:ShowPanelPreview(dock)
         error("TimerBar standard panel surface is not initialized", 2)
     end
     panelDock = dock
-    -- StandardModulePage 的通用初始高度不能替代模块声明的内容下限；先给 Dock
-    -- 足够空间，再物化 Collection，防止首帧被 1px 裁切。
+
+
     dock:SetHeight(GetPanelPreviewMinimumHeight())
     RenderPanelPreview()
     UpdatePanelPreviewDockHeight()
@@ -1630,14 +1630,14 @@ function TimerBar:ReleasePanelPreview()
 end
 
 function TimerBar:RefreshVisuals(options)
-    -- 仅供运行时业务调用的完整刷新入口；GUI Slider 只走唯一
-    -- RefreshActiveSurfaces，绝不从这里重建 Panel。
+
+
     local rebuildPanelPreview = options == nil or options.rebuildPanelPreview == true
     InvalidateRuntimeCache()
     if _worldEditing then
         RenderSampleCollection(worldCollection)
-        -- Collection 的本体数量/方向变化后，重新按相同本体 bounds 包住覆盖层；
-        -- 只刷新 Core overlay，不改变条体或保存锚点。
+
+
         if ExwindTools.UI and type(ExwindTools.UI.SetEditModeOverlayVisible) == "function"
             and ExwindTools.UI.EditModeState then
             ExwindTools.UI:SetEditModeOverlayVisible(ExwindTools.UI.EditModeState.overlayVisible)
@@ -1661,8 +1661,8 @@ function TimerBar:ClearTestBars()
     ClearTestBars()
 end
 
--- 只物化 runtime Collection 的完整 Item 树，不建立 timer record，也不进入
--- activeBars/barList。协调器会同时持有全部预热对象，最后再统一归还底层池。
+
+
 function TimerBar:GetPrewarmTargetCount()
     if not ExBoss.DisplayPolicy.IsTimelineBarEnabled("timer") then return 0 end
     return GetRuntimeCache().maxBars
@@ -1690,9 +1690,9 @@ function TimerBar:ReleasePrewarmObject(handle)
     end
 end
 
--- =============================================================
--- 初始化
--- =============================================================
+
+
+
 ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", MODULE_KEY .. "_init", function()
     C_Timer.After(0.5, function()
         CreateAnchor()
@@ -1705,8 +1705,8 @@ end
 
 TimerBar._active = activeBars
 
--- TimerBar 是本轮唯一接入新版编辑模式的模块。名称直接解析 L[]；模块只传元数据、
--- anchor、唯一纯预览函数与设置页 preview intent 的业务回写。
+
+
 ExwindTools.UI:RegisterEditableModule({
     addon = "EXBoss",
     key = "timerbar",
@@ -1735,9 +1735,9 @@ local STANDARD_CONFIG_BINDING = ExwindTools.UI:RegisterStandardConfigBinding({
     moduleKey = MODULE_KEY,
     getConfig = DB,
     reapplyExisting = function(changedPath, phase)
-        -- Runtime's normal business re-layout reads this cache.  Clear it at
-        -- the same time as the in-place Slider projection so a later timer
-        -- update cannot restore the previous spacing/maxVisible/direction.
+
+
+
         InvalidateRuntimeCache()
         local function replace(target, source)
             if not source then return end
@@ -1771,8 +1771,8 @@ local STANDARD_CONFIG_BINDING = ExwindTools.UI:RegisterStandardConfigBinding({
             return record and BuildTimerBarPresentation(record.timer, record.priority, GetTime()) or nil
         end
         local layout = GetPreviewLayout(#sampleRecords)
-        -- Slider 的 changing 与 committed 都只重套已物化项和布局；三宿主不得
-        -- 因配置写回而重新 Render、Acquire、Release 或重建页面。
+
+
         reapply(panelPreview, samplePresentation, layout)
         UpdatePanelPreviewDockHeight()
         reapply(worldCollection, samplePresentation, layout)
@@ -1785,13 +1785,13 @@ local function RefreshActiveSurfaces(_, changedPath, phase)
 end
 EXUI:RegisterModuleValueController(MODULE_KEY, { RefreshActiveSurfaces = RefreshActiveSurfaces })
 
--- 标准 surface 只在这里创建一次；它只复用/释放 Core 的正式 panel session，
--- 不建立 TimerBar 私有预览树。切 Dock 时由 surface 自动先释放旧 hitbox。
+
+
 panelSurface = ExwindTools.UI:CreateStandardPreviewSurface({
     moduleKey = MODULE_KEY,
     kind = "timerbar",
-    -- The first item remains the World/Runtime semantic root.  Panel only
-    -- centres the completed group inside its viewport, never outside the dock.
+
+
     buildPresentation = BuildTimerBarPanelPresentation,
     interactionSchema = INTERACTION_SCHEMA,
     requiredPositionGuiKeys = { "font_spell", "font_timer", "extraTexture" },

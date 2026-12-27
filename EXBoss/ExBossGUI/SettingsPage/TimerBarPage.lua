@@ -1,15 +1,15 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/SettingsPage/TimerBarPage.lua
--- 计时条设置页（V2 声明）
---
--- 标准接入：页面外壳由 EXUI:CreateStandardModulePage 统一拥有；本文件只声明
--- 既有布局、标准 Slider 生命周期和 TimerBar 的 Preview Surface 调用。
--- =============================================================
 
--- =============================================================
--- 模块引导与常量
--- =============================================================
+
+
+
+
+
+
+
+
+
+
+
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
 local EXUI = ExwindTools.UI or _G.ExwindToolsUI
@@ -21,9 +21,9 @@ local Page = ExBoss.UI.Panel.TimerBarPage
 
 local MODULE_KEY = "ExBoss.TimerBar"
 
--- =============================================================
--- 模块控件规格
--- =============================================================
+
+
+
 local TIMER_BAR_COMMON_FIELDS = {
     { path = "hideLongTimersSeconds", type = "slider", label = L["只显示最后几秒"], min = 1, max = 60, step = 1, row = 2 },
 }
@@ -53,8 +53,8 @@ local TIMER_BAR_EXTRA_TEXTURE_OPTS = ExwindTools:BuildStandardTimerBarAlertIcons
 })
 TIMER_BAR_EXTRA_TEXTURE_OPTS.presentation = "settings-list"
 
--- 此对象由 TimerBar View 的唯一 ANCHOR_SCHEMA 创建。Page 不得复制 key、默认
--- 位置或 picker 映射；否则世界整体拖动与 AnchorGroup 会再次变成两份合同。
+
+
 local timerBar = ExBoss.UI and ExBoss.UI.TimerBar
 if not timerBar or type(timerBar.GetStandardAnchorGroupOptions) ~= "function" then
     error("TimerBarPage requires TimerBar standard anchor contract", 2)
@@ -62,8 +62,8 @@ end
 local TIMER_BAR_ANCHOR_OPTS = timerBar:GetStandardAnchorGroupOptions()
 
 local TIMER_BAR_LAYOUT_OPTS = {
-    -- TimerBar is a vertical semantic collection.  Do not expose horizontal
-    -- directions merely because the generic Grid widget can render them.
+
+
     allowedDirections = { "UP", "DOWN" },
     includeMaxPerRow = false,
     maxVisibleMin = 1,
@@ -80,11 +80,11 @@ local SLIDER_GROUP_PATHS = {
     font_timer = "font_timer",
 }
 
--- =============================================================
--- V2 纯布局声明
--- =============================================================
 
--- 保留原设置块次序与组合控件身份；带回调的选项由 owner 提供。
+
+
+
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -137,9 +137,9 @@ local function CreatePageOwner()
     }
 end
 
--- =============================================================
--- 标准页面合同
--- =============================================================
+
+
+
 local function GetTimerBar()
     return ExBoss.UI and ExBoss.UI.TimerBar
 end
@@ -167,7 +167,7 @@ local function ReleaseTimerBarPanelPreview()
     end
 end
 
--- [生命周期边界] StandardModulePage 继续拥有 Scroll、延迟 Render、preview 与 release；布局迁移不得重建这些生命周期。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,
@@ -175,7 +175,7 @@ local StandardPage = EXUI:CreateStandardModulePage({
     layout = LAYOUT,
     ownerFactory = CreatePageOwner,
     preview = {
-        -- 模块合同下限：TimerBar 预览至少显示两条，不能从 1px Dock 开始。
+
         height = 120,
         render = RenderTimerBarPanelPreview,
         release = ReleaseTimerBarPanelPreview,

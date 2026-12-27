@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/SettingsPage/GlobalTrashCDPage.lua
--- 小怪CD 全局设置页（V2 声明）
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -13,8 +13,8 @@ local L                           = (ExBoss and ExBoss.L) or setmetatable({}, { 
 ExBoss.UI.Panel.GlobalTrashCDPage = ExBoss.UI.Panel.GlobalTrashCDPage or {}
 local Page                        = ExBoss.UI.Panel.GlobalTrashCDPage
 
--- 仅用于页面事件；TrashCD 设置的唯一持久 owner 是 Store 的
--- Factory -> Author -> User 链路，不能再把页面草稿放进 ModuleDB。
+
+
 local EDITOR_KEY                  = "ExBoss.TrashCD.Settings.Editor"
 local standardPreview             = nil
 local ToggleScreenNameplatePreview
@@ -24,9 +24,9 @@ Page._editorDraft                 = Page._editorDraft or nil
 Page._editorActive                = false
 Page._editorRevision              = Page._editorRevision or 0
 
--- =============================================================
--- 默认值
--- =============================================================
+
+
+
 local DEFAULTS                    = {
     hideLongTimerBarEnabled       = false,
     hideLongTimerBarSeconds       = 0,
@@ -73,10 +73,10 @@ local DEFAULTS                    = {
     },
 }
 
--- =============================================================
--- 布局
--- =============================================================
--- 图标组/字体组整体复用；面板预览和屏幕姓名版预览独立管理。
+
+
+
+
 local LAYOUT = {
     version = 2,
     layout = "stack",
@@ -100,9 +100,9 @@ local LAYOUT = {
     },
 }
 
--- =============================================================
--- 工具函数
--- =============================================================
+
+
+
 local function ApplyDefaults(dst, defaults)
     if type(dst) ~= "table" or type(defaults) ~= "table" then return end
     for k, v in pairs(defaults) do
@@ -138,9 +138,9 @@ local function ReplaceTable(dst, src)
     return dst
 end
 
--- The settings page never owns a second TrashCD database.  It reads the
--- current Factory -> Author -> User Entity resolution and writes only through
--- Store's M+ DIFF patch API below.
+
+
+
 local function GetRuntimeTrashSettings()
     local Store = ExBoss and ExBoss.TrashCD and ExBoss.TrashCD.Store
     if Store and type(Store.GetRuntimeSettings) == "function" then
@@ -149,8 +149,8 @@ local function GetRuntimeTrashSettings()
     return nil
 end
 
--- 页面和复合控件始终持有同一份草稿及子表，重载 resolved 时原地替换内容。
--- 这样不会出现旧 ModuleDB 的跨页面残留，也不会让复合控件持有过期表。
+
+
 local function LoadRuntimeSettingsToDraft()
     local runtime = GetRuntimeTrashSettings()
     local nextDraft = type(runtime) == "table" and DeepCopy(runtime) or {}
@@ -234,13 +234,13 @@ local function RefreshPanelPreview()
         })
     end
     local preview = marker:BuildPreview()
-    -- 一次正式 materialize 后，下一轮 Slider live 必须从这份新快照开始。
-    -- live 自己绝不 Materialize，也不会把临时视觉状态带到下一次 commit。
+
+
     standardPreview._trashCDLiveSettings = nil
     standardPreview:Materialize(preview.definition, preview.model)
 end
 
--- 只将这些纯视觉 Slider 接到姓名版的轻量预览；其余字段保留标准提交。
+
 local LIVE_SLIDER_FIELDS = {
     nameplateIcon = {
         width = true,
@@ -274,7 +274,7 @@ local function InstallLiveSliders(group, section, draft)
     for _, entry in ipairs(group._exCompositeControls) do
         local field, slider = tostring(entry.path or ""), entry.control
         if entry.kind == "slider" and supported[field] and slider and type(slider.SetLifecycleCallbacks) == "function" then
-            -- live 只写当前页面草稿并更新面板视觉，提交才刷新正式表面。
+
             slider._onValueChanged = nil
             slider:SetLifecycleCallbacks({
                 onLive = function(value)
@@ -285,7 +285,7 @@ local function InstallLiveSliders(group, section, draft)
                 onCommit = function(value)
                     if not IsDraftCurrent(draft) then return end
                     group._exCompositeDb[field] = value
-                    -- 正式出口由唯一 ValueController 提交 Store 并刷新预览。
+
                     EXUI:NotifyModuleValueChanged(EDITOR_KEY, section .. "." .. field, "committed")
                 end,
             })
@@ -338,17 +338,17 @@ local function CommitActiveDraft()
     CommitLeaves(gridDB, {})
 end
 
--- =============================================================
--- V2 commit → 写入当前 User DIFF + 刷新显示
--- =============================================================
+
+
+
 EXUI:RegisterSettingsPageV2(EDITOR_KEY, LAYOUT)
 
 local function RefreshActiveSurfaces(_, changedPath, phase)
     if Page._editorActive ~= true or type(Page._editorDraft) ~= "table" then return end
-    -- The generic composite controls write their page draft during a Slider
-    -- drag.  Persisting and Materializing here would rebuild this entire page
-    -- on every tick.  Fields with a safe in-place path install it above;
-    -- everything else commits once when the mouse is released.
+
+
+
+
     if phase == "changing" then return false end
     CommitActiveDraft()
     RefreshVisibleControls()
@@ -365,10 +365,10 @@ EXUI:RegisterModuleValueController(EDITOR_KEY, {
     RefreshActiveSurfaces = RefreshActiveSurfaces,
 })
 
--- =============================================================
--- Render
--- =============================================================
--- 目录切换隐藏 ScrollFrame、再次 Render 或显式 Hide 都释放设置会话。
+
+
+
+
 local function ReleaseSettingsSession()
     Page._v2Session = nil
     if Page._scrollChild then
@@ -385,7 +385,7 @@ function Page:Render(contentFrame)
     local editorRevision = Page._editorRevision
     Page._editorActive = true
 
-    -- 每次 Render 均从 Factory -> Author -> User 的 resolved 设置重建页面草稿。
+
     local gridDB = LoadRuntimeSettingsToDraft()
 
     if not Page._scrollFrame then
@@ -473,7 +473,7 @@ function Page:Render(contentFrame)
     end)
 end
 
--- 显式 Hide 与目录隐藏同样释放设置会话。
+
 function Page:Hide()
     Page._renderGeneration = (Page._renderGeneration or 0) + 1
     Page._editorRevision = (Page._editorRevision or 0) + 1

@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/SettingsPage/RingProgressPage.lua
--- 圆环进度设置页：页面外壳、Dock、watch、V2 生命周期均由 StandardModulePage 拥有。
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -32,7 +32,7 @@ end
 
 local ANCHOR_OPTS = GetRingProgress():GetAnchorGroupOptions()
 
--- 保留原设置块次序、控件身份与字段；运行期锚点选项和测试动作由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -109,7 +109,7 @@ local function ApplyScrollSkin(scrollFrame)
     end
 end
 
--- [生命周期边界] StandardModulePage 继续拥有 Scroll、preview surface、Slider 与 release；布局迁移不得改其回调。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,

@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -28,7 +28,7 @@ local function GetState()
     return ExwindTools and ExwindTools.State or nil
 end
 
--- 仅供排查预占名额生命周期；Runtime 未开调试时 AppendExternalDebug 不会输出。
+
 local function DebugTrace(msg)
     local runtime = ExBoss.TrashCD and ExBoss.TrashCD.Runtime or nil
     if runtime and type(runtime.AppendExternalDebug) == "function" then
@@ -54,7 +54,7 @@ end
 local function GetCurrentBossStage()
     local state = GetState()
     local stage = tonumber(state and state.DungeonBossProgressIndex) or 0
-    -- Scenario criteria may still be loading on the first pull; that is 1号首领前。
+
     return stage > 0 and stage or 1
 end
 
@@ -72,7 +72,7 @@ local function GetConfiguredPriority(row, stage)
     if type(priorities) == "table" then
         return tonumber(priorities[stage])
     end
-    -- 兼容旧资料中的单个 priority 值；新表请填写 bossPriorities。
+
     return tonumber(type(row) == "table" and row.priority)
 end
 
@@ -226,7 +226,7 @@ function Mod.MarkResolved(runtime, candidate, explicitMapID, source, inCombat)
     ReserveRuntime(runtime, row, mapID, stage, npcID, initial, source)
 end
 
--- 姓名板失联后的临时预留必须归还；已确认死亡的预留则转为正式消耗，不能归还。
+
 function Mod.ReleaseRuntimeReservation(runtime, source)
     if type(runtime) ~= "table" then
         return false
@@ -271,7 +271,7 @@ function Mod.OnUnitDead(runtime)
     if type(runtime) ~= "table" or runtime._populationReserved ~= true or runtime._populationDeathConsumed == true then
         return false
     end
-    -- 名额已在成功识别时预占；死亡只消费 runtime，不能再次扣减。
+
     runtime._populationDeathConsumed = true
     DebugTrace(string.format("death-consumed %s map=%s stage=%s",
         RuntimeLabel(runtime), tostring(runtime._populationMapID), tostring(runtime._populationStage)))

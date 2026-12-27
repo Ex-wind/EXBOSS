@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global
+
 
 local L = ExBoss and ExBoss.NewLocale and ExBoss:NewLocale("zhCN", true)
 if not L then
     return
 end
 
--- GUI reload confirmation.
+
 L["搜索"] = "搜索"
 L["选择"] = "选择"
 L["分类管理"] = "分类管理"
@@ -13,13 +13,13 @@ L["重载界面"] = true
 L["现在重载"] = true
 L["取消切换"] = true
 
--- added 2026-08-19 12:00
--- added 2026-08-19 20:47
--- added 2026-08-19 20:56
--- added 2026-08-19 21:08
--- added 2026-08-21 22:59
--- added 2026-08-25 localized gap fill
--- added 2026-09-11 existing L translations
+
+
+
+
+
+
+
 L["副本额外设置"] = true
 L["单位名称"] = true
 L["血量百分比"] = true
@@ -280,10 +280,10 @@ L["右侧放火"] = true
 L["下一次风: %s"] = true
 L["下一次火: %s"] = true
 
--- added 2026-08-17 21:43
--- added 2026-08-17 21:47
--- added 2026-08-17 21:48
--- added 2026-08-19 11:22
+
+
+
+
 L["启用轨道边框"] = true
 L["图标增长方向"] = true
 L["隐藏剩余超过 X 秒的图标（0=关闭）"] = true
@@ -586,9 +586,9 @@ L["当前副本的共享机制与音效。"] = true
 L["启用拉维护盾提示"] = true
 L["启用梅莉杜莎护盾提示"] = true
 L["ExwindGrid 不可用，无法渲染副本通用设置。"] = true
--- added 2026-06-16 02:49
--- added 2026-06-17 07:20
--- added 2026-06-17 07:37
+
+
+
 L["|cff00bfff坦克职责下开启|r"] = true
 
 L["框架被点名提示"] = true
@@ -603,8 +603,8 @@ L["坦克也生效"] = true
 L["当前:"] = true
 L["下次:"] = true
 L["等待识别"] = true
--- added 2026-06-10
--- added 2026-06-10 22:06
+
+
 L["启用开怪倒数"] = true
 L["图标样式"] = true
 L["图标设置(只在单图标生效)"] = true
@@ -618,8 +618,8 @@ L["目标路径"] = true
 L["图标+文字"] = true
 L["单图标"] = true
 
--- added 2026-06-08
--- added 2026-06-08 21:43
+
+
 L["确定要重置「%s」的所有配置吗？\n\n此操作不可撤销。"] = true
 L["重置配置"] = true
 L["[CN] 12.0 坦克新版"] = true
@@ -653,7 +653,7 @@ L["准备"] = true
 L["EQO小队框架"] = true
 L["暴雪原生框架"] = true
 
--- added 2026-06-07 00:13
+
 L["状态图标"] = true
 L["迈萨拉洞窟 3号 - 沃达扎护盾"] = true
 L["进入编辑模式后可直接调整额外护盾条位置。"] = true
@@ -688,7 +688,7 @@ L["CD结束时"] = true
 L["触发时发光"] = true
 L["层数文字设置"] = true
 L["发光设置"] = true
--- added 2026-06-07
+
 L["饰品顺序"] = true
 L["向右"] = true
 L["向左"] = true
@@ -697,9 +697,9 @@ L["灰色"] = true
 L["累加样本"] = true
 L["层数样本"] = true
 
--- added 2026-05-30
--- added 2026-06-01 02:19
--- added 2026-06-01 03:59
+
+
+
 L["5秒后AOE"] = true
 L["AOE+吸奶盾"] = true
 L["AOE+躲圈"] = true
@@ -957,23 +957,23 @@ L["点你"] = true
 L["被点名"] = true
 L["开始被点名提示"] = true
 
--- added 2026-05-28 15:00
--- added 2026-05-28 09:25
+
+
 L["确认"] = true
 
 L["单点名LSM音效"] = true
 L["多点名LSM音效"] = true
 L["检测延迟(秒)"] = true
 
--- added 2026-05-26 02:03
+
 L["打断"] = true
 L["跑圈"] = true
 
--- added 2026-05-26 01:14
+
 L["导出Lua一次只能选择一个目标"] = true
 
--- added 2026-05-26 00:58
--- added 2026-05-26 01:04
+
+
 L["当前没有可用的综合设置方案"] = true
 
 L["点名(射线)"] = true
@@ -998,10 +998,10 @@ L["转火宝珠"] = true
 L["AOE(断条)"] = true
 L["控断小怪"] = true
 
--- added 2026-05-25 14:00
+
 L["BOSS激活"] = true
 
--- added 2026-05-25 00:30
+
 L["导出Lua"] = true
 L["请先勾选一个导出目标"] = true
 L["导出一次只能选择一个目标"] = true
@@ -1016,24 +1016,24 @@ L["综合设置已导入（覆盖当前本地设置）"] = true
 L["确认导入综合设置方案：%s ？\n这会直接覆盖当前本地综合设置。"] = true
 L["当前没有可用的小怪作者方案，请先在作者插件的 Presets/TrashConfig.lua 粘贴“导出Lua”。"] = true
 
--- added 2026-05-24 16:00
 
--- added 2026-05-24 15:00
+
+
 L["[大秘境] 自动对话节点(NPX)BUFF"] = true
 
--- added 2026-05-24 14:00
 
--- added 2026-05-24 08:00
+
+
 L["私信"] = true
 L["直播间"] = true
 
--- added 2026-05-24 00:00
--- added 2026-05-24 01:50
+
+
 
 L["额外感谢"] = true
 
--- added 2026-05-23 07:30
--- added 2026-05-24 00:40
+
+
 L["额外护盾条"] = true
 L["额外护盾条设置"] = true
 L["供首领/副本额外功能复用的单体护盾监控条。"] = true
@@ -1041,8 +1041,8 @@ L["显示数值"] = true
 L["测试护盾(3秒)"] = true
 L["数值文本"] = true
 
--- added 2026-05-23 07:30
--- added 2026-05-23 07:27
+
+
 L["自由依附 (Beta)"] = true
 L["开启后可将施法条组依附于任意 UI 元素。若目标框体不存在，将自动对齐到屏幕中心。"] = true
 L["启用自由依附"] = true
@@ -1060,7 +1060,7 @@ L["玩家"] = true
 
 L["测试协助"] = true
 
--- added 2026-05-23 06:43
+
 L["小怪护盾监控"] = true
 L["小工具"] = true
 L["大米怪物施法"] = true
@@ -1068,11 +1068,11 @@ L["大米怪物施法 (MythicCast)"] = true
 L["实时监控姓名板单位的施法进度。"] = true
 L["进入5人副本，施法监控已启用。"] = true
 
--- added 2026-05-23 02:50
+
 L["感谢以下贡献者提供各语言翻译。"] = true
 L["如有遗漏请提醒我"] = true
 
--- added 2026-05-23 00:00
+
 L["关于插件"] = true
 
 L["首页(占位)"] = true
@@ -1939,7 +1939,7 @@ L["播放文字"] = true
 L["作者临时禁用语音"] = true
 L["该技能语音已被作者临时禁用"] = true
 
--- auto-added by sync_locale_keys.py
+
 L["进入战斗提示"] = true
 L["离开战斗提示"] = true
 L["全选"] = true
@@ -2046,7 +2046,7 @@ L["事件分类"] = true
 L["自定义小怪事件"] = true
 L["自定义小怪事件。"] = true
 
--- auto-added by sync_locale_keys.py
+
 L["..."] = true
 L["小怪护盾面板"] = true
 L["预设配置"] = true
@@ -2085,7 +2085,7 @@ L["有效血量对比"] = true
 L["%s断"] = true
 L["第%d断语音"] = true
 
--- auto-added by sync_locale_keys.py
+
 L["被点名提示 (TargetAlert)"] = true
 L["实时监控姓名板单位的施法进度（目标为你时）。"] = true
 L["锁定位置"] = true
@@ -2144,7 +2144,7 @@ L["确认改名"] = true
 
 L["外观配置请使用导入创建"] = true
 
--- EXBoss interface translations, 2026-10-05.
+
 L["“重置外观”保留配置数据；“重置配置”保留外观；“重置外观加配置”恢复全部设置。每项操作仍会先显示原有确认提示。"] = true
 L["播放名称"] = true
 L["播放数字"] = true
@@ -2219,7 +2219,7 @@ L["LSM 音频打包"] = true
 L["QQ 群"] = true
 L["QQ群组所有反馈的小伙伴"] = true
 
--- Dungeon navigation abbreviations.
+
 L["诸王"] = true
 L["神庙"] = true
 L["红玉"] = true
@@ -2233,7 +2233,7 @@ L["保留配置数据"] = true
 L["保留外观"] = true
 L["恢复全部设置"] = true
 
--- Settings and home page text.
+
 L["感谢以下人员在插件发展过程中给予的协助。每次打开首页时，上下两组名单均随机排序。感谢不代表本插件支持或反对任何立场。如有遗漏，请私聊我提醒。"] = true
 L["首页依赖 ExwindTools.UI 与 SettingsV2，当前未就绪。请确认 ExwindCore 已正确加载后重开面板。"] = true
 L["默认"] = true

@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -8,8 +8,8 @@ if not Page then return end
 local L = (ExBoss and ExBoss.L) or setmetatable({}, { __index = function(_, k) return k end })
 local GC = ExwindTools.GUIColors
 
--- 副本通用设置只管理副本级 options 与 AuraSound；不持有 BossPage 的选择状态。
--- 当前副本/槽位解析仍由 BossPage 主文件通过公开方法提供。
+
+
 local Common = Page.DungeonCommon or {}
 Page.DungeonCommon = Common
 
@@ -17,14 +17,14 @@ Common.MODULE_KEY = "ExBoss.BossConfig.DungeonOptions"
 
 local UI = Common._ui or {}
 Common._ui = UI
--- V2 标准控件管理页面和草稿表单；配置提交仍由下方业务入口负责。
--- 虚拟列表保持固定视口，不使用 repeat 展开全部 action。
+
+
 local LAYOUT = {}
 local Renderers = {}
 local RaiseInteractiveChild
 
--- 覆盖层复用原来的 GUI 控件；V2 节点持有每次打开的交互租约和释放。
--- 记录与草稿沿用业务读写入口，控件由 Core 标准适配器创建。
+
+
 local function RecordControl(owner, ref, spec, read, write)
     owner.controls[ref] = ExwindTools.UI:CreateSettingsV2Control(spec, function()
         local binding = ExwindTools.UI:CreateSettingsV2Binding(Common.MODULE_KEY, {}, ref)
@@ -86,8 +86,8 @@ local function ResolvePackPreviewPath(label)
     return info and info.file or nil
 end
 
--- 方案 A 的视觉令牌。这里只影响 Frame/Texture/FontString 的表现，AuraSound
--- 的 action ID、字段结构、SavedVariables 与运行时调用链均保持原样。
+
+
 local AURA_UI_THEME = {
     canvas = GC.panel,
     panel = GC.card,
@@ -134,7 +134,7 @@ end
 
 local function PositionVoiceEditor(editor, parent)
     if not (editor and parent) then return end
-    -- 浮层挂到宿主所在的顶层窗口下：独立于页面滚动裁切，且窗口被点击置顶时一起抬起。
+
     local host = parent
     while host:GetParent() and host:GetParent() ~= UIParent do host = host:GetParent() end
     editor:SetParent(host)
@@ -237,8 +237,8 @@ local AURA_TRIGGER_LABELS = {
     removed = L["移除"],
 }
 
--- 状态是规则表的重要扫描线索：新增绿、叠层黄、移除红。行首细条则由
--- BUFF/DEBUFF 单独表达，避免一个颜色承担两种语义。
+
+
 local AURA_TRIGGER_COLORS = {
     added = { 0.42, 0.95, 0.70 },
     applicationsIncreased = { 1.00, 0.78, 0.24 },
@@ -253,8 +253,8 @@ local AURA_CATEGORY_LABELS = {
     defensive = L["减伤"],
 }
 
--- 顶部快捷卡只是当前常用分类的入口，不是 AuraSound 分类的完整枚举。
--- category 仍然是 action 自身的开放字符串，列表和编辑器会原样保留所有其他分类。
+
+
 local AURA_CATEGORY_SHORTCUTS = {
     { key = "地板", label = L["地板"], hint = L["踩到可以规避的地板技能"], color = { 0.941, 0.733, 0.341 }, icon = 132886 },
     { key = "错误", label = L["错误"], hint = L["漏断/没有转火等"], color = { 0.937, 0.498, 0.490 }, icon = 136243 },
@@ -301,8 +301,8 @@ local AURA_ACTION_FIELDS = {
 local AURA_ACTION_FIELD_SET = {}
 for _, field in ipairs(AURA_ACTION_FIELDS) do AURA_ACTION_FIELD_SET[field] = true end
 
--- 新增自定义 action 才需要一条完整记录；既有 action 的保存会把这个草稿
--- 与打开时的值逐字段比较，只写用户实际改动的叶子。
+
+
 local function BuildPersistedAuraSoundItem(row)
     local view = {}
     if type(row) == "table" then
@@ -321,8 +321,8 @@ local function BuildPersistedAuraSoundItem(row)
         customPath = tostring(row.customPath or ""),
         outputChannel = tostring(row.outputChannel or "Master"),
     }
-    -- 完整 action 草稿必须显式携带 enabled；省略正常启用会被严格 schema
-    -- 当成字段不完整，导致 catalog 编辑和用户新增被拒绝。
+
+
     stored.enabled = row.enabled ~= false
     return stored
 end
@@ -332,7 +332,7 @@ local AURA_VIEW_FIELDS = {
     "sourceType", "label", "customLSM", "customPath", "outputChannel", "displayName", "iconFileID",
 }
 
--- 虚拟列表只保留渲染所需标量；绝不将 Factory 的嵌套展示元数据挂在复用行上。
+
 local function GetAuraSoundItemView(row)
     local view = {}
     if type(row) == "table" then
@@ -341,13 +341,13 @@ local function GetAuraSoundItemView(row)
     return NormalizeAuraSoundItem(view)
 end
 
--- 编辑器永远操作草稿。声音配置目前都是标量字段，但这里仍使用独立拷贝，
--- 防止以后增加嵌套元数据时把 SavedVariables 意外带入编辑过程。
+
+
 local function CopyAuraSoundItem(row)
     local copy = {}
     if type(row) == "table" then
-        -- 编辑器只持有一条可编辑 action 草稿。尤其不能复制 Factory 的
-        -- sourceNPCIDs/sourceNames 等展示表，否则每次编辑又把静态资料带进 UI。
+
+
         for _, key in ipairs({
             "spellID", "unit", "auraType", "category", "trigger", "enabled",
             "sourceType", "label", "customLSM", "customPath", "outputChannel", "catalogKey",
@@ -371,8 +371,8 @@ local function GetAuraSpellInfo(row)
     if (not name or name == "") and spellID > 0 and type(GetSpellInfo) == "function" then
         name, _, icon = GetSpellInfo(spellID)
     end
-    -- Resolved catalog rows may carry Factory display metadata for spell-info
-    -- cache misses; it is never an independent AuraSound data source.
+
+
     if not name or name == "" then
         name = tostring(row and (row.displayName or row.name) or "")
     end
@@ -403,8 +403,8 @@ function Common.GetAuraSoundDisplayName(row)
         or tostring(row.label or "")
     if value == "" then return L["未选择"] end
 
-    -- 语音包保存的是跨语言稳定的原始标签；显示时才按当前客户端语言转换，
-    -- 与 BOSS 语音页面的下拉项保持一致。LSM 名称及自定义路径则原样显示。
+
+
     return sourceType == "pack" and (L[value] or value) or value
 end
 
@@ -434,8 +434,8 @@ function Common.GetAuraSoundPackItems()
     return {}
 end
 
--- 设置页只拿轻量 ID View；Action View 只在可视行/编辑器按需取得。
--- UI 绝不能持有完整 auraSounds 根。
+
+
 local function GetAuraSoundView(dungeonKey, slotKey)
     local cfg = ExBoss and ExBoss.BossConfig
     if not (cfg and type(cfg.GetMplusDungeonAuraSoundView) == "function") then return nil end
@@ -472,8 +472,8 @@ local function CreateAuraSoundAction(dungeonKey, slotKey, actionID, action)
     return cfg:CreateMplusDungeonAuraSoundAction(slotKey, dungeonKey, actionID, action)
 end
 
--- V2 释放组件时会清掉 list.context。稳定上下文只保留三个
--- 标量，不保存 db/root；刷新时可重新取得轻量 View。
+
+
 local function CacheAuraSoundVirtualContext(dungeonKey, slotKey, host)
     local cached = UI.auraSoundVirtualContext or {}
     if dungeonKey ~= nil and tostring(dungeonKey) ~= "" then
@@ -500,8 +500,8 @@ local function AuraSoundRowMatchesSearch(row, needle)
     return source:find(needle, 1, true) ~= nil
 end
 
--- 分类筛选只是本页的临时视图状态。它从不进入 action 草稿或 SavedVariables，
--- 因而切换卡片、下拉、搜索都不会改变任何光环声音资料。
+
+
 local AURA_CATEGORY_FILTER_MAX_CARDS = 10
 local AURA_CATEGORY_FILTER_OTHER = "__exboss_other_aura_categories__"
 
@@ -520,8 +520,8 @@ local function AuraSoundRowMatchesCategoryFilter(row, categoryKey)
     return row.category == categoryKey
 end
 
--- 只刷新下方虚拟列表。分类切换和搜索都属于临时筛选，不能借用“资料保存后”
--- 的完整刷新路径，否则顶部卡片会被反复统计/绘制，造成肉眼可见的闪烁。
+
+
 function Common:RefreshAuraSoundFilteredList()
     local list = UI.auraSoundVirtualList
     if not list then return end
@@ -542,7 +542,7 @@ function Common:RefreshAuraSoundFilteredList()
 end
 
 function Common:RefreshAuraSoundRows()
-    -- 仅在 action 真正保存、归类或声音真正改变后才重新计算卡片摘要。
+
     Common:RefreshAuraSoundCategoryCards()
     Common:RefreshAuraSoundFilteredList()
 end
@@ -567,9 +567,9 @@ function Common:RefreshAuraSoundVisibleRow(actionID)
     end
 end
 
--- Action、分类、增减益类型、触发状态与声音使用固定独立列。单位仍只参与
--- 搜索和运行时匹配，不在紧凑列表中重复显示。
--- [混合函数边界] 这里只可迁移列宽/锚点；action/category/auraType/trigger/voice 列身份与顺序禁止修改。
+
+
+
 local AURA_SOUND_ROW_HEIGHT = 40
 local AURA_SOUND_VISIBLE_ROWS = 13
 local AURA_SOUND_LIST_HEIGHT = AURA_SOUND_ROW_HEIGHT * AURA_SOUND_VISIBLE_ROWS
@@ -591,7 +591,7 @@ end
 local function LayoutAuraSoundColumns(frame, parts)
     if not (frame and parts) then return end
     local EXUI = ExwindTools.UI
-    -- Header and virtual rows both reserve the list's 12px scrollbar strip.
+
     local width = math.max(1, frame:GetWidth() - (parts == frame and 0 or 12))
     local columns = AuraSoundTableColumns(width)
     local rects = EXUI:ResolveSettingsTableColumns(width, columns)
@@ -603,8 +603,8 @@ local function LayoutAuraSoundColumns(frame, parts)
     end
     if parts == frame then
         EXUI:UpdateSettingsTableRowLayout(frame, width, rects, { { height = 28 } })
-        -- The shared table defaults to 48px; this virtual list owns its row pitch.
-        -- Restore it before centering controls; the divider follows the bottom.
+
+
         frame:SetHeight(AURA_SOUND_ROW_HEIGHT)
     elseif frame._auraSoundPublicHeader then
         local header = frame._auraSoundPublicHeader
@@ -638,7 +638,7 @@ local function LayoutAuraSoundColumns(frame, parts)
     Place(parts.edit, 8, 0, 0)
 end
 
--- [自定义内容边界] 整行作为已有 renderer 引用；只可调整行内几何/皮肤，enabled/edit/preview/tooltip 回调与排序刷新禁止修改。
+
 function Common.CreateAuraSoundVirtualRow(parent)
     local row = ExwindTools.UI:CreateSettingsTableRow(parent, {})
     row:SetBackdrop(AURA_FLAT_BACKDROP)
@@ -649,8 +649,8 @@ function Common.CreateAuraSoundVirtualRow(parent)
     row:SetBackdropBorderColor(0, 0, 0, 0)
     row:EnableMouse(true)
 
-    -- 此勾选框只对应 action.enabled 这个既有叶子字段；不会新建 action、
-    -- 改写分类或覆盖任何音效设置，保证列表内的快速开关不会丢用户数据。
+
+
     row.check = ExwindTools.UI:CreateCheckbox(row, "", true, function(checked)
         local binding = row._auraSoundBinding
         if not (binding and binding.itemID and binding.dungeonKey and binding.slotKey and binding.item) then return end
@@ -665,8 +665,8 @@ function Common.CreateAuraSoundVirtualRow(parent)
             return
         end
         binding.item.enabled = desired
-        -- 启用状态也是列表的首要排序键；提交成功后只刷新虚拟列表，
-        -- 让已启用 action 立即归到上方、未启用 action 归到下方。
+
+
         Common:RefreshAuraSoundFilteredList()
     end)
     row.check:SetSize(28, 28)
@@ -724,8 +724,8 @@ function Common.CreateAuraSoundVirtualRow(parent)
         AURA_UI_THEME.gold[1], AURA_UI_THEME.gold[2], AURA_UI_THEME.gold[3], 1.00
     )
 
-    -- 分类方框是 row 的子 Frame。标签必须属于该方框本身，才能位于其
-    -- Backdrop 之上；此前挂在 row 上，视觉层级反而被方框背景覆盖。
+
+
     row.category = ExwindTools.UI:CreateVisualFontString(row.categoryPill, EXFONTFRAME, "GameFontNormalSmall")
     row.category:SetJustifyH("LEFT")
     row.category:SetWordWrap(false)
@@ -793,7 +793,7 @@ function Common.RefreshAuraSoundVirtualRow(row)
     if type(item) ~= "table" then return end
     local hasSound = HasAuraSoundSelection(item)
     local soundName = hasSound and Common.GetAuraSoundDisplayName(item) or L["未配置声音"]
-    -- 表格显示文件名，完整播放路径仍由行悬停说明显示。
+
     if item.sourceType == "file" then soundName = soundName:match("([^/\\]+)$") or soundName end
     row.voice:SetText(soundName)
     row.voice:SetTextColor(hasSound and 0.48 or 0.95, hasSound and 0.95 or 0.52, hasSound and 0.72 or 0.34)
@@ -808,8 +808,8 @@ function Common.RefreshAuraSoundVirtualRow(row)
             categoryColor[1], categoryColor[2], categoryColor[3], 0.34,
         })
     end
-    -- 分类名与前方色块和边框使用同一颜色；保持满不透明度，
-    -- 让弹窗背景被压暗时文字仍能清楚辨认。
+
+
     row.category:SetTextColor(categoryColor[1], categoryColor[2], categoryColor[3], 1.00)
     row.category:SetAlpha(1.00)
     local unit, auraType = GetAuraSoundTarget(item)
@@ -825,8 +825,8 @@ function Common.RefreshAuraSoundVirtualRow(row)
     row.trigger:SetTextColor(color[1], color[2], color[3])
     local enabled = item.enabled ~= false
     if row.check then row.check:SetChecked(enabled) end
-    -- 不再降低整行父级透明度，否则分类胶囊也会被连带压暗。未启用状态
-    -- 只弱化名称、图标、声音和操作按钮，分类文字始终保持清晰。
+
+
     row:SetAlpha(1.00)
     row.title:SetTextColor(
         enabled and AURA_UI_THEME.ink[1] or AURA_UI_THEME.muted[1],
@@ -858,27 +858,27 @@ function Common.BindAuraSoundVirtualRow(row, item, index, context)
         dungeonKey = context and context.dungeonKey,
         slotKey = context and context.slotKey,
     }
-    -- 方案 A 用统一深色行与极轻的交替变化；分类由胶囊承担识别，不再使用
-    -- 彩色行首竖条，避免长列表重新变成彩虹表。
+
+
     local backdrop = index % 2 == 0 and GC.subcard or GC.card
     row._auraSoundRowColor = backdrop
     row:SetBackdropColor(backdrop[1], backdrop[2], backdrop[3], backdrop[4])
-    -- VirtualList 的可视行在创建时可能还未拿到最终宽度；每次绑定后重算，
-    -- 满宽面板才能把新增空间真实分配给名称与声音列。
+
+
     LayoutAuraSoundColumns(row, row)
     local name, icon = GetAuraSpellInfo(row._auraSoundBinding.item)
     row.icon:SetTexture(icon)
-    -- 不使用 ↳ 之类的 Unicode 前缀：WoW 当前字体会把它渲染成方框，且会
-    -- 挤压同一法术 ID 的名称。附加 action 已由独立状态/声音列清楚区分。
+
+
     row.title:SetText(name)
     Common.RefreshAuraSoundVirtualRow(row)
 end
 
--- [虚拟列表边界] VirtualList/可视行池拥有行创建、绑定与回收；V2 卡片只拥有固定视口 host，不得展开全量数据或重复释放行。
+
 function Common.EnsureAuraSoundVirtualList(host)
     if not host then return nil end
-    -- 列表、可视行和行内下拉属于通用页，而不是会被不同 custom renderer
-    -- 反复借出/归还的 V2 节点。稳定所有权可避免每次打开都扩张 child 控件。
+
+
     local list = UI.auraSoundVirtualList
     if not list then
         local VirtualList = _G.ExwindVirtualList
@@ -891,7 +891,7 @@ function Common.EnsureAuraSoundVirtualList(host)
             bindRow = function(row, entry, index, context) Common.BindAuraSoundVirtualRow(row, entry, index, context) end,
         })
         list:Hide()
-        -- 固定十二行视口，子控件裁切在列表内。
+
         if list.SetClipsChildren then
             list:SetClipsChildren(true)
         end
@@ -904,7 +904,7 @@ function Common.EnsureAuraSoundVirtualList(host)
     return list
 end
 
--- mount/update/release 是同一自定义内容生命周期，必须成对保留。
+
 function Common.MountAuraSoundVirtualList(host, context)
     local list = Common.EnsureAuraSoundVirtualList(host)
     if not list then return end
@@ -950,8 +950,8 @@ function Common.UpdateAuraSoundVirtualList(host, context)
         currentOffset = 0
         restore = nil
     end
-    -- 所有筛选状态都使用同一条稳定规则：已启用 action 永远在前，未启用
-    -- action 永远在后；同一状态内继续保留 actionIDs 的原始顺序。
+
+
     for sourceIndex, item in ipairs(items) do
         item._sourceIndex = sourceIndex
         local row = GetAuraSoundActionView(dungeonKey, slotKey, item.actionID)
@@ -965,8 +965,8 @@ function Common.UpdateAuraSoundVirtualList(host, context)
     for i = 1, #items do
         UI.auraSoundVisibleActionIDs[i] = items[i].actionID
     end
-    -- 先同步稳定上下文，再 SetData；后者可能在 V2 release/update 的交错周期
-    -- 中触发 Refresh，稳定缓存必须始终比 list.context 更长寿。
+
+
     CacheAuraSoundVirtualContext(dungeonKey, slotKey, host)
     list:SetData(items, {
         dungeonKey = dungeonKey,
@@ -987,13 +987,13 @@ function Common.UpdateAuraSoundVirtualList(host, context)
     list:Show()
 end
 
--- release 只清本 renderer 的绑定/可视行；外层 V2 会话由 Common:Hide 归还，二者不能互相重复释放。
+
 function Common.ReleaseAuraSoundVirtualList(host)
     local list = UI.auraSoundVirtualList
     if list and list.ReleaseData then
         local context = list.context
-        -- 释放前再拍一次快照：ReleaseData 会将 context 置 nil，而编辑器的
-        -- 同步回调可能紧接着发生。
+
+
         CacheAuraSoundVirtualContext(
             context and context.dungeonKey,
             context and context.slotKey,
@@ -1004,7 +1004,7 @@ function Common.ReleaseAuraSoundVirtualList(host)
             Common._virtualListRestore = { dungeonKey = dungeonKey, offset = tonumber(list.offset) or 0 }
         end
         list:ReleaseData()
-        -- ReleaseData 只隐藏可视行；复用行必须主动断开上一副本的轻量绑定。
+
         for _, row in ipairs(list.rows or {}) do
             row._auraSoundBinding = nil
             row._auraSoundRowColor = nil
@@ -1016,8 +1016,8 @@ function Common.ReleaseAuraSoundVirtualList(host)
     if type(Common.RefreshAuraSoundHeaderSelection) == "function" then
         Common:RefreshAuraSoundHeaderSelection()
     end
-    -- 不能清空 UI 引用：WoW Frame 不会随 Lua 引用立即销毁。清空引用会让下一次
-    -- Mount 新建整套虚拟行，旧行却仍挂在 root 下，造成切页阶梯式内存增长。
+
+
 end
 
 function Common.EnsureAuraSoundVirtualListRenderer()
@@ -1030,8 +1030,8 @@ function Common.EnsureAuraSoundVirtualListRenderer()
     Common._virtualListRendererRegistered = true
 end
 
--- 表头不用依赖等宽空格。UI 缩放后空格列会和实际行错开，而声音列正好又在
--- 最容易被挤压的位置；将其与行共用 LayoutAuraSoundColumns 才能稳定对齐。
+
+
 function Common:RefreshAuraSoundHeaderSelection()
     local header = UI.auraSoundHeader
     local check = header and header.check
@@ -1142,7 +1142,7 @@ local function GetAuraCategorySoundSummary(row)
     return string.format("%s：%s", Common.GetAuraSoundSourceLabel(row.sourceType), Common.GetAuraSoundDisplayName(row))
 end
 
--- 所有分类概览都只遍历 ID View 后按需读取单 action，不能持有 auraSounds 根。
+
 local function GetAuraSoundActionEntries(dungeonKey, slotKey)
     local entries = {}
     local view = GetAuraSoundView(dungeonKey, slotKey)
@@ -1167,8 +1167,8 @@ local function GetAuraSoundCategorySoundDraft(dungeonKey, slotKey, categoryKey)
     return NormalizeAuraCategorySoundDraft(nil)
 end
 
--- 分类卡片不是固定枚举：它从当前副本的 action View 取得已有分类，因此点名、
--- 驱散和未来的自定义分类都会自然出现在卡片下方，不需要改动资料结构。
+
+
 local function GetAuraSoundCategoryFilterItems(dungeonKey, slotKey)
     local counts = {}
     local total = 0
@@ -1319,7 +1319,7 @@ end
 
 function Common.CloseAuraSoundCategoryDrawer(drawer)
     if not drawer then return end
-    -- 抽屉内始终只有 UI 草稿；关闭、取消与外部 Hide 都不能触碰 action 配置。
+
     drawer.actionIDs = nil
     drawer.entries = nil
     drawer.originalMembers = nil
@@ -1342,7 +1342,7 @@ function Common.SaveAuraSoundCategoryDrawer(drawer)
             if drawer.draftMembers[actionID] then
                 if current.category ~= drawer.categoryKey then fields.category = drawer.categoryKey end
             elseif drawer.originalMembers[actionID] and current.category == drawer.categoryKey then
-                -- 取消原有成员时只解除归类，绝不顺带清空或改写声音叶子。
+
                 fields.category = "uncategorized"
             end
             if next(fields) then
@@ -1446,12 +1446,12 @@ function Common:ShowAuraSoundCategoryDrawer(categoryKey)
     drawer:Show()
 end
 
--- [共享宿主边界] root/gridHost 覆盖 Boss 的同一右侧 scroll child；只可迁移锚点/外观，不能改 parent、strata、一次释放或高度稳定 guard。
+
 function Common.EnsureFrames(host)
     if not host then return nil end
     local created = false
     if not UI.root then
-        -- 新页面必须完全取代旧的 Boss 法术设置页，不能只在其上透明叠层。
+
         UI.root = CreateFrame("Frame", nil, host, "BackdropTemplate")
         UI.root:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
         UI.root:SetBackdropColor(
@@ -1462,16 +1462,16 @@ function Common.EnsureFrames(host)
     end
     local parentChanged = UI.root:GetParent() ~= host
     if parentChanged then UI.root:SetParent(host) end
-    -- 必须继承 Settings ScrollFrame 的 strata。此前硬编码 LOW，使整页落在
-    -- 宿主 DIALOG 输入层之后：画面可见，但鼠标始终命中更高 strata 的 Frame。
+
+
     local hostStrata = (host.GetFrameStrata and host:GetFrameStrata()) or "DIALOG"
     UI.root:SetFrameStrata(hostStrata)
     UI.root:SetFrameLevel((host:GetFrameLevel() or 1) + 1)
     UI.gridHost:SetFrameStrata(hostStrata)
     UI.gridHost:SetFrameLevel((UI.root:GetFrameLevel() or 1) + 10)
-    -- host 是 ScrollFrame 的真正 scroll child。这里只在创建或换宿主时建立
-    -- 尺寸；同一页的重复刷新若先把内容高度压回 viewport，再由 V2 撑开，
-    -- ScrollFrame 会连跳数次，正是肉眼可见的闪屏来源。
+
+
+
     if created or parentChanged then
         UI.root:ClearAllPoints()
         UI.root:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
@@ -1497,8 +1497,8 @@ function Common.RefreshAuraSoundEditorFields(editor)
 end
 
 function Common.CommitAuraSoundEditor(editor, field, value)
-    -- 此函数名字保留给现有控件回调，但它只提交到弹窗草稿，绝不直接写
-    -- SavedVariables / 触发运行时注册 / 重建虚拟列表。
+
+
     if not (editor and type(editor.row) == "table" and editor.itemID) then return end
     if editor.isCatalogAction == true and (field == "spellID" or field == "unit" or field == "auraType") then
         return
@@ -1522,7 +1522,7 @@ end
 
 function Common.CloseAuraSoundEditor(editor)
     if not editor then return end
-    -- 关闭和取消完全放弃草稿。尤其是新增项，在确认前不存在于 items 中。
+
     editor.isNewAuraSoundAction = false
     editor.isCatalogAction = false
     editor.db = nil
@@ -1656,7 +1656,7 @@ function Common:ShowAuraSoundEditor(itemID, isNewAuraSoundAction, draftRow)
 end
 
 function Common:AddAuraSound()
-    -- 新增阶段不创建 auraSounds / items；取消必须是零写入。
+
     local view = GetAuraSoundView(UI.dungeonKey, UI.slotKey)
     local nextID = 0
     local occupied = {}
@@ -1697,7 +1697,7 @@ function Common:BuildPageLayout()
     return { version = 2, cards = {
         { id = "categories", kind = "card", title = L["分类"], children = categoryRows },
         { id = "rules", kind = "card", title = L["光环声音"], children = {
-            -- 一行工具条：搜索、分类筛选、添加声音。
+
             Setting("toolbar-row", L["搜索"], {
                 Field("search", "input"),
                 Field("filter", "select"),
@@ -1713,8 +1713,8 @@ function Common.GetCategoryFilterOptions()
     return GetAuraSoundCategoryFilterItems(UI.dungeonKey, UI.slotKey)
 end
 
--- A retained GUI host keeps the original controls out of V2's node pool.
--- Release detaches that host before the V2 node can be reused by another page.
+
+
 local function LayoutAuraComponent(host, kind, width)
     host:SetWidth(width)
     if kind == "header" then
@@ -1785,7 +1785,7 @@ function Common:CreatePageOwner(dungeonKey, slotKey, pageHost)
                 Common.GuardAuraComponent(host, kind, context)
             end,
             setEnabled = function(host, context, enabled)
-                -- No enabled predicate is declared: each original owner keeps its state.
+
             end,
             setVisible = function(host, context, visible)
                 if not visible then CloseAuraComponentTransientUI(host) end
@@ -1833,12 +1833,12 @@ function Common:CreatePageOwner(dungeonKey, slotKey, pageHost)
 end
 function Common:HasContent()
     local dungeonKey = Page:GetCurrentDungeonCommonOptions()
-    -- 没有静态资料的副本仍应进入这张全页光环表，用户可以直接新增自定义
-    -- 规则；是否有默认候选不能再决定页面是否存在。
+
+
     return type(dungeonKey) == "string" and dungeonKey ~= ""
 end
 
--- 宿主交接由 BossPage 负责；本页只维护自己的副本/槽位身份和 V2 会话。
+
 function Common:Render(host)
     local dungeonKey = Page:GetCurrentDungeonCommonOptions()
     if not (host and dungeonKey and self:HasContent()) then return false end
@@ -1849,9 +1849,9 @@ function Common:Render(host)
     UI.host = host
     Common.EnsureFrames(host)
     local hostWidth = math.floor((host:GetWidth() or 0) + 0.5)
-    -- SPELL_TEXT_UPDATE 等全局事件可能在一帧内多次触发右侧刷新。通用页
-    -- 的结构并不依赖它们；保存/搜索均走 RefreshAuraSoundRows，因此同一
-    -- 宿主、同一副本、同一宽度时绝不能再次拆卸整套 V2 会话。
+
+
+
     if UI._renderedHost == host
         and UI._renderedDungeonKey == tostring(dungeonKey)
         and UI.slotKey == slotKey
@@ -1863,8 +1863,8 @@ function Common:Render(host)
         end
         return true
     end
-    -- BossPage 宿主在切换到本页前释放自己的设置会话。
-    -- 页面只需要当前 runtime slot；实际数据由 VirtualList 的 ID View 按需读取。
+
+
     Common.EnsureAuraSoundVirtualListRenderer()
     Common.EnsureAuraSoundHeaderRenderer()
     if UI.cardSession then
@@ -1892,7 +1892,7 @@ function Common:Render(host)
     return true
 end
 
--- [释放边界] 先关编辑覆盖层，再释放独立 V2 会话/虚拟上下文与 ActivePage 注册；卡片容器不得重复释放或保留上一副本身份。
+
 function Common:Hide()
     self._virtualListRestore = nil
     UI._renderedHost = nil
@@ -1900,19 +1900,19 @@ function Common:Hide()
     UI._renderedWidth = nil
     if UI.auraSoundEditor then Common.CloseAuraSoundEditor(UI.auraSoundEditor) end
     if UI.auraSoundCategoryDrawer then Common.CloseAuraSoundCategoryDrawer(UI.auraSoundCategoryDrawer) end
-    -- 离开右侧共享区域时归还本页会话，虚拟行不保留上一副本的绑定。
+
     if UI.cardSession and type(UI.cardSession.Release) == "function" then
         UI.cardSession:Release()
         UI.cardSession = nil
         UI.gridHost._exV2Session, UI.gridHost._exV2Owner = nil, nil
     end
-    -- 离开页面后不保留上一副本的行绑定；下次 Mount 重新建立轻量上下文。
+
     UI.auraSoundVirtualContext = nil
     UI.auraSoundCategoryOtherKeys = nil
     UI.host = nil
     UI.slotKey = nil
     UI.dungeonKey = nil
-    -- Clear only a registration owned by this host; never clear another page.
+
     if ExwindTools.UI and ExwindTools.UI.ActivePageFrame == UI.gridHost then
         ExwindTools.UI.ActivePageFrame = nil
         ExwindTools.UI.ActivePageScrollFrame = nil

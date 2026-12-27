@@ -1,5 +1,5 @@
----@diagnostic disable: undefined-global, undefined-field
--- 纳洛拉克的洞穴副本通用机制：1 号死亡至 2 号开战之间的强风提示。
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools or type(ExwindTools.RegisterEvent) ~= "function" then
@@ -7,7 +7,7 @@ if not ExwindTools or type(ExwindTools.RegisterEvent) ~= "function" then
 end
 
 local MODULE_KEY = "ExBoss.DenOfNalorakk.HarshWinds"
--- EXDB 的纳洛拉克条目仅以 instanceID 登记，没有可查询的语义 key。
+
 local DUNGEON_INSTANCE_ID = 2825
 local SPELL_ID = 1252825
 local TIMER_ID = "exboss:den_of_nalorakk:harsh_winds"
@@ -37,8 +37,8 @@ local function IsInTargetDungeon()
         return false
     end
 
-    -- 先确认确实在五人副本；副本归属只以 InstanceID 判断。
-    -- MapID 是玩家地图上下文，MapGroup 是地图归组，均不能替代副本 ID。
+
+
     if state.InInstance ~= true or tostring(state.InstanceType or "") ~= "party" then
         return false
     end
@@ -84,9 +84,9 @@ local function IsWarningWindowOpen()
         return false
     end
 
-    -- State 的定义：ProgressIndex=2 即 1 号已死亡、2 号前。
-    -- 额外要求当前不在首领战；2 号 ENCOUNTER_START 时 State 会立刻置为 true，
-    -- 由 WatchState 回调清除已有条目。
+
+
+
     local killedCount = tonumber(state.DungeonBossKilledCount) or 0
     local progressIndex = tonumber(state.DungeonBossProgressIndex) or 0
     return killedCount == 1 and progressIndex == 2 and state.IsBossEncounter ~= true
@@ -129,7 +129,7 @@ local function ReconcileWarningWindow()
     end
 end
 
--- 不读取、不过滤 ENCOUNTER_WARNING 的任何参数：窗口内每次事件都重新开始计时。
+
 ExwindTools:RegisterEvent("ENCOUNTER_WARNING", MODULE_KEY .. ".EncounterWarning", function()
     StartOrResetHarshWinds()
 end)
@@ -138,8 +138,8 @@ ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", MODULE_KEY .. ".PlayerEnterin
     StopHarshWinds()
 end)
 
--- 副本切换、1 号击杀后的进度刷新、以及 2 号开战都会经过 State。
--- 状态一旦离开有效窗口，立刻只回收本模块创建的条目。
+
+
 if type(ExwindTools.WatchState) == "function" then
     ExwindTools:WatchState("InstanceID", MODULE_KEY .. ".InstanceID", ReconcileWarningWindow)
     ExwindTools:WatchState("InInstance", MODULE_KEY .. ".InInstance", ReconcileWarningWindow)

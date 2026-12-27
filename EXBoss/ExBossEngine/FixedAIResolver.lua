@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- ExBossEngine/FixedAIResolver.lua
--- AI 轴 duration 推理引擎：给定一批 (timelineEventID, duration)，
--- 判断它们分别对应哪个 eventID，是否应该被接受。
--- 只负责推理判断，不负责 timer 的创建/移除（那是 Scheduler 的职责）。
--- 迁移自 Scheduler.lua，见 Scheduler重构计划.md §3.2。
--- =============================================================
+
+
+
+
+
+
+
+
 
 ExBoss.Timeline.FixedAIResolver = ExBoss.Timeline.FixedAIResolver or {}
 local Resolver = ExBoss.Timeline.FixedAIResolver
@@ -148,9 +148,9 @@ function Resolver.BuildEncounterEventActions(encounterID, phaseName)
             local finishMode = tostring(actionRow.finishMode or ""):lower()
             local timerFinishIgnoreStateWindow = tonumber(actionRow.timerFinishIgnoreStateWindow)
             local castStartUnit = NormalizeCastStartUnit(actionRow.castStartUnit)
-            -- Temporary probe: event 296 had a legacy boss-unit override that conflicts with
-            -- the rebuilt cast-window matching path. Ignore that single override for now so
-            -- we can verify whether it is the only blocker for playback.
+
+
+
             if eventID == 296 then
                 castStartUnit = nil
             end
@@ -851,8 +851,8 @@ function Resolver:_BuildFixedAICanceledResumeSnapshotMap(batch, syncMode)
     return matched and map or nil
 end
 
--- 供 Scheduler 生命周期入口（StartBoss/EndBoss/StartBlizzardFallback）统一调用，
--- 替代原本三处手写重置。行为等价于原 Scheduler.lua 里对这10个字段的完整重置。
+
+
 function Resolver:Reset()
     self._fixedAIDurationRules          = nil
     self._fixedAIStateMachine           = nil

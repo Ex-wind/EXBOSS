@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 local Tools = _G.ExwindTools
 local EXUI = Tools.UI
 local L = ExBoss.L
@@ -19,7 +19,7 @@ local COMMON_OPTS = {
 }
 local ANCHOR_OPTS = Mod:GetStandardAnchorGroupOptions()
 
--- 保留原设置组次序与组合控件身份；运行期锚点选项由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -55,7 +55,7 @@ local function CreatePageOwner()
     return { options = { anchor = ANCHOR_OPTS } }
 end
 
--- [生命周期边界] StandardModulePage 继续拥有 Scroll、preview 与 release；布局迁移不得另建页面生命周期。
+
 local standardPage = EXUI:CreateStandardModulePage({
     moduleKey = KEY, page = Page, title = L["副本额外设置"], layout = LAYOUT,
     ownerFactory = CreatePageOwner,

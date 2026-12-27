@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -84,7 +84,7 @@ local function IsEncounterWarningSoundsEnabled()
     return value ~= "2"
 end
 
--- 全局设置绑定 EXBOSS12S2 根，所有提交仍交给唯一 GeneralOverview owner。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -140,9 +140,9 @@ local function EnsureRootDB()
     else
         general.bossAlertsEnabledMplus = (general.bossAlertsEnabledMplus == true)
     end
-    -- The visible checkbox is deliberately named as the user's action
-    -- (disable in raid).  Preserve the old positive flag for one-time
-    -- migration only, without deleting or rewriting it.
+
+
+
     if general.disableEXBossInRaid == nil then
         general.disableEXBossInRaid = (general.bossAlertsEnabledRaid ~= true)
     else
@@ -168,10 +168,10 @@ local function EnsureRootDB()
     else
         general.enableBlizzardHintCountdown = (general.enableBlizzardHintCountdown == true)
     end
-    -- These saved choices are the authority.  Read the live CVar only once
-    -- for a brand-new setting; afterwards Init.lua restores this value when
-    -- another addon changes the CVar.  Reading it every UI refresh would
-    -- overwrite a click with the CVar's old value before we can apply it.
+
+
+
+
     if general.encounterWarningsEnabled == nil then
         general.encounterWarningsEnabled = IsEncounterWarningsEnabled()
     else
@@ -187,7 +187,7 @@ local function EnsureRootDB()
     else
         general.disableBlizzardEncounterTimeline = (general.disableBlizzardEncounterTimeline == true)
     end
-    -- 团本例外是独立的新选择；没有旧叶可以推断，默认保持原有行为（不例外）。
+
     if general.enableBlizzardTimelineInRaid == nil then
         general.enableBlizzardTimelineInRaid = false
     else
@@ -313,8 +313,8 @@ local function RefreshActiveSurfaces(_, changedPath, phase)
         or changedPath == "ui.general.timelineBars.timer" then
         if refreshingTimelineBars then return end
         refreshingTimelineBars = true
-        -- The shared multi-select's Clear action removes selection keys.
-        -- Persist both off states explicitly so reload remains idempotent.
+
+
         local bars = ExBoss.DisplayPolicy.GetTimelineBars()
         bars.bun = bars.bun == true
         bars.timer = bars.timer == true
@@ -325,12 +325,12 @@ local function RefreshActiveSurfaces(_, changedPath, phase)
     end
     local rootDB = EnsureRootDB()
     if changedPath == "voice.global.disableAuraSoundRegistration" then
-        -- 这个开关只保存下次加载要采用的值；当前会话不刷新或移除注册。
+
         RefreshPageControls()
         return
     end
     if changedPath == "ui.general.bunBarSources" or changedPath == "ui.general.timerBarSources" then
-        -- Scheduler 在每个既有分发点读取该选择；不需要也不能重启当前 Boss 时间轴。
+
         RefreshPageControls()
         return
     end

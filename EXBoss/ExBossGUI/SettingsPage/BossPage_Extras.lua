@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 local Tools = _G.ExwindTools
 local Page = ExBoss.UI.Panel.BossPage
@@ -10,7 +10,7 @@ local cardSession
 local mountedContainer
 
 function Extras:Hide()
-    -- context 是写回身份；离开/切换时必须先作废，不能让新卡壳继续持有旧 draft。
+
     context = nil
     if cardSession and type(cardSession.Release) == "function" then
         cardSession:Release()
@@ -23,7 +23,7 @@ function Extras:Hide()
     mountedContainer = nil
 end
 
--- V2 只持有 extra 的显示会话；身份检查与单字段持久化仍由既有 owner 负责。
+
 function Extras:Render(container, scene, slot, encounterID, extraKey, isCurrent)
     self:Hide()
     local cfg = ExBoss.BossConfig
@@ -42,7 +42,7 @@ function Extras:Render(container, scene, slot, encounterID, extraKey, isCurrent)
             if context == binding then container:SetHeight(math.max(1, height)) end
         end,
     }
-    -- Mounting and pooled widget release happen with no active write context.
+
     cardSession = EXUI:MountSettingsDeclarationV2(container, extra.layout, owner)
     if not cardSession then return false end
     mountedContainer = container
@@ -67,7 +67,7 @@ EXUI:RegisterModuleValueController(Extras.MODULE_KEY, {
         else
             current.draft[key] = current.saved[key]
             context = nil
-            -- 提交失败后重新取得 extra 身份，只恢复当前区域，不重建 Boss 页面。
+
             Extras:Render(mountedContainer, current.scene, current.slot,
                 current.encounterID, current.extraKey, current.isCurrent)
             if ExBoss.Print and ExBoss.Print.Say then ExBoss.Print.Say(tostring(reason)) end

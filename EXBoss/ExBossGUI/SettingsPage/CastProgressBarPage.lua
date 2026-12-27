@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/SettingsPage/CastProgressBarPage.lua
--- 设置页只承载 V2 声明与 EXUI 唯一标准预览面板。
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -36,8 +36,8 @@ local SLIDER_GROUP_PATHS = {
     font_timer = "font_timer",
 }
 
--- 与 BunBar 共用的模块化首屏：把实际影响施法条整体行为的选项集中，
--- 条体与两组文字仍各自保留完整的专属编辑器。
+
+
 local COMMON_OPTS = {
     bindRoot = true,
     poolType = "CastProgressBarModuleCommonSettingsGroup",
@@ -53,7 +53,7 @@ local COMMON_OPTS = {
     },
 }
 
--- 保留原设置块次序与组合控件身份；运行期锚点选项由 owner 提供。
+
 local LAYOUT = {
     version = 2,
     cards = {
@@ -110,7 +110,7 @@ local function ReleaseCastProgressPanelPreview()
     end
 end
 
--- [生命周期边界] StandardModulePage 继续拥有外置 Dock、Scroll、preview 与 release；布局迁移不得改这些回调。
+
 local StandardPage = EXUI:CreateStandardModulePage({
     moduleKey = MODULE_KEY,
     page = Page,

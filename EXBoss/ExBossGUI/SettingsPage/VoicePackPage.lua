@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossGUI/SettingsPage/VoicePackPage.lua
--- 语音包选择页
--- =============================================================
+
+
+
+
+
 
 ExBoss.UI.Panel.VoicePackPage             = ExBoss.UI.Panel.VoicePackPage or {}
 local Page                                = ExBoss.UI.Panel.VoicePackPage
@@ -19,7 +19,7 @@ local DEFAULT_VOICE_PACK                  = "EXWIND(默认)"
 local ENGLISH_VOICE_PACK                  = "英文(ENG)"
 local pageDraft                           = nil
 
--- ─── DB / 语音包工具 ──────────────────────────────────────────
+
 
 local function GetClientLocaleTag()
     if ExBoss and ExBoss.Locale and type(ExBoss.Locale.GetCurrentLocale) == "function" then
@@ -291,9 +291,9 @@ local scrollChild = nil
 local missingDepsText = nil
 local pageSyncLock = false
 local lastSyncedConfigurationRef = nil
--- 这里的表只承载当前页面控件值/实体管理器的临时选中项。它绝不能使用
--- ModuleDB：语音包、职责 Author 选择和 User 实体本身各有自己的 authority，
--- 持久 ModuleDB 会在重新打开页面时拿旧镜像覆盖这些真实状态。
+
+
+
 
 local function GetPageDBDefaults()
     return {
@@ -389,8 +389,8 @@ local SLOT_ROWS = {
     { slot = "raid_heal", label = L["团本治疗"] },
 }
 
--- Controller notifications are module-wide. Keep a per-control snapshot
--- so changing one Author dropdown never replays the other five selections.
+
+
 local lastAuthorPresetValues = {}
 local lastAppearanceProfileID = ""
 
@@ -633,7 +633,7 @@ local function DeleteManagedConfiguration()
     })
 end
 
--- V2 owns the cards and rule table; the owner retains the transient selections.
+
 local DOCUMENTATION_URL = "https://exwind.net/exboss/config"
 local cardSession
 local ruleRecords = {}
@@ -647,7 +647,7 @@ local function Options(items)
 end
 
 local function RefreshOptions(widget, items)
-    -- Keep the original list captured by the dropdown's text resolver.
+
     local target = widget._items
     for index = #target, 1, -1 do target[index] = nil end
     for index, item in ipairs(items) do target[index] = item end

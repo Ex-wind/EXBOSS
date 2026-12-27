@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossDisplay/RingProgress.lua
--- 屏幕中央圆环进度（透明背景）
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -16,7 +16,7 @@ local L = ExBoss.L or setmetatable({}, { __index = function(_, key) return key e
 
 local DEFAULTS = {
     enabled = true,
-    style = "thin1", -- thin1 | thin2 | classic
+    style = "thin1",
     size = 170,
     alpha = 0.95,
     castFillMode = "cw_fill",
@@ -127,7 +127,7 @@ local function NormalizeUnitToken(unit)
 end
 
 local function NormalizeCastBarID(value)
-    -- UnitCastBarID is an opaque, non-secret identifier scoped to a unit token.
+
     return value
 end
 
@@ -252,8 +252,8 @@ local function ResolveActiveColor(colorConfig)
     return colorConfig.r, colorConfig.g, colorConfig.b
 end
 
--- 施法检测期间每帧重套颜色，配置色和透明度走运行时缓存；ApplyVisuals 是所有改设置
--- 路径（设置页、预览、切配置、重置）的共同出口，在那里失效。
+
+
 local _colorConfig = nil
 
 local function GetColorConfig()
@@ -280,8 +280,8 @@ local function ApplyActiveColor()
             cd:SetSwipeColor(r, g, b, a)
         end
 
-        -- 部分客户端/贴图组合不会把 SetSwipeColor 立即应用到自定义 swipe 贴图。
-        -- 同步改可见 Texture 的 VertexColor，确保圆环颜色实时变化。
+
+
         local regionCount = cd.GetNumRegions and cd:GetNumRegions() or 0
         for i = 1, regionCount do
             local region = select(i, cd:GetRegions())
@@ -293,9 +293,9 @@ local function ApplyActiveColor()
 
     ApplyCooldownColor(cdForward)
     ApplyCooldownColor(cdReverse)
-    -- ApplyCooldownColor 为兼容自定义 swipe 会遍历原生 Cooldown 的 texture。
-    -- 这一步会顺手改到模板背景；必须立即清空，避免它作为一层半透明雾盖在
-    -- 父级 bgRing 和前景 swipe 之间。
+
+
+
     ClearCooldownBackgrounds()
 end
 
@@ -456,8 +456,8 @@ local function SetCastCheckEventsEnabled(enabled)
     ef:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
 end
 
--- 原生 Duration 继续独占倒数文字与秘密值圆环；普通逆时针圆环额外使用
--- 旧版的时间反转驱动，施法检测仍在同一 OnUpdate 中持续刷新红/绿颜色。
+
+
 local BeginPhase
 
 local function AdvanceActivePhase()
@@ -474,9 +474,9 @@ local function AdvanceActivePhase()
     Ring:Hide()
 end
 
--- 普通数值的逆时针模式必须沿用旧版的“反转时间进度”算法：
--- SetReverse 只改变扇形方向，不能替代填满/消退的时间轴反转。
--- 秘密值 Duration 不可读取或重建，始终由原生 Duration Object 独占。
+
+
+
 local function SetRuntimeUpdatesEnabled()
     if not frame then return end
     if not activeAnim or (activeAnim.castCheckEnabled ~= true and activeAnim.manualProgress ~= true) then
@@ -498,8 +498,8 @@ local function SetRuntimeUpdatesEnabled()
             end
             local remaining = math.max(0.01, anim.endAt - now)
             local displayRemaining = ResolveDisplayRemaining(anim.duration, remaining, anim.mode)
-            -- 旧版公式：将当前 elapsed 映射为 Cooldown 的虚拟剩余时间，
-            -- 从而在不改显示倒数文字的前提下反转圆环进度。
+
+
             anim.cd:SetCooldown(now + displayRemaining - anim.duration, anim.duration)
         end
 
@@ -523,8 +523,8 @@ BeginPhase = function(phase)
     local duration = math.max(0.1, SafeNum(phase.duration, 5))
     local now = GetTime()
     local initialRemaining = math.max(0.01, math.min(duration, SafeNum(phase.initialRemaining, duration)))
-    -- 普通来源必须消费稳定的结束时间，绝不在每次刷新时以 GetTime 重新开始。
-    -- Secret Duration 若上游已提供，则不读取、比较或重建，直接交给原生 Cooldown。
+
+
     local endAt = tonumber(phase.endTime)
     if not endAt or endAt <= now then
         endAt = now + initialRemaining
@@ -533,8 +533,8 @@ BeginPhase = function(phase)
     if not durationObject then
         durationObject = CreateDurationFromEnd(endAt, duration)
     end
-    -- 只有普通数值的逆时针模式可安全使用旧版起点重算；受保护 Duration
-    -- 绝不走此路径，避免读取或伪造秘密值时间。
+
+
     local manualProgress = phase.durationObject == nil
         and (mode == "ccw_fill" or mode == "ccw_decay")
     if manualProgress then
@@ -685,8 +685,8 @@ local function ApplyVisuals()
     end
     ApplyCooldownVisual(cdForward)
     ApplyCooldownVisual(cdReverse)
-    -- CooldownFrameTemplate 的背景属于独立子 Frame，不能只依赖 bgRing 的
-    -- DrawLayer 来压住它；每次套色后都重置该模板背景为透明。
+
+
     ClearCooldownBackgrounds()
 end
 
@@ -698,11 +698,11 @@ ClearCooldownBackgrounds = function()
             local region = select(i, cd:GetRegions())
             if region and region.GetObjectType and region:GetObjectType() == "Texture" then
                 local layer = region.GetDrawLayer and region:GetDrawLayer() or nil
-                -- CooldownFrameTemplate owns several foreground textures in
-                -- addition to its optional BACKGROUND.  The old blanket ADD
-                -- blend turned the foreground RingWhite texture into a pale
-                -- veil.  Keep the configured swipe on the normal alpha path;
-                -- only the actual background region is removed below.
+
+
+
+
+
                 if region.SetBlendMode then region:SetBlendMode("BLEND") end
                 if layer == "BACKGROUND" then
                     if region.SetColorTexture then
@@ -779,7 +779,7 @@ Ensure = function()
     ApplyVisuals()
     ClearCooldownBackgrounds()
 
-    -- 初始化颜色
+
     if cdForward and cdForward.SetSwipeColor then
         local r, g, b = GetConfiguredColor(db)
         cdForward:SetSwipeColor(r, g, b, Clamp01(db.alpha, DEFAULTS.alpha))
@@ -787,8 +787,8 @@ Ensure = function()
     end
 end
 
--- 整体位置只声明一次：运行时 AnchorController 与页面 anchorgroup 必须共用
--- CreateStandardModuleAnchor 返回的同一份合同，不能各自复制 key/default/picker。
+
+
 local ANCHOR_SCHEMA = {
     moduleKey = MODULE_KEY,
     frameName = "ExBoss_RingProgress",
@@ -829,8 +829,8 @@ EnsureAnchorController = function()
     return anchorController
 end
 
--- 圆环 runtime 的时间文字与扇形必须共用同一个原生 Duration Object。
--- 不得以 OnUpdate/FormatTime 重写 FontString；该绑定由客户端 C++ 持续刷新。
+
+
 ClearTimeDurationBinding = function()
     if timeDurationBinding then
         timeDurationBinding:SetEnabled(false)
@@ -850,8 +850,8 @@ BindTimeDurationObject = function(durationObject)
         timeDurationFormatter = C_StringUtil.CreateSecondsFormatter()
         timeDurationFormatter:SetMinInterval(Enum.SecondsFormatterInterval.Seconds)
         timeDurationFormatter:SetDesiredUnitCount(2)
-        -- Keep the native Duration binding (including secret durations), but use
-        -- Blizzard's one-decimal seconds display for the short ring countdown.
+
+
         timeDurationFormatter:SetMillisecondsThreshold(60)
         timeDurationFormatter:SetRounding(Enum.SecondsFormatterRounding.Truncate)
     end
@@ -905,10 +905,10 @@ function Ring:ShowEntry(entry, forcedRemaining)
         {
             duration = duration,
             initialRemaining = remaining,
-            -- 这是上游事件给出的稳定 expiration/end time；普通 Duration 的原生
-            -- SetTimeFromEnd 必须消费它，不能把本次刷新当作新的起点。
+
+
             endTime = forcedRemaining == nil and tonumber(entry.endTime) or nil,
-            -- 若未来受保护来源直接提供 Secret Duration，只能原样下传。
+
             durationObject = entry.durationObject,
             castKind = entry.castKind or "cast",
             mode = mode,
@@ -925,8 +925,8 @@ function Ring:ShowEntry(entry, forcedRemaining)
     })
 end
 
--- 设置页测试仍走正式 ShowEntry/原生 Duration 链路；只固定 castKind，以便分别
--- 验证用户选择的施法与引导填充方向。
+
+
 function Ring:ShowTestCast()
     local duration = 5
     self:ShowEntry({
@@ -1012,9 +1012,9 @@ function Ring:RefreshVisuals()
     ApplyVisuals()
     ClearCooldownBackgrounds()
     ExwindTools.UI:RefreshEditableModule("EXBoss", "ringprogress")
-    -- Standard Slider commit 与标准 panel interaction 都只调用 binding 的这条
-    -- 完整 refresh 出口，且不会再广播已废弃状态总线。已有 material session
-    -- 必须在这里用 Surface 正式重套；Render 不会反向调用 RefreshVisuals，故无递归。
+
+
+
     if panelPreview then self:RefreshPanelPreview() end
 end
 
@@ -1029,11 +1029,11 @@ ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", MODULE_KEY .. "_init", functi
     end)
 end)
 
--- =============================================================
--- 唯一标准预览声明
--- =============================================================
--- 圆环的静态编辑预览就是一个声明式材质（加上原有可选背景与文字），而不是
--- 把运行时 Cooldown 动画或任意 renderer 注入标准层。
+
+
+
+
+
 local function SnapshotPreviewData(value, path)
     local ui = ExwindTools and ExwindTools.UI
     if not ui or type(ui.SnapshotPreviewData) ~= "function" then
@@ -1053,8 +1053,8 @@ end
 
 function Ring:BuildPreview()
     local db = DB()
-    -- 圆环预览只是一帧原生静态 Cooldown 样本：remaining 6.6 / duration 10
-    -- 会实际绘制 66% 的前景弧，完整背景环因此可见；绝不进入 runtime 动画。
+
+
     local previewDuration, previewRemaining = 10, 6.6
     local size = math.max(20, math.min(360, SafeNum(db.size, DEFAULTS.size)))
     local nameStyle = PreviewFontStyle(db.font_spell, DEFAULTS.font_spell)
@@ -1075,8 +1075,8 @@ function Ring:BuildPreview()
                     showBorder = false,
                     width = size,
                     height = size,
-                    -- 仅标准静态样本允许这个纹理入口；MaterializeItem 会传给
-                    -- IconWidget:SetStaticCooldown，不能泄漏到 Ring runtime。
+
+
                     cooldown = {
                         showSwipe = true,
                         showEdge = false,
@@ -1098,9 +1098,9 @@ function Ring:BuildPreview()
                 {
                     id = "background",
                     kind = "texture",
-                    -- This is the inactive ring behind the native Cooldown
-                    -- swipe.  Without this explicit declaration the generic
-                    -- preview child contract places it in the foreground.
+
+
+
                     layer = "background",
                     tooltip = "背景圆环",
                     movable = false,
@@ -1146,8 +1146,8 @@ function Ring:BuildPreview()
                     duration = previewDuration,
                     remaining = previewRemaining,
                     elements = {
-                        -- Preview follows runtime: a disabled background must
-                        -- not leave a translucent grey ring over the sample.
+
+
                         background = { shown = db.bgEnabled == true, texture = GetTexturePath(db.style), width = size, height = size, color = backgroundColor },
                         name = { shown = not db.font_spell or db.font_spell.enabled ~= false, text = label },
                         time = { shown = not db.font_timer or db.font_timer.enabled ~= false, text = "3.0" },
@@ -1158,8 +1158,8 @@ function Ring:BuildPreview()
     }
 end
 
--- 只声明 BuildPreview 中已有的可移动语义槽。Panel 侧的右键、DB 写回、刷新与
--- Grid 回读全部由 BindStandardPreviewInteractions 收口；不得再写私有 onIntent。
+
+
 local INTERACTION_SCHEMA = {
     name = {
         guiKey = "font_spell",
@@ -1175,8 +1175,8 @@ local INTERACTION_SCHEMA = {
     },
 }
 
--- Slider 路径只用于同一份 ModuleDB 的配置白名单；拖动期是否可直接修改
--- 已物化 Panel 由 Core 的 旧字段补丁 决定，不再保留字段级分类。
+
+
 local EXTRA_CONFIG_PATHS = { "size", "alpha", "bgAlpha" }
 for _, key in ipairs({ "font_spell", "font_timer" }) do
     EXTRA_CONFIG_PATHS[#EXTRA_CONFIG_PATHS + 1] = key .. ".size"
@@ -1198,8 +1198,8 @@ Ring.StandardSliderContract = {
     },
 }
 
--- ConfigBinding 的唯一白名单：Slider、标准 Interaction、AnchorGroup 及 FontGroup
--- 自动/固定宽度附带写入均基于同一 ModuleDB，不兼容、桥接或缓存旧表。
+
+
 local STANDARD_SCHEMA_PATHS = {
     enabled = true,
     style = true,
@@ -1248,8 +1248,8 @@ local STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
         end
         reapply(panelSurface)
         reapply(panelPreview)
-        -- Slider 只重套已经存在的 Runtime / World / Panel；不能走 RefreshVisuals，
-        -- 后者会请求编辑模式完整刷新并重建 World 预览。
+
+
         ApplyVisuals()
         ClearCooldownBackgrounds()
         EXUI:ReapplyActiveEditablePreviewMaterial("EXBoss", "ringprogress")
@@ -1262,8 +1262,8 @@ local function RefreshActiveSurfaces()
 end
 EXUI:RegisterModuleValueController(MODULE_KEY, { RefreshActiveSurfaces = RefreshActiveSurfaces })
 
--- EditMode 仍使用既有 BuildPreview/ApplyLayoutIntent 协议，但 world 的 element
--- move、同 DB 写回和完整刷新已经由 EXUI 标准合同唯一拥有。
+
+
 local WORLD_LAYOUT_INTENT = EXUI:BuildStandardWorldLayoutIntent({
     moduleKey = MODULE_KEY,
     getConfig = DB,

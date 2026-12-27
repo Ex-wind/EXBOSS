@@ -1,9 +1,9 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- ExBossEngine/Scheduler.lua
--- 战斗计时引擎（auto + fixed + blizzard）
--- 调度器，负责根据当前战斗和配置调度计时事件的创建、更新和销毁。
--- =============================================================
+
+
+
+
+
+
 
 ExBoss.Timeline.Scheduler = ExBoss.Timeline.Scheduler or {}
 local Scheduler           = ExBoss.Timeline.Scheduler
@@ -22,8 +22,8 @@ local ONUPDATE_INTERVAL                            = 0.05
 local MAX_ENCOUNTER_DURATION                       = 600
 local BUNBAR_LEAD_TIME                             = 30
 local TIMERBAR_LEAD_TIME                           = 30
--- 与 TimerBar 的 DeclareModuleDefaults 保持一致：ModuleDB 尚未初始化时只能采用
--- 正式默认值，而不是把 nil 误解释为“显示全部”。
+
+
 local TIMERBAR_DEFAULT_HIDE_LONG_ENABLED           = true
 local DEFAULT_PREALERT_SECS                        = 5
 local VIRTUAL_HINT_REMAINING_SECS                  = 5
@@ -55,7 +55,7 @@ local BOSS_CAST_OBSERVE_LEAD                       = 0.10
 local BOSS_CAST_OBSERVE_RECENT_KEEP                = 0.35
 local BOSS_CAST_OBSERVE_MIN_WINDOW_AFTER           = 0.25
 
--- 此段在通用 NormalizeText 的局部作用域之前执行；不能调用后定义的 local。
+
 local function NormalizeBossObserveExpectedKind(value)
     if type(value) ~= "string" then
         return ""
@@ -63,11 +63,11 @@ local function NormalizeBossObserveExpectedKind(value)
     return value:gsub("^%s+", ""):gsub("%s+$", ""):lower()
 end
 
--- Boss 施法观察不保留运行时诊断输出；观察/匹配只走正式逻辑。
+
 local function BossProgressDebugPrint() end
--- 施法条对应BOSS
+
 local SPECIAL_BOSS_OBSERVE_UNIT_FILTERS            = {
-    -- S2
+
     [2143] = {
         [831] = "boss1",
         [832] = "boss1",
@@ -217,7 +217,7 @@ local function NormalizeUnitToken(unit)
 end
 
 local function NormalizeCastBarID(value)
-    -- UnitCastBarID is an opaque, non-secret identifier scoped to a unit token.
+
     return value
 end
 
@@ -364,8 +364,8 @@ local function LocalizeDynamicText(v)
     return tostring(v or "")
 end
 
--- PublishFixedAIEventScheduled / PublishFixedAIEventFinished 已迁移到
--- ExBossEngine/TimerEventEmitter.lua，此处改用 TimerEventEmitter.xxx(...) 调用。
+
+
 
 local function ExtractColorRGB(colorObj)
     if type(colorObj) ~= "table" then
@@ -523,7 +523,7 @@ local function IsCastProgressBarGloballyEnabled()
     if not (CastBar and type(CastBar.ShowSequence) == "function" and type(CastBar.ShowEntry) == "function") then
         return false
     end
-    -- 旧配置没有 enabled 时保持旧行为（启用）；只有用户明确关闭才停用。
+
     local db = nil
     if ExwindTools and type(ExwindTools.GetModuleDB) == "function" then
         local ok, moduleDB = pcall(ExwindTools.GetModuleDB, ExwindTools, "ExBoss.CastProgressBar", { enabled = true })
@@ -1521,8 +1521,8 @@ local function ResolveTimerBarDisplaySettings()
     return hideLongEnabled == true, math.max(0, tonumber(display.hideLongTimersSeconds) or TIMERBAR_LEAD_TIME)
 end
 
--- _AddTimer 标记的固定/AI 事件属于普通“已调度”计时器。此 metadata 是显示全部
--- 的显式资格；trash 的独立 per-timer hide-above 策略不借用全局关闭语义。
+
+
 local function IsOrdinaryScheduledTimer(timer)
     return type(timer) == "table" and timer.timerBarSchedulePolicy == "SCHEDULED"
 end
@@ -1549,7 +1549,7 @@ local function ResolveTimerBarDisplayDuration(timer, now)
     end
     local remaining = math.max(1, tonumber(type(timer) == "table" and timer.castTime or 0) - tonumber(now or GetTime()))
     if IsTimerBarShowAllScheduled(timer) then
-        -- 显示全部从当前调度帧开始计时，不能沿用 30 秒的旧 duration。
+
         return remaining
     end
     local leadTime = math.max(0, ResolveTimerBarLeadTime(timer))
@@ -1560,8 +1560,8 @@ local function ResolveTimerBarDisplayDuration(timer, now)
 end
 
 local function ShouldShowTimerBarNow(timer, now)
-    -- per-timer trash override 永远先于全局 show-all/threshold；这条路径与 View
-    -- 的 IsRuntimeTimerVisible 使用同一 seconds 优先级。
+
+
     if type(timer) == "table" and timer.trashTimerBarHideAboveEnabled == true then
         return now >= (timer.castTime - math.max(0, tonumber(timer.trashTimerBarHideAboveSeconds) or 0))
     end
@@ -1611,7 +1611,7 @@ local function TimerDB()
     if _G.EXBossData and _G.EXBossData.GetTimelineModeDB then
         tdb = _G.EXBossData.GetTimelineModeDB()
     else
-        -- 兜底
+
         EXBOSS12S2 = EXBOSS12S2 or {}
         EXBOSS12S2.timer = EXBOSS12S2.timer or {}
         EXBOSS12S2.timer.timelineMode = EXBOSS12S2.timer.timelineMode or {}
@@ -1653,9 +1653,9 @@ function Scheduler:RefreshTimelineBars()
 end
 
 local function CanShowTimelineBar(timer)
-    -- Finished boss timers can remain active only for pending voice work;
-    -- reopening a bar must not resurrect those casts. Trash ready retention
-    -- remains eligible through its existing business state.
+
+
+
     return timer.castFired ~= true
         or (timer.trashKeepTimerBarAfterReadyEnabled == true and timer.trashReadyAt ~= nil)
 end
@@ -1704,36 +1704,36 @@ local function IsTimelineTestMode()
         and ExwindTools.State.TimelineTestMode == true
 end
 
--- [DISABLED] ClearEncounterWarningsUI 已注释掉。
--- 原因：在 ENCOUNTER_START 等事件处理链路中调用此函数，会导致 Blizzard 受保护框架
--- (CriticalEncounterWarnings 等) 的 OnHide → ResetWarning → ScaleTextToFit 在
--- tainted 执行上下文中对秘密宽度值做算术运算，产生
--- "attempt to perform arithmetic on a secret number value (execution tainted by 'EXBoss')" 报错。
--- pcall 无法拦截此类 WoW 安全系统上报的 taint 违规。
--- 暴雪警告框有自己的生命周期，EXBoss 无需主动清除。
--- 如需恢复：将下方整块取消注释，并同步恢复两处 ClearEncounterWarningsUI() 调用。
---
--- local function ClearEncounterWarningsUI()
---     local frames = {
---         _G.CriticalEncounterWarnings,
---         _G.MediumEncounterWarnings,
---         _G.MinorEncounterWarnings,
---     }
---     for i = 1, #frames do
---         local frame = frames[i]
---         if type(frame) == "table" then
---             if type(frame.ClearWarning) == "function" then
---                 pcall(frame.ClearWarning, frame)
---             elseif type(frame.HideWarning) == "function" then
---                 pcall(frame.HideWarning, frame)
---             end
---         end
---     end
---     local tooltip = _G.GameTooltip
---     if tooltip and type(tooltip.Hide) == "function" then
---         pcall(tooltip.Hide, tooltip)
---     end
--- end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local function ResolveEncounterID(encounterID)
     local n = tonumber(encounterID)
@@ -1787,8 +1787,8 @@ local function GetEncounterEventRows(encounterID)
     return nil
 end
 
--- 跨战斗持久缓存：key 为 eventID（全局唯一）。value.pendingName == true 表示
--- 技能名解析时 C_Spell 本地数据尚未就绪，允许后续被 RetryRuntimeSkillSpellName 覆盖更新。
+
+
 local _runtimeSkillFromEventCache = {}
 local _runtimeSkillSpellNamePending = {}
 local RUNTIME_SKILL_SPELLNAME_MAX_RETRY = 3
@@ -1949,10 +1949,10 @@ local function GetEncounterTriggerPreset(encounterID)
     return NormalizeEncounterTrigger(row)
 end
 
--- GetEncounterTriggerRow / GetEncounterAIStateMachine / EncounterAIStateMachineHasRules /
--- BuildEncounterEventActions / BuildEncounterFixedAISyncCycleLimits /
--- GetDurationRulesForEncounter / HasDurationRulesForEncounter 已迁移到
--- ExBossEngine/FixedAIResolver.lua，此处改用 FixedAIResolver.xxx(...) 调用。
+
+
+
+
 
 local function GetFixedDriverOverride(encounterID)
     local tdb = TimerDB()
@@ -2232,8 +2232,8 @@ local function GetFixedVoiceTriggerBaseTime(timer, trigger)
         return tonumber(timer.castTime)
     end
     if trigger == 2 then
-        -- 名称播报与数字播报分别启用。数字关闭但名称开启时，名称直接以
-        -- castTime 为基准；最终触发时间在下方明确减 5 秒。
+
+
         if timer.countdownPlayName == true and timer.countdownVoiceEnabled ~= true then
             return tonumber(timer.castTime)
         end
@@ -2514,8 +2514,8 @@ function Scheduler:_ApplySkillOverride(timer)
     timer.screenText = nil
     timer.timerBarName = nil
 
-    -- 固定时间轴：事件颜色覆盖不依赖 skill override 是否存在。
-    -- 这样可避免“中央文本有色、但部分计时条未染色”的不一致。
+
+
     if timer.eventColorSource == "own" then
         local eventColor = SafeResolveEventColorFromVoiceEvents(timer)
         if type(eventColor) == "table" then
@@ -2526,7 +2526,7 @@ function Scheduler:_ApplySkillOverride(timer)
                 a = tonumber(eventColor.a) or 1,
             }
             timer.flashTextColor = resolved
-            -- 条体与中央文本保持同色，避免依赖 C_EncounterEvents 命中。
+
             timer.eventColor = {
                 r = resolved.r,
                 g = resolved.g,
@@ -2699,10 +2699,10 @@ function Scheduler:GetMode(encounterID)
     return "blizzard"
 end
 
--- ── 进本预热缓存 ──────────────────────────────────────────────
--- 玩家进入副本时，把该副本下所有 boss 的静态配置（触发预设/事件动作/duration
--- 规则/AI状态机/duration_map技能名解析）提前算好存入各自的模块级缓存，避免每次
--- 进战斗都对同一批静态数据重复计算。见 Scheduler重构计划.md §7。
+
+
+
+
 
 function Scheduler:PrewarmEncounterConfigs(instanceID)
     local id = tonumber(instanceID)
@@ -2746,7 +2746,7 @@ function Scheduler:PrewarmEncounterConfigs(instanceID)
     return warmed
 end
 
--- ── 生命周期 ────────────────────────────────────────────────
+
 
 function Scheduler:StartBoss(encounterID)
     if not IsBossSceneEnabledForCurrentInstance() and not IsTimelineTestMode() then
@@ -2763,9 +2763,9 @@ function Scheduler:StartBoss(encounterID)
                 count = count + 1
             end
         end
-        --             .. " type=" .. tostring(type(encounterID))
-        --             .. " bosses=" .. tostring(count))
-        -- 无本地固定轴定义时，仍允许暴雪原生轴工作。
+
+
+
         bossDef = { axisType = "blizzard", skills = {} }
         resolvedID = ResolveEncounterID(encounterID)
     end
@@ -2844,7 +2844,7 @@ function Scheduler:HandleEncounterStart(encounterID, source)
     self._lastEncounterStartAt = now
     self._lastEncounterStartID = resolvedID
     self._suppressBlizzardTimeline = false
-    -- ClearEncounterWarningsUI() -- [DISABLED] 见函数定义处注释
+
     self:StartBoss(encounterID)
 end
 
@@ -2903,7 +2903,7 @@ function Scheduler:EndBoss()
     self._bossObservedRuntimeNextID                     = 1
     self._sessionToken                                  = (tonumber(self._sessionToken) or 0) + 1
     self._ignoreTimelineRecoveryUntil                   = 0
-    -- ClearEncounterWarningsUI() -- [DISABLED] 见函数定义处注释
+
     if self._frame then self._frame:Hide() end
 end
 
@@ -2972,7 +2972,7 @@ function Scheduler:StartBlizzardFallback()
     return true
 end
 
--- ── fixed 轴展开 ─────────────────────────────────────────────
+
 
 function Scheduler:_SetupFixedDriver(encounterID, bossDef)
     self._fixedDriver = FIXED_DRIVER_TIME
@@ -3450,7 +3450,7 @@ function Scheduler:UpdateTrashObservedCastBarID(runtime, previousID)
     ExBoss.UI.RingProgress:UpdateOwnerCastBarID(owner, runtime.activeCastBarID)
 end
 
--- 预判语音的诊断沿用 TrashCD Runtime Debug；不开 Debug 时完全无输出。
+
 local function DebugPriorityPreviewVoice(runtime, stage, detail)
     local controller = ExBoss and ExBoss.TrashCD and ExBoss.TrashCD.Runtime or nil
     if not (controller and type(controller.AppendExternalDebug) == "function") then
@@ -3500,8 +3500,8 @@ function Scheduler:PlayTrashObservedCastStartVoice(runtime, spellID, options)
 
     local timer = self:GetTrashLocalTimer(runtime, spellID)
     if type(timer) ~= "table" then
-        -- 预判语音必须已有来自同一优先级候选的本地 CD 计时；不允许走
-        -- fallback，否则没有充分的排程归因，也会绕开 CD 内静音判断。
+
+
         if priorityPreviewNPCID then
             DebugPriorityPreviewVoice(runtime, "deny-no-local-timer", "spell=" .. tostring(spellID))
             return false
@@ -3592,9 +3592,9 @@ function Scheduler:PlayTrashObservedCastStartVoice(runtime, spellID, options)
         return false
     end
 
-    -- Trash trigger sources are per-skill (LSM/file/TTS/pack).  Do not use
-    -- TryPlayForTimer here: it resolves the generic voice label and would
-    -- fall back to the selected voice pack even when this trigger chose LSM.
+
+
+
     local ok, err = Engine:TryPlayStandaloneSound(triggerCfg,
         "trash-cast:" .. tostring(runtime) .. ":" .. tostring(dedupeKey), {
             triggerIndex = 1,
@@ -3817,8 +3817,8 @@ function Scheduler:RegisterTrashLocalTimer(runtime, mobData, spellData, remainin
         timer.preAlertTime = (now + delay) - SafeNum(timer.timelinePreAlertLead, DEFAULT_PREALERT_SECS)
     end
     ApplyFixedVoiceTriggerConfig(timer)
-    -- 小怪“施法开始”语音必须由真实 UNIT_SPELLCAST_START / CHANNEL_START 触发；
-    -- 本地 CD 计时到点只表示技能可用，不代表怪物已经开始施法。
+
+
     timer.fixedVoiceTrigger1Enabled = false
     timer.fixedVoiceTrigger1Fired = true
 
@@ -4218,9 +4218,9 @@ function Scheduler:_CancelFixedAI176InjectTimers()
     self._fixedAI176InjectTimers = {}
 end
 
--- 176 施放后等 1 秒，注入一个 44 秒条目。3199 的 normalize 会将
--- 44 秒归一为 45 秒，因此该条目会通过真正的 sequenceGroup 解析并在完成点后
--- 约 45 秒施放。不能改用 ScheduleFixedAIVirtualEvent，否则不会推进 sequenceGroup。
+
+
+
 function Scheduler:_Inject3199Loop44After176Finished(timer, timelineEventID)
     if SafeToNumber(self._encounterID) ~= 3199
         or type(timer) ~= "table"
@@ -4688,7 +4688,7 @@ function Scheduler:_AddTimer(skill, castTime, source)
     return id
 end
 
--- ── blizzard 原生轴桥接 ──────────────────────────────────────
+
 
 
 function Scheduler:_FlushTimelineAddedPending(now)
@@ -4746,7 +4746,7 @@ function Scheduler:_BuildTimelineTimer(eventID, remaining, passthroughSpellIdent
     remaining = SafeNum(remaining, TimelineAddedBuffer:_GetTimelineRemaining(eventID, 0))
     if remaining < 0 then remaining = 0 end
 
-    -- 12.0 secret 规则：显示名只透传事件载荷 spellName，不调用外部法术名 API。
+
     local name = ResolveTimelineDisplayName(passthroughSpellName, eventID)
     local priority = 2
     local screenAlert = false
@@ -4757,7 +4757,7 @@ function Scheduler:_BuildTimelineTimer(eventID, remaining, passthroughSpellIdent
     }, "blizzard")
 
     local timer = {
-        -- secret 值只做透传，不在本模块做比较/运算。
+
         spellID                    = nil,
         spellIdentifier            = passthroughSpellIdentifier,
         timelineSpellName          = passthroughSpellName,
@@ -4929,7 +4929,7 @@ end
 
 function Scheduler:_OnTimelineEventAdded(eventInfo)
     if not (self._running and ModeUsesTimeline(self._mode)) then return end
-    -- 优先使用 ADDED 事件透传的信息（与原生时间轴同源）。
+
     if type(eventInfo) == "table" and SafeToNumber(eventInfo.id) then
         TimelineAddedBuffer:_QueueTimelineEventAdded(eventInfo)
         return
@@ -5099,10 +5099,10 @@ function Scheduler:_UpdateTimelineManagedTimer(timer, now)
     return "keep"
 end
 
--- ── HIGHLIGHT 事件 ───────────────────────────────────────────
--- ENCOUNTER_TIMELINE_EVENT_HIGHLIGHT 在某个技能剩余约5秒时触发（无参数）。
 
-local HIGHLIGHT_TARGET_SECS = 5 -- Blizzard 触发时提前量（秒）
+
+
+local HIGHLIGHT_TARGET_SECS = 5
 
 function Scheduler:_OnTimelineHighlight(eventID)
     if not self._running then return end
@@ -5134,7 +5134,7 @@ function Scheduler:_OnTimelineHighlight(eventID)
     end
 end
 
--- ── OnUpdate 驱动 ────────────────────────────────────────────
+
 
 function Scheduler:_OnUpdate(elapsed)
     if not self._running then return end
@@ -5155,8 +5155,8 @@ function Scheduler:_OnUpdate(elapsed)
             action = self:_UpdateTimelineManagedTimer(timer, now)
         end
 
-        -- ENCOUNTER_WARNING 声明式提示以 Boss event 的预计结束时刻为窗口中心。
-        -- 即使本 tick 随后回收 timer，Runtime 已保存的 windowAfter 仍可继续匹配。
+
+
         local encounterWarningAlert = ExBoss and ExBoss.TargetAlert or nil
         if encounterWarningAlert and type(encounterWarningAlert.ObserveBossTimer) == "function" then
             encounterWarningAlert:ObserveBossTimer(timer, self._encounterID, now)
@@ -5379,7 +5379,7 @@ function Scheduler:GetCurrentEncounterID()
     return self._encounterID
 end
 
--- ── 帧初始化 ─────────────────────────────────────────────────
+
 
 local frame = CreateFrame("Frame")
 frame:Hide()
@@ -5610,8 +5610,8 @@ end)
 Scheduler._frame   = frame
 Scheduler._elapsed = 0
 
--- 时间轴事件统一经过 ExwindTools 分发：原生事件与 ExwindDev 的离线虚拟事件共用同一入口。
--- UNIT_SPELLCAST_* 仍由 Scheduler 自己的 frame 监听，因为它们不属于时间轴回放输入。
+
+
 if ExwindTools and type(ExwindTools.RegisterEvent) == "function" then
     local timelineEvents = {
         "ENCOUNTER_TIMELINE_EVENT_ADDED",
@@ -5652,7 +5652,7 @@ if ExwindTools and type(ExwindTools.RegisterEvent) == "function" then
     end)
 end
 
--- BOSS 注册表（由 EXBOSS12S2/Bosses/*.lua 填入）
+
 ExBoss.Timeline._bosses = ExBoss.Timeline._bosses or {}
 
 function ExBoss.Timeline:RegisterBoss(encounterID, def)

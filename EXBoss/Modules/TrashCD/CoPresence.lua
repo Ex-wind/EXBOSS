@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global
 
--- Cross-nameplate L1 evidence. Positive companion evidence requires a Runtime
--- identity lock. Runtime may separately request a temporary timeout fallback;
--- that fallback never becomes identity evidence or a lock.
+
+
+
+
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
 ExBoss.TrashCD = ExBoss.TrashCD or {}
@@ -154,8 +154,8 @@ function Mod.HasCompanionRequirement(candidates)
     return false
 end
 
--- 超时后仅供暂定展示/计时使用：没有正向同场证据的依赖候选被暂时排除。
--- 只有余下一项时才返回；调用方不得把它写入 identity lock。
+
+
 function Mod.GetTentativeFallback(candidates, runtime, mapID)
     if type(candidates) ~= "table" or #candidates <= 1 then
         return nil
@@ -227,9 +227,9 @@ function Mod.FilterCandidates(candidates, runtime, mapID, trace)
         end
     end
 
-    -- Only a positive companion match may narrow the list. A missing
-    -- companion, or a list with no matching relation, leaves every candidate
-    -- intact and can never imply a different NPC identity.
+
+
+
     if #matched == 0 then
         if debug then
             debug.outputCount = #candidates

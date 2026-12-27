@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 local R = ExBoss and ExBoss.BossEncounters
 if not R then return end

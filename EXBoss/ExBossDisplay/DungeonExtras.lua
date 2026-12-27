@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global
--- EXBoss 自有容器：标准 EXUI 外壳，副本生产者只提交血量数据。
+
+
 local Tools = _G.ExwindTools
 local EXUI = Tools.UI
 local L = ExBoss.L
 local KEY = "ExBoss.DungeonExtras"
 local PREVIEW_BARS = 6
-local MAX_VISIBLE = 6 -- 按出现顺序最多显示6条；不比较 Secret 血量。
+local MAX_VISIBLE = 6
 ExBoss.UI = ExBoss.UI or {}
 local Mod = {}
 ExBoss.UI.DungeonExtras = Mod
@@ -117,11 +117,11 @@ function Mod:GetAnchor()
     local anchor = anchorController:Ensure()
     anchor:SetSize(DB().timerGroup.width, DB().timerGroup.height)
     if not panelDragging then anchorController:ApplyPosition() end
-    -- 空血量列表不能隐藏共用锚点上的风火图。
+
     anchor:Show()
     return anchor
 end
--- 启动时物化唯一锚点，配置回调只调整已有宿主。
+
 Mod:GetAnchor()
 
 local INTERACTION_SCHEMA = {
@@ -138,7 +138,7 @@ local function Layout()
         maxVisible = math.max(1, math.min(MAX_VISIBLE, math.floor(layout.maxVisible))) }
 end
 local healthCurve = C_CurveUtil.CreateColorCurve()
--- 重复阈值点形成阶跃；血量只交给原生曲线，不在 Lua 比较 Secret。
+
 healthCurve:SetPoints({
     { x = 0, y = CreateColor(1, 0, 0) },
     { x = .33, y = CreateColor(1, 0, 0) },
@@ -155,22 +155,22 @@ local function BuildPresentation(record, sample)
     if sample and db.healthColor then
         local color = healthCurve:Evaluate(record.percent / 100)
         local r, g, b = color:GetRGB()
-        -- RGB 可以是 Secret；alpha 是普通配置值，避免 Core 中的 alpha fallback 检查 Secret。
+
         fillColor = { r = r, g = g, b = b, a = db.timerGroup.barColorA }
     end
     local interaction = EXUI:BuildStandardPreviewInteraction("TimerBar", db, INTERACTION_SCHEMA)
     return {
         style = { timerBar = db.timerGroup, text = { label = db.font_spell, time = db.font_timer },
-            -- 静态样本沿用交互声明的左右文字槽；固定宽度不再一起居中叠写。
+
             textAnchors = sample and {
                 label = INTERACTION_SCHEMA["core.spellName"].anchor,
                 time = INTERACTION_SCHEMA["core.time"].anchor,
             } or nil },
         label = record.name, icon = { value = 136016 },
-        -- 预览使用普通文字；运行时按护盾条路径直写现成 timeText，避开普通时间参数判断。
+
         time = { text = sample and record.text or "", shown = db.font_timer.enabled == true },
-        -- 运行血量在 ApplyNativeHealthFill 中直传主 StatusBar，绝不把 Secret
-        -- 交给普通 Collection 的数字 clamp，也不进入 Duration 专用条的重置路径。
+
+
         progress = { value = sample and record.percent or 0, minimum = 0, maximum = 100 },
         fillColor = fillColor,
         interaction = interaction,
@@ -204,7 +204,7 @@ local function RelayoutRuntime()
 end
 local nextOrder = 0
 local function ApplyNativeHealthText(record)
-    -- 复用护盾条的时间文字槽，层级和拖动均由标准 TimerBar 管理。
+
     local text = record.item.widget.timeText
     text:ClearDurationBinding()
     text:SetSecretText(record.text)
@@ -212,7 +212,7 @@ local function ApplyNativeHealthText(record)
 end
 local function ApplyNativeHealthFill(record)
     local bar = record.item.widget.bar
-    -- 与 ExUnitFrame.Player.UpdateHealthSection 相同的原生血量显示路径。
+
     bar:SetValue(record.percent, Enum.StatusBarInterpolation.Immediate)
     local db = DB()
     if db.healthColor then
@@ -242,8 +242,8 @@ function Mod:UpdateHealth(id, unit, name)
         collection:ApplyItem(record.item, BuildPresentation(record, false))
         ApplyNativeHealthText(record)
     else
-        -- 初建已由 SetSecretText 建立 Secret 文字状态；高频只写原生 FontString，
-        -- 不再次调用会执行 RefreshTextLayout 的 TextWidget:SetSecretText。
+
+
         record.item.widget.timeText.text:SetText(record.text)
         if nameChanged then
             record.item.widget:SetLabel(name)
@@ -251,7 +251,7 @@ function Mod:UpdateHealth(id, unit, name)
         end
     end
     ApplyNativeHealthFill(record)
-    -- 常规数值更新不 Show/Hide、不重套样式、不排序和重排。
+
     if isNew then RelayoutRuntime() end
     if stats then
         local elapsedMS = debugprofilestop() - startedMS
@@ -301,7 +301,7 @@ end
 function Mod:ReleaseWorld()
     if worldCollection then worldCollection:Release(); worldCollection = nil end
     worldEditing = false
-    -- 生产者重新读取当前 State，而不是恢复编辑前的过期血量。
+
     Tools:SendEvent("EXBOSS_DUNGEON_EXTRAS_CHANGED")
 end
 function Mod:GetWorldBounds() return worldCollection and worldCollection:GetWorldBounds() or nil end
@@ -350,7 +350,7 @@ end
 local settingsTimer
 local function RequestSettingsRefresh()
     if settingsTimer then return end
-    -- GUI 通知栈只重刷已物化条目；开关的增删生命周期在下一帧执行。
+
     settingsTimer = C_Timer.NewTimer(0, function()
         settingsTimer = nil
         Tools:SendEvent("EXBOSS_DUNGEON_EXTRAS_CHANGED")

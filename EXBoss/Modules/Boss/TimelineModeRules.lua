@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss.Modules = ExBoss.Modules or {}
 ExBoss.Modules.Boss = ExBoss.Modules.Boss or {}
@@ -36,8 +36,8 @@ TimelineModeRules.rules = {
             preAlertText = false,
             timerBarRename = false,
             ringProgress = false,
-            -- 暴雪轴的 timeline event id 是运行时实例 ID，不是稳定技能 ID。
-            -- 用它统计次数会导致所有事件永远显示 (1)，且暴雪原生名称可能已带次数。
+
+
             occurrenceCount = false,
             blizzardHintCountdown = true,
             blizzardHintCentral = true,

@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 do
     local ExwindTools = _G.ExwindTools
@@ -56,7 +56,7 @@ do
         boss = { key = "xathuux_the_annihilator", name = "Xathuux the Annihilator", zhCN = "歼灭者萨祖克斯" },
         phaseAlerts = {},
         vulnerability = {},
-        -- enabled 的 V2 path 只写 extra 草稿，正式提交仍由 ExtrasEditor 路由到 BossConfig。
+
         extras = {
             {
                 key = EXTRA_KEY,

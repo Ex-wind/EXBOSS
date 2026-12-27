@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
+
 
 ExBoss.UI.Panel.HomePage = ExBoss.UI.Panel.HomePage or {}
 local Page = ExBoss.UI.Panel.HomePage
@@ -47,8 +47,8 @@ local LOCALE_ITEMS = {
     { L["强制 ruRU"], "ruRU" },
 }
 
--- 首页资料只用于本次绘制，不参与配置、默认值、保存或通知通道。
--- 增删人物/资料只改下面的表；人物卡片直接复用 Core 的 PersonCardsRenderer。
+
+
 local HOME_RESOURCES = {
     { title = L["蓝帖追踪"], description = L["实时追踪魔兽世界蓝帖（中文）。"], url = "https://exwind.net" },
     { title = L["常见问题"], description = L["插件常见问题与使用帮助。"], url = "https://exwind.net/faq/general" },
@@ -58,14 +58,14 @@ local HOME_RESOURCES = {
     { title = L["语音包制作"], description = L["制作自己的 EXBoss 语音包。"], url = "https://exwind.net/exboss" },
 }
 
--- 顶部联系方式使用白色图标；感谢名单使用独立彩色平台素材。
+
 local CONTACT_ICON_ROOT = "Interface\\AddOns\\ExwindCore\\Textures\\Icons\\EXBoss\\Contact\\"
 local THANKS_ICON_ROOT = "Interface\\AddOns\\ExwindCore\\Textures\\Icons\\EXBoss\\Thanks\\"
 local function PlatformBadge(platform)
     return { icon = THANKS_ICON_ROOT .. platform .. ".tga", color = GC.white, style = "icon", texCoords = { 0, 0.75, 0, 0.75 } }
 end
--- 联系人：统一白色单色图，不画底色方块。
--- 三项严格等宽，不按网址长短分配宽度。
+
+
 local HOME_CONTACTS = {
     { icon = CONTACT_ICON_ROOT .. "discord.tga", brand = GC.white,
         title = "Discord", description = L["社区交流与反馈"], url = "https://discord.gg/6fwVhRHyg9" },
@@ -75,8 +75,8 @@ local HOME_CONTACTS = {
         title = "Bilibili", description = L["EX-WIND 私信"], url = "https://space.bilibili.com/3494364483422992" },
 }
 
--- 一级感谢：6 张竖排高卡。卡片较窄，网址省略 https:// 与 www. 并用小一号字才能完整显示（浏览器照样能打开）。
--- avatar 为可选头像图（建议 128×128，会被裁成圆形）；不写则显示名称首字。badge 为头像右下角的平台角标。
+
+
 local THANKS_ACCENT = { text = L["特别感谢"], style = "accent" }
 local HOME_PEOPLE = {
     { name = "MusclebrahTV", tags = { THANKS_ACCENT, L["创作者"] }, url = "instagram.com/musclebrahtv",
@@ -93,7 +93,7 @@ local HOME_PEOPLE = {
     { name = "Naowh", tags = { L["创作者"] }, url = "twitch.tv/naowh", badge = PlatformBadge("twitch") },
 }
 
--- 二级感谢名单：正文名单，自然换行，不使用按钮式胶囊。为空则整块不显示。
+
 local HOME_PEOPLE_SECONDARY = {
     { name = "Hello Bear" },
     { name = "R'lyeh Text" },
@@ -131,7 +131,7 @@ local function SyncPageDBFromRuntime()
     return db
 end
 
--- 品牌与名单使用 Core 登记的首页自定义件，设置与资源由标准行排版。
+
 local HOME_FONT = GM.font
 local HOME_GAP = GM.space.descriptionGap
 local HOME_BLOCK_GAP = GM.space.settingsV2Gap
@@ -189,7 +189,7 @@ local function AcquireTile(parent, fill, border)
     return tile
 end
 
--- 顶部联系方式与资源列表各自使用尺寸规范中的图标大小。
+
 local function SetTileIcon(tile, path, color, size)
     tile.iconTexture = tile.iconTexture or tile:CreateTexture(nil, "ARTWORK")
     tile.iconTexture:ClearAllPoints()
@@ -215,8 +215,8 @@ HOME_BLOCKS.text = {
     end,
 }
 
--- 品牌联系资料：三张等宽联系方式（图标 | 名称 说明 / 网址框）。
--- 三张严格等宽，宽度不按网址长短分配；图标用平台色，不画底色方块。
+
+
 local function LayoutContactColumn(parts, host, x, y, columnWidth)
     local textX = x + HOME_CONTACT_ICON + HOME_BLOCK_GAP
     local textWidth = math.max(1, columnWidth - HOME_CONTACT_ICON - HOME_BLOCK_GAP)
@@ -338,7 +338,7 @@ local function CreateInformationComponent(opts)
     }
 end
 
--- 仅洗牌展示数组，不改写人物资料；本次打开后的重排布局沿用同一顺序。
+
 local function ShuffledPeople(source)
     local people = {}
     for index, person in ipairs(source) do people[index] = person end
@@ -389,7 +389,7 @@ local function CreatePeopleComponent()
         avatarRing = { texture = "Interface\\AddOns\\ExwindCore\\Textures\\Materials\\GUI\\HomeAvatarRing.tga",
             texCoords = { 0, 0.5625, 0, 0.5625 } },
         padX = HOME_INSET_X, padTop = HOME_BLOCK_GAP, padBottom = 0 }
-    -- 直接复用 Core 人物卡实现；V2 owner 提供其资料与测量上下文。
+
     local renderContext = { element = { opts = opts }, SetContentHeight = function() end }
     return {
         component = "personcards",
@@ -427,7 +427,7 @@ local function CreatePageOwner()
             { kind = "text", text = L["同样感谢"] .. "：" .. table.concat(names, "   ·   ") },
         } })
     end
-    -- 资源网址用标准输入适配器呈现，只允许选中复制，不写入配置。
+
     for index, item in ipairs(HOME_RESOURCES) do
         local adapter = EXUI:CreateSettingsV2Control({ controlType = "input", size = "wide", label = item.title,
             description = item.description .. (index == 1 and ("\n" .. L["除「蓝帖追踪」外，其余资源均提供多语言版本。"]) or ""),

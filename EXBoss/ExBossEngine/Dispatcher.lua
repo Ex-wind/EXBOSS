@@ -1,10 +1,10 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- ExBossEngine/Dispatcher.lua
--- 技能触发调度：Scheduler → UI 层 + 语音
--- 分发时机：
--- 1. 预警触发（施放前 preAlert 秒）→   倒计时数字（预警文本作为倒计时标签，不走中央文本通道）
--- =============================================================
+
+
+
+
+
+
+
 
 ExBoss.Timeline.Dispatcher = ExBoss.Timeline.Dispatcher or {}
 local Dispatcher = ExBoss.Timeline.Dispatcher
@@ -96,7 +96,7 @@ local function FormatText(template, timer)
 
     local isTimeline = timer and ((timer.countdownMode == "blizzard_hint") or (timer.centralMode == "blizzard_hint"))
     if isTimeline then
-        -- 时间轴名字可能是 secret 值；直接透传，禁止做任何字符串检查或替换。
+
         return template
     end
 
@@ -185,14 +185,14 @@ function Dispatcher:OnMechanicPreAlert(timer)
     if not timer or timer.disabled then return end
 end
 
--- 预警触发（施放前 preAlert 秒）→ 倒计时数字
+
 function Dispatcher:OnPreAlert(timer)
     if not timer or timer.disabled then return end
     self:OnMechanicPreAlert(timer)
     if timer.countdownMode ~= "own" or timer.preAlertEnabled ~= true then return end
-    -- 束状条改由 Scheduler 在 30s 进入窗口时挂载，预警阶段不重复添加。
-    -- 计时条也由 Scheduler 在进入窗口时挂载，预警阶段不重复添加。
-    -- 倒计时数字（预警文本作为倒计时标签，不走中央文本通道）。
+
+
+
     if ExBoss.UI.Countdown and ExBoss.UI.Countdown.Show then
         local spec = BuildPreAlertCountdownSpec(timer)
         if spec then
@@ -236,7 +236,7 @@ function Dispatcher:OnCentral(timer)
     end
 end
 
--- 施放触发（技能到时）→ 文字公告
+
 function Dispatcher:OnCast(timer)
     if not timer or timer.disabled then return end
     local scheduler = ExBoss and ExBoss.Timeline and ExBoss.Timeline.Scheduler or nil
@@ -281,12 +281,12 @@ function Dispatcher:OnTimelineHint(timer, thresholdSecs)
     end
     if not ExwindTools or type(ExwindTools.SendEvent) ~= "function" then return end
     local payload = BuildTimelineHintPayload(timer, thresholdSecs)
-    --     "|cff33ff99[EXBoss Hint]|r eventID=%s spellID=%s threshold=%s remaining=%.2f name=%s",
-    --     tostring(payload.eventID or "nil"),
-    --     tostring(payload.spellID or "nil"),
-    --     tostring(payload.threshold or "nil"),
-    --     tonumber(payload.remaining) or 0,
-    --     tostring(payload.displayName or "未知技能")
-    -- ))
+
+
+
+
+
+
+
     ExwindTools:SendEvent(TIMELINE_HINT_EVENT, payload)
 end

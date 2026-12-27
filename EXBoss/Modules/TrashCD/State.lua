@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -18,7 +18,7 @@ local MAX_NAMEPLATES = 40
 local POLL_INTERVAL = 0.10
 local POLL_BATCH = 10
 
--- 只读消费者通知；不占用 Runtime 的单一 combat callback，也不传出可写行。
+
 local function NotifyUnitChanged(unit)
     ExwindTools:SendEvent("EXBOSS_TRASH_STATE_CHANGED", unit)
 end
@@ -81,7 +81,7 @@ local function UnitAffectingCombatSafe(unit)
     return UnitAffectingCombat(unit) == true
 end
 
--- 生命周期追踪只在 Runtime 调试已开启时直接输出；不参与任何判断。
+
 local function DebugTrace(msg)
     local runtime = ExBoss.TrashCD and ExBoss.TrashCD.Runtime or nil
     if runtime and type(runtime.AppendExternalDebug) == "function" then
@@ -139,8 +139,8 @@ function Mod.OnNameplateRemoved(unit)
     local now = GetTime()
     local wasInCombat = row.inCombat == true
     row.active = false
-    -- 姓名板移除由 Runtime 的缓存流程处理，不把它当作“脱战回调”。
-    -- 否则下一次轮询会对已移除的 token 再刷新一次，并可能提前清掉 5 秒恢复缓存。
+
+
     row.inCombat = false
     row.removedAt = now
     row.lastUpdateAt = now
@@ -151,7 +151,7 @@ function Mod.OnNameplateRemoved(unit)
     return row
 end
 
--- 仅保存已取得的 L1 快照，不额外调用游戏 API。
+
 function Mod.SyncL1Observation(unit, obs)
     local row = EnsureUnitRow(unit)
     if not row or type(obs) ~= "table" then
@@ -183,7 +183,7 @@ function Mod.SyncL1Observation(unit, obs)
     return row
 end
 
--- 所有副本共用的本地姓名板 L1 汇总。只在表变化后至多扫描 40 个 State 行。
+
 function Mod.GetActiveL1Summary()
     local summary = Mod._l1Summary
     if Mod._l1SummaryDirty ~= true then
@@ -222,7 +222,7 @@ function Mod.GetActiveL1Summary()
     return summary
 end
 
--- State 只检测状态变化；实际刷新、计时建立和清理由 Runtime 接手。
+
 function Mod.SetCombatStateCallback(callback)
     Mod._combatStateCallback = type(callback) == "function" and callback or nil
 end

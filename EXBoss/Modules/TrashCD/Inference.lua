@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -48,8 +48,8 @@ function Mod.ApplyCoPresenceCandidates(candidates, runtime, mapID, trace)
 end
 
 function Mod.ResolveCandidates(obs, currentDungeonKey, rows, runtime, mapID, now)
-    -- 先保留阶段、地图、等级等可信 L1 条件，单独跳过数量池。
-    -- bossCounts 只能缩小预览候选，不能制造可锁身份。
+
+
     local trustedLayer1Candidates = Mod.BuildLayer1Candidates(obs, currentDungeonKey, rows, mapID, runtime, {
         ignoreBossCounts = true,
     })
@@ -63,8 +63,8 @@ function Mod.ResolveCandidates(obs, currentDungeonKey, rows, runtime, mapID, now
         Mod.ApplyCoPresenceCandidates(layer1Candidates, runtime, mapID, trace)
     local layer2Candidates = Mod.ApplyLayer2Candidates(layer1Candidates, obs, runtime, mapID, now)
     local resolved = type(layer2Candidates) == "table" and #layer2Candidates == 1 and layer2Candidates[1] or nil
-    -- 可信 L1（不含 bossCounts）本身唯一可锁；bossCounts 造成的唯一仍只是预览。
-    -- 多个正常 L1 候选由 L2 收敛唯一时，也可锁。
+
+
     local trustedLayer1Count = type(trustedLayer1Candidates) == "table" and #trustedLayer1Candidates or 0
     local layer1Count = type(layer1Candidates) == "table" and #layer1Candidates or 0
     local layer2Count = type(layer2Candidates) == "table" and #layer2Candidates or 0
@@ -90,8 +90,8 @@ function Mod.ResolveCandidates(obs, currentDungeonKey, rows, runtime, mapID, now
             resolutionSource = "priority"
         end
     end
-    -- 此处必须保持纯推理：候选结论由 Runtime 接受后才可写入人口/排程状态。
-    -- 否则输出链的二次推理可能把暂定优先级写回 runtime。
+
+
     return {
         dungeonKey = NormalizeNameKey(currentDungeonKey),
         trustedLayer1Candidates = trustedLayer1Candidates,

@@ -1,23 +1,23 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBossDisplay/Countdown.lua
--- 屏幕中央倒计时
---
--- 布局：[图标] [名称] [数字]
---   runtime 倒数由原生 Duration Object 驱动；Lua 只在业务触发或原生结束通知时更新条目。
---   使用 HorizontalLayoutFrame 自动布局，不在 Lua 层计算文本宽度。
---
--- 公开接口：
---   Countdown:Show(timer)       开始倒计时
---   Countdown:Stop()            提前终止
---   Countdown:RefreshVisuals()  设置变化后刷新
---
--- Show 输入约定：
---   textMode = "SECRET" 时，displayName 只能直传给 SetSecretText；不会读文字
---   宽度、不会拼接或判断内容。
---   iconMode = "SECRET" 时，iconFileID 只能直传给 SetSecretIcon；不会尝试
---   从 spellID 解析图标。两个 mode 均是调用方提供的普通字符串。
--- =============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -41,9 +41,9 @@ local _entries = {}
 local _entrySeq = 0
 local ANCHOR_WIDTH = 200
 local SIDE_GAP = 2
--- Preview is an inspection surface, not a runtime stack.  It must keep room
--- for at least two rows even when the user has configured one runtime entry.
--- The final lower bound is derived from the current row style below.
+
+
+
 local PANEL_PREVIEW_BASE_HEIGHT = 160
 local PANEL_PREVIEW_MIN_ROWS = 2
 local StopAll = nil
@@ -51,18 +51,18 @@ local RenderCollection = nil
 local CancelRuntimeEntryExpiry = nil
 local RemoveRuntimeEntryByID = nil
 local ScheduleRuntimeEntryExpiry = nil
--- INTERACTION_SCHEMA 的纯坐标换算会在 panel 实际拖动时调用这两个 helper；
--- 先前置声明，避免 Lua 在 schema 建立时错误捕获 global nil。
+
+
 local EnsureCountdownIconDB = nil
 local ResolveCountdownIconRootAnchor = nil
 
--- 显示层备注：
--- Countdown 只负责最终显示，不承担 fixed/blizzard 业务判断。
--- 无特殊情况禁止修改本模块的显示结构；若需变更，优先在调度层/分发层整理输入参数。
 
--- =============================================================
--- DB 访问
--- =============================================================
+
+
+
+
+
+
 local function DB()
     return ExwindTools:GetModuleDB(MODULE_KEY)
 end
@@ -158,9 +158,9 @@ local DEFAULT_SCHEMA = {
 }
 ExwindTools:DeclareModuleDefaults(MODULE_KEY, EX_DEFAULTS, DEFAULT_SCHEMA)
 
--- Countdown 的整体锚点只在此处声明。运行时 AnchorController 与设置页
--- AnchorGroup 必须消费同一次 CreateStandardModuleAnchor 返回的合同，禁止复制
--- 正式 *_1205 字段、默认位置或 frame picker 映射。
+
+
+
 ANCHOR_SCHEMA = {
     moduleKey = MODULE_KEY,
     frameName = "ExBoss_CountdownAnchor",
@@ -197,9 +197,9 @@ function Countdown:GetStandardAnchorGroupOptions()
     return anchorGroupOptions
 end
 
--- 倒数中央文字是整个组件的固定语义原点：编辑模式中不可拖动，也绝不参与
--- 图标或数字的坐标计算。图标与右侧数字各自保存相对该原点的偏移；Panel
--- 拖动只投影已有样本，松手后由标准交互链统一提交同一份 ModuleDB。
+
+
+
 local INTERACTION_SCHEMA = {
     ["core.icon"] = {
         guiKey = "icon", movable = true, tooltip = L["倒计时图标"],
@@ -271,8 +271,8 @@ EnsureCountdownIconDB = function(db)
 end
 
 local function ResolveCountdownIconTexture(spec, db, iconMode)
-    -- Secret fileID 的唯一通路：调用方显式标记后原样返回，后续只交给原生
-    -- Texture:SetTexture。这里不能对它做 nil、类型、数值或字符串处理。
+
+
     if iconMode == "SECRET" then
         return spec.iconFileID
     end
@@ -331,10 +331,10 @@ local function RenderRuntime()
     anchorFrame:Show()
 end
 
--- A Duration Object owns only the native visual. Countdown records still
--- require one explicit lifecycle action at their known expiration; this is a
--- single cancellable timer, never a renderer OnUpdate/Ticker. It prevents a
--- missing Cooldown completion event from leaving an orphaned "名称 0" row.
+
+
+
+
 CancelRuntimeEntryExpiry = function(entry)
     if type(entry) ~= "table" then return end
     entry.expiryGeneration = (tonumber(entry.expiryGeneration) or 0) + 1
@@ -373,33 +373,33 @@ ScheduleRuntimeEntryExpiry = function(entry, now)
     end)
 end
 
--- =============================================================
--- 帧创建
--- =============================================================
+
+
+
 local function CreateFrames()
     if anchorFrame then return end
     anchorFrame = EnsureAnchorController():Ensure()
     runtimeCollection = ExwindTools.UI:CreateIconCollection(anchorFrame, "runtime", MODULE_KEY, {
-        -- Native completion is an immediate visual-lifecycle signal. The
-        -- one-shot record expiry below remains the authoritative fallback.
+
+
         onCooldownDone = function(content)
             RemoveRuntimeEntryByID(content and content.itemID)
         end,
     })
 end
 
--- =============================================================
--- 统一样本记录
--- =============================================================
--- Countdown 的运行时可以接收 Secret 文本/图标；预览绝不能接触那些值。
--- 页面与世界编辑都通过同一 BuildCountdownPresentation 物化这些普通样本。
+
+
+
+
+
 local PREVIEW_SPELL_IDS = { 1311923, 1310025, 1300372, 1248112, 1227247, 1227197 }
 
--- panel/world 样本优先从客户端法术 API 取真实名称/图标。客户端资料尚未
--- 加载、PTR 删除了某个样本法术或 API 暂时不可用时，预览仍必须可见：设置页
--- 不能因为“演示素材缺失”而物化一组空 Collection。回退只用于静态 panel/world
--- 样本，绝不进入 runtime，也绝不替换 Secret 输入。
-local PREVIEW_FALLBACK_ICON = 134400 -- INV_Misc_QuestionMark
+
+
+
+
+local PREVIEW_FALLBACK_ICON = 134400
 local PREVIEW_FALLBACK_NAMES = {
     L["测试倒计时"],
     L["预览技能"],
@@ -421,9 +421,9 @@ end
 
 local COUNTDOWN_TEXT_LANE_WIDTH = 180
 
--- IconWidget owns label/time as children，故 IconWidget 绝不能反向锚到它们；
--- 那会形成 parent -> child -> parent 锚点环。中央 label 永远固定在 ItemRoot
--- 原点，图标只依据自身偏移投影到同一坐标系，不能再被文字/数字的位置带动。
+
+
+
 ResolveCountdownIconRootAnchor = function(db, iconDB, ignoreIconOffset)
     local iconX = ignoreIconOffset == true and 0 or SafeNum(iconDB.x, 0)
     local iconY = ignoreIconOffset == true and 0 or SafeNum(iconDB.y, 0)
@@ -438,10 +438,10 @@ function Countdown:GetDB()
     return DB()
 end
 
--- =============================================================
--- BuildStandardPreviewInteraction 统一产生 semantic slot 的 guiTarget、tooltip 与
--- movable 合同；Countdown 仅补回当前 renderer 已使用的业务基线锚点，不处理
--- intent、不写 DB。三个宿主继续消费这一份 presentation。
+
+
+
+
 local function BuildStandardCountdownInteraction(db)
     local interaction = EXUI:BuildStandardPreviewInteraction("Icon", db, INTERACTION_SCHEMA)
     local slots = interaction.slots
@@ -471,7 +471,7 @@ local function BuildCountdownPresentation(entry, db, remaining, isPreview)
     if entry.iconMode == "SECRET" then icon = { mode = "SECRET", value = entry.icon } end
     local cooldown
     if isPreview then
-        -- panel/world 只物化固定样本，绝不启动持续时间更新。
+
         local previewRemaining = math.max(0, SafeNum(remaining, SafeNum(entry.remaining, 3)))
         local number = db.showDecimal == false and tostring(math.ceil(previewRemaining)) or string.format("%.1f", previewRemaining)
         cooldown = {
@@ -484,12 +484,12 @@ local function BuildCountdownPresentation(entry, db, remaining, isPreview)
         if not entry.durationObject then
             error("Countdown runtime entry requires a native Duration Object", 2)
         end
-        -- IconCollection 原样交给 IconWidget:SetDurationObject；Cooldown 与
-        -- DurationTextBinding 都由 Blizzard C++ 驱动，Lua 不读取剩余时间。
-        -- The native Cooldown must clear at zero: that is what emits its formal
-        -- completion event, and IconCollection:onCooldownDone then releases the
-        -- entire row (icon, label, and number) together.  Keeping it shown at
-        -- zero leaves an orphaned static row such as "名称 0".
+
+
+
+
+
+
         cooldown = { mode = "DURATION", duration = entry.durationObject, clearIfZero = true }
     end
     local rowH = GetRowHeight(db)
@@ -498,8 +498,8 @@ local function BuildCountdownPresentation(entry, db, remaining, isPreview)
         math.abs(SafeNum((db.font_time or {}).y, 0)) + rowH * 0.5)
     return {
         style = {
-            -- ModuleDB 的三份样式直接作为唯一引用传入；圆形 cooldown 的
-            -- 可见性是 presentation 行为，不再复制/改写 icon style。
+
+
             icon = iconDB,
             text = {
                 label = db.font_text,
@@ -513,8 +513,8 @@ local function BuildCountdownPresentation(entry, db, remaining, isPreview)
         cooldownDone = not isPreview,
         bodySize = { width = ANCHOR_WIDTH, height = rowH },
         declaredBounds = { left = -190, right = 190, bottom = -extentY, top = extentY },
-        -- Countdown 的 Icon/名称/数字全是固定 core 语义；布局合同在
-        -- IconCollection 内、Panel hitbox 前应用，禁止 render callback。
+
+
         coreLayout = {
             icon = {
                 anchor = { point = "CENTER", relativeElement = "core.root", relativePoint = "CENTER",
@@ -563,15 +563,15 @@ end
 local function BuildPreviewEntries(db)
     db = db or Countdown:GetDB()
     local entries, samples = {}, BuildPreviewSamples()
-    -- Runtime may intentionally show one row.  The editor/world sample must
-    -- always show two so spacing, growing direction and the background are
-    -- inspectable; a single-row preview repeatedly hid this regression.
+
+
+
     local max = math.max(PANEL_PREVIEW_MIN_ROWS, GetStackMax(db))
     for index = 1, max do
         local sample = samples[((index - 1) % #samples) + 1]
         entries[#entries + 1] = {
-            -- 普通倒数固定显示为 %s %t：名称区域承接名称和一个空格，
-            -- 数字仍由原生 cooldown 文本区域单独渲染。
+
+
             id = "countdown-preview:" .. index, isPanelSample = true, text = sample.name .. " ",
             spellID = sample.spellID, icon = sample.iconID, remaining = sample.remaining, duration = 15,
         }
@@ -672,9 +672,9 @@ function Countdown:ReleaseWorld()
     RenderRuntime()
 end
 
--- =============================================================
--- 停止
--- =============================================================
+
+
+
 StopAll = function()
     for i = #_entries, 1, -1 do
         CancelRuntimeEntryExpiry(_entries[i])
@@ -683,9 +683,9 @@ StopAll = function()
     if anchorFrame and anchorFrame.__ExwindStandardWorldPreview ~= true then anchorFrame:Hide() end
 end
 
--- =============================================================
--- 刷新外观
--- =============================================================
+
+
+
 local function RefreshStyle()
     if not anchorFrame then return end
     EnsureAnchorController():ApplyPosition()
@@ -701,9 +701,9 @@ local function CreateNormalDuration(expirationTime, duration, modRate)
     return durationObject
 end
 
--- =============================================================
--- 公开接口
--- =============================================================
+
+
+
 function Countdown:Show(spec)
     local db = DB()
     if db.enabled == false then return end
@@ -715,12 +715,12 @@ function Countdown:Show(spec)
 
     local pre, suf
     if textMode == "SECRET" then
-        -- Secret 文本不能参与任何 Lua 文本判断或拼接。
+
         pre, suf = spec.displayName, ""
     elseif spec.rawText == true then
         pre, suf = spec.displayName, ""
     elseif type(spec.displayName) == "string" then
-        -- 普通倒数固定显示为 %s %t；名称和数字由既有两个文本区域承接。
+
         pre, suf = spec.displayName .. " ", ""
     else
         pre, suf = "", ""
@@ -730,8 +730,8 @@ function Countdown:Show(spec)
     _entrySeq = _entrySeq + 1
     local duration = math.max(0.1, SafeNum(spec.duration, 5.0))
     local now = GetTime()
-    -- Dispatcher 目前提供 duration；此处仅在业务触发时推导稳定终点。若调用方
-    -- 已提供 expirationTime 则优先消费，后续刷新始终复用同一 Duration Object。
+
+
     local expirationTime = SafeNum(spec.expirationTime, now + duration)
     local modRate = SafeNum(spec.modRate, 1)
     local durationObject = CreateNormalDuration(expirationTime, duration, modRate)
@@ -765,8 +765,8 @@ function Countdown:Stop()
 end
 
 function Countdown:RefreshVisuals(options)
-    -- 无参调用保留旧有完整刷新；标准 Slider commit 明确标记是否需要根据
-    -- 当前已物化对象无法直接处理的字段重建 Panel。
+
+
     local rebuildPanelPreview = options == nil or options.rebuildPanelPreview == true
     if not anchorFrame then CreateFrames() end
     RefreshStyle()
@@ -781,9 +781,9 @@ function Countdown:StartFramePicker()
     return EnsureAnchorController():StartFramePicker()
 end
 
--- =============================================================
--- 初始化
--- =============================================================
+
+
+
 ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", MODULE_KEY .. "_init", function()
     C_Timer.After(0.5, function()
         CreateFrames()
@@ -791,8 +791,8 @@ ExwindTools:RegisterEvent("PLAYER_ENTERING_WORLD", MODULE_KEY .. "_init", functi
     end)
 end)
 
--- Countdown 只注册身份、纯预览与整体 anchor；Panel 右键与 Grid 回读由
--- StandardPreviewInteractions 统一拥有。世界编辑生命周期和覆盖层仍属于 Core。
+
+
 ExwindTools.UI:RegisterEditableModule({
     addon = "EXBoss",
     key = "countdown",

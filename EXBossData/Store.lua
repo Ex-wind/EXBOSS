@@ -1,5 +1,5 @@
----@diagnostic disable: undefined-global
--- Configuration ownership: Factory -> Author -> CurrentUser -> scene Runtime.
+
+
 
 local DATA_WTF_VERSION = 7
 local EVENT_BLACKLIST = { [513] = true }
@@ -128,7 +128,7 @@ local function Active(category, userID)
     return context and context.userID == userID
 end
 
--- This is the only Runtime rebuild path.  Inputs are copied, never mutated.
+
 function API.RebuildRuntime(category, authorID, userID)
     category, authorID, userID = Trim(category), Trim(authorID), Trim(userID)
     local users = Users(category)
@@ -201,8 +201,8 @@ end
 function API.ListMplusAuthors() return API.ListAuthors("mplus") end
 function API.ListRaidAuthors() return API.ListAuthors("raid") end
 
--- Export is deliberately a copy. Authors remain read-only runtime artifacts;
--- sharing code may package their values with a player's explicit User values.
+
+
 function API.ExportAuthorConfiguration(category, authorID)
     category, authorID = Trim(category), Trim(authorID)
     local author = GetAuthor(category, authorID)
@@ -229,9 +229,9 @@ function API.IsAuthorNameAvailable(category, requestedName, exceptID)
     return true
 end
 
--- Imported strings are selectable Author artifacts. Their values are already
--- Author -> User merged by ImportExport, so they remain usable after reload
--- without creating a second selectable User configuration.
+
+
+
 function API.ImportAuthorConfiguration(category, artifact)
     category = Trim(category)
     if (category ~= "mplus" and category ~= "raid") or type(artifact) ~= "table"
@@ -374,8 +374,8 @@ function API.GetMplusDungeonAuraSoundView(configID, dungeonKey)
     local root = GetMplusDungeonAuraSoundRoot(configID, dungeonKey)
     local items = type(root) == "table" and root.items or nil
     if type(items) ~= "table" then return nil end
-    -- 只把当前 Runtime 的 action key 投影给列表；行数据仍由 ActionView
-    -- 按需读取，不能把完整 auraSounds 根交给 UI 或 Runtime 长期持有。
+
+
     local actionIDs = {}
     for actionID, action in pairs(items) do
         if type(actionID) == "string" and actionID ~= "" and type(action) == "table" then
@@ -501,9 +501,9 @@ end
 
 local function Bootstrap()
     EnsureRoot()
-    -- EXBossData finishes loading after the Author artifacts in its TOC.  Make
-    -- an empty default M+ User current here.  Raid Runtime remains absent until
-    -- the player enters a raid or opens a raid configuration page.
+
+
+
     local users = Users("mplus")
     if type(users["default-mplus-dps"]) ~= "table" then users["default-mplus-dps"] = {} end
     if GetAuthor("mplus", "builtin-mplus-dps") then

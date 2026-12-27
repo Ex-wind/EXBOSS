@@ -1,17 +1,17 @@
----@diagnostic disable: undefined-global
--- This file is the canonical EXBoss locale system bootstrap.
--- It must run BEFORE EXBOSS-Locale fills the locale stores, and BEFORE any
--- EXBoss page files capture L["..."] strings.  That ordering is enforced by
--- the addon dependency chain:
---   EXBOSS-LocaleBase  →  EXBOSS-Locale  →  EXBoss
---
--- Because this addon declares SavedVariables: ExBossDB with
--- LoadSavedVariablesFirst: 1, ExBossDB is available here, so
--- _currentLocale is set to the user's saved preference immediately.
--- All subsequent L["..."] lookups in EXBoss page files therefore return the
--- correct locale without any deferred workaround.
---
--- Keep in sync with EXBoss/Locale/Init.lua (which re-runs harmlessly later).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ExBoss = ExBoss or {}
 ExBoss.Locale = ExBoss.Locale or {}

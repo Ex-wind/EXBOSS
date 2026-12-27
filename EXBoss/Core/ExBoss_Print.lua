@@ -1,6 +1,6 @@
----@diagnostic disable: undefined-global
--- Core/ExBoss_Print.lua
--- 统一聊天框 print 入口 + 进入副本提示表
+
+
+
 
 ExBoss = ExBoss or {}
 ExBoss.Print = ExBoss.Print or {}
@@ -13,7 +13,7 @@ function ExBoss.Print.Say(msg)
     print(PREFIX .. " " .. msg)
 end
 
--- MapID -> 进入副本要打印的提示行（按顺序输出）
+
 local ENTRY_NOTICES = {
     [658] = { L["进入 |cffffd100萨隆矿坑|r 小怪内置CD已载入,该功能测试中 如遇到问题请反馈给我 谢谢!"] },
 }

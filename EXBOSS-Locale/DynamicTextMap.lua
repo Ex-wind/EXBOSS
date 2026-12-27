@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Locale = ExBoss.Locale or {}
@@ -22,7 +22,7 @@ function Locale.TranslateBossDynamicText(text)
     if type(text) ~= "string" then
         return text
     end
-    -- zhCN 原文不需要转换
+
     local locale = GetEffectiveLocale()
     if locale == "zhCN" then
         return text

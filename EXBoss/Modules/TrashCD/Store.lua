@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-global
+
 
 ExBoss = ExBoss or {}
 ExBoss.Trash = ExBoss.Trash or {}
@@ -157,8 +157,8 @@ function NormalizeSpellEntry(row)
     return row
 end
 
--- TrashCD has one active source: EXBoss.RuntimeMplus.  Reads return
--- copies so no UI or consumer can mutate the shared runtime table.
+
+
 local function GetRuntimeTrashRoot()
     local api = _G.EXBossData
     local runtime = type(api) == "table" and type(api.GetRuntime) == "function" and api.GetRuntime("mplus") or nil
@@ -331,7 +331,7 @@ end
 function Store.GetNameplateIconHideAboveSeconds(runtimeSettings)
     local db = ResolveRuntimeSettings(runtimeSettings)
     local seconds = tonumber(db.hideNameplateIconAboveSeconds) or 0
-    -- 0 是关闭；姓名版图标不需要接受无意义的超大数值。
+
     if seconds < 0 then seconds = 0 elseif seconds > 3600 then seconds = 3600 end
     return seconds
 end

@@ -1,6 +1,6 @@
----@diagnostic disable: undefined-global
 
--- 标准语音包只提供 .toc 元数据与 Sounds 文件，不执行 Lua，也不注册 LibSharedMedia。
+
+
 ExBoss.Voice = ExBoss.Voice or {}
 ExBoss.Voice.PackRegistry = ExBoss.Voice.PackRegistry or {}
 local Registry = ExBoss.Voice.PackRegistry

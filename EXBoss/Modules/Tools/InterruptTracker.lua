@@ -1,8 +1,8 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- EXBoss Tools: InterruptTracker
--- 显示壳以 MythicCast 的三宿主合同重建；业务只向 record 输入状态。
--- =============================================================
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -77,8 +77,8 @@ local TIMER_FIELDS = {
     "showIconBorder", "iconBorderTexture", "iconBorderColorR", "iconBorderColorG", "iconBorderColorB",
     "iconBorderColorA", "iconBorderSize", "iconBorderPadding", "fillDirection", "progressMode",
 }
--- 保持旧 ModuleDB 的真实根路径；这里只把根字段归入声明源的 module 组，
--- 编译后仍写回同名根字段，因此 V2 不迁移或改名任何用户数据。
+
+
 local DEFAULT_DECLARATION = {
     module = {
         attachToCustom = EX_DEFAULTS.attachToCustom, customAttachTarget = EX_DEFAULTS.customAttachTarget,
@@ -121,7 +121,7 @@ anchorController, ANCHOR_OPTS = EXUI:CreateStandardModuleAnchor({
     syncWidgets = { "posX", "posY", "attachToCustom", "customAttachTarget" },
     widgetRanges = { posX = { min = -1000, max = 1000, step = 1 }, posY = { min = -1000, max = 1000, step = 1 } },
     initialWidth = 200, initialHeight = 20, clampedToScreen = true,
-    -- Direction only changes later offsets; item #1 never changes anchor.
+
     anchorPoint = "CENTER",
     relativePoint = "CENTER", onCreateFrame = function(_, frame) frame:Hide() end,
 })
@@ -138,7 +138,7 @@ local RAID_MARKER_EXTRA_OPTS = ExwindTools:BuildStandardTimerBarAlertIconsGroupO
 })
 RAID_MARKER_EXTRA_OPTS.presentation = "settings-list"
 local LAYOUT_OPTS = { allowedDirections = { "UP", "DOWN" }, includeMaxPerRow = false, maxVisibleMin = 1, maxVisibleMax = 5, defaultMaxVisible = 5 }
--- 设置页只声明 V2 卡片与整体组合控件；运行期锚点选项由 owner 提供。
+
 local EX_LAYOUT = {
     version = 2,
     cards = {
@@ -207,9 +207,9 @@ local function EnsureCollection(kind, parent)
 end
 
 local function BuildInteraction() return EXUI:BuildStandardPreviewInteraction("StandardTimerBar", GetDB, INTERACTION_SCHEMA) end
--- This is the only legacy-to-Collection display adaptation: the old business
--- stored the interrupted unit on its TimerBar and resolved its raid marker
--- while styling that bar.  Collection receives the same marker value here.
+
+
+
 local function ResolveRaidMarkerForDisplay(record)
     if record.raidTargetUnit and GetRaidTargetIndex then return GetRaidTargetIndex(record.raidTargetUnit) end
     return record.raidMarker
@@ -256,9 +256,9 @@ local INTERRUPT_PREVIEW_SLOT_COUNT = 5
 
 local function BuildSampleRecords()
     local records = {}
-    -- Keep the materialized preview topology equal to the legal maximum.  The
-    -- layout slider only hides/reveals these existing samples, so changing it
-    -- remains an in-place reapply rather than a preview rebuild.
+
+
+
     for index = 1, INTERRUPT_PREVIEW_SLOT_COUNT do
         local spell = C_Spell.GetSpellInfo(PREVIEW_SPELLS[((index - 1) % #PREVIEW_SPELLS) + 1])
         local playerName, classID = GetPreviewPlayerIdentity()
@@ -270,9 +270,9 @@ end
 local function ApplyRecord(collection, record, mode)
     local item = collection:AcquireItem(record.id)
     record.item = item
-    -- StandardTimerBar does not clear a previous native Duration merely because
-    -- the next content payload is static progress.  The legacy ready branch
-    -- explicitly called ClearTime(), so preserve that exact display boundary.
+
+
+
     if record.clearTime == true and item.widget and item.widget.ClearTime then
         item.widget:ClearTime()
     end
@@ -328,8 +328,8 @@ local function RefreshPlayerSelfBar()
         record.clearTime = false
         record.content.durationObject = playerSelfBarDurationObject
     else
-        -- The July business layer keeps the player's interrupt row visible
-        -- when ready.  It clears timing state rather than rendering a zero.
+
+
         record.clearTime = true
         record.content.progress, record.content.maximum = 1, 1
     end
@@ -407,9 +407,9 @@ local function IsTrackedNameplateUnit(unit)
     return index ~= nil and index >= 1 and index <= 40
 end
 
--- July 31 legacy business layer.  Do not add policy or fallback branches in
--- this section; only the old TimerBar write is replaced by the Collection
--- output record immediately below it.
+
+
+
 local function RemovePartyInterruptRecord(recordID)
     for index, record in ipairs(partyInterruptRecords) do
         if record.id == recordID then
@@ -448,7 +448,7 @@ local function AddInterruptRecord(interruptedBy, interruptedUnit, resolvedUnit, 
     local durationObject = C_DurationUtil.CreateDuration()
     durationObject:SetTimeFromEnd(expireTime, INTERRUPT_RECORD_DURATION, 1)
 
-    -- Legacy TimerBar output -> current Collection output adapter.
+
     partyInterruptRecords[#partyInterruptRecords + 1] = {
         id = recordID, legacyRecordID = nextPartyInterruptRecordID,
         name = displayName, nameMode = "SECRET", classFilename = classFilename,
@@ -552,8 +552,8 @@ STANDARD_CONFIG_BINDING = EXUI:RegisterStandardConfigBinding({
             if collection and collection.ReapplyCurrentLayout then collection:ReapplyCurrentLayout(GetSemanticLayout()) end
         end
         reapply(panelCollection, function(id) return samples[id] and BuildPresentation(samples[id], "panel") end)
-        -- ReapplyCurrentLayout changes the collection bounds in place.  Keep
-        -- the host dock in sync during slider changing as well as committed.
+
+
         ResizePanelDock()
         reapply(worldCollection, function(id) return samples[id] and BuildPresentation(samples[id], "world") end)
         reapply(runtimeCollection, function(id) return runtime[id] and BuildPresentation(runtime[id], "runtime") end)
@@ -581,7 +581,7 @@ ExBoss.ResetModuleConfig[EXWIND_MODULE_KEY] = function()
 end
 ExBoss.UI.Panel = ExBoss.UI.Panel or {}; ExBoss.UI.Panel.InterruptTrackerPage = ExBoss.UI.Panel.InterruptTrackerPage or {}
 local GUIPage = ExBoss.UI.Panel.InterruptTrackerPage
--- [生命周期边界] STANDARD_PAGE 只承接设置页；上方 runtime/world/panel collection 与 WatchState/事件链均禁止改动。
+
 STANDARD_PAGE = EXUI:CreateStandardModulePage({
     moduleKey = EXWIND_MODULE_KEY, page = GUIPage, title = L["打断监控"], binding = STANDARD_CONFIG_BINDING, layout = EX_LAYOUT,
     ownerFactory = function() return { options = { anchor = ANCHOR_OPTS } } end,
@@ -593,7 +593,7 @@ STANDARD_PAGE = EXUI:CreateStandardModulePage({
 function GUIPage:Render(contentFrame) return STANDARD_PAGE:Render(contentFrame) end
 function GUIPage:Hide() return STANDARD_PAGE:Hide() end
 
--- 原业务状态入口保持原 key 与 State 名称；它们只更新 runtime record，不拥有任何显示树。
+
 ExwindTools:WatchState("InterruptStartTime", EXWIND_MODULE_KEY .. "_PlayerInterruptState", SyncPlayerSelfCooldownFromState)
 ExwindTools:WatchState("InterruptDuration", EXWIND_MODULE_KEY .. "_PlayerInterruptState", SyncPlayerSelfCooldownFromState)
 ExwindTools:WatchState("InterruptReady", EXWIND_MODULE_KEY .. "_PlayerInterruptState", SyncPlayerSelfCooldownFromState)

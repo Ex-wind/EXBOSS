@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global
--- =============================================================
--- ExBossEngine/TimelineAddedBuffer.lua
--- 暴雪原生时间轴 ENCOUNTER_TIMELINE_EVENT_ADDED 事件的缓冲/去重/状态查询层。
--- 只负责：入队候选事件、按 duration 去重过滤、查询暴雪 timeline API 状态。
--- 不负责创建/挂接 timer（那是 Scheduler:_AttachTimelineEventByID 的职责）。
--- 迁移自 Scheduler.lua，见 Scheduler重构计划.md §3.3。
--- =============================================================
+
+
+
+
+
+
+
+
 
 ExBoss.Timeline.TimelineAddedBuffer = ExBoss.Timeline.TimelineAddedBuffer or {}
 local Buffer = ExBoss.Timeline.TimelineAddedBuffer
@@ -132,8 +132,8 @@ function Buffer:_QueueTimelineEventAdded(eventInfo)
     self._acceptedTimelineEventIDs[eventID] = true
 end
 
--- mode/fixedDriver/encounterID 由调用方（Scheduler）显式传入，Buffer 自身不持有
--- 这三个字段——它们是 Scheduler 的核心驱动状态，不属于"时间轴缓冲"职责。
+
+
 function Buffer:_FilterTimelineAddedBatch(batch, now, mode, fixedDriver, encounterID)
     if type(batch) ~= "table" or #batch == 0 then
         return nil
@@ -151,8 +151,8 @@ function Buffer:_FilterTimelineAddedBatch(batch, now, mode, fixedDriver, encount
             local state = self:_GetTimelineState(eventID)
             local pausedSyncAccepted = acceptPausedSync and state == STATE_PAUSED and
                 ExBoss.Timeline.FixedAIResolver:_IsFixedAISyncDuration(duration)
-            -- 离线回放没有真实的 C_EncounterTimeline runtime event，无法通过原生状态查询。
-            -- 测试模式只跳过这一项校验；时长、来源、批次和去重仍走同一条生产解析链。
+
+
             if IsTimelineTestMode() or state == STATE_ACTIVE or pausedSyncAccepted then
                 queued.pausedSyncAccepted = pausedSyncAccepted or nil
                 local key = BuildTimelineDurationKey(duration)
@@ -191,7 +191,7 @@ function Buffer:_FilterTimelineAddedBatch(batch, now, mode, fixedDriver, encount
     return filtered
 end
 
--- 供 Scheduler 生命周期入口（StartBoss/EndBoss/StartBlizzardFallback）统一调用。
+
 function Buffer:Reset()
     self._timelineAddedPending           = {}
     self._acceptedTimelineEventIDs       = {}

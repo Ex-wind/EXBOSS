@@ -1,15 +1,15 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- Modules/Boss/Mechanics/HealthThreshold.lua
--- 血量阈值 / 转阶段提示通用模块
---
--- 本模块只解释声明字段，不写具体 Boss 特判。
--- Boss 规则来源：ExBoss.BossEncounters:Get(encounterID).healthThresholds
--- 旧全局血量表已退场，避免 Boss 声明与数据表双来源叠加。
--- 显示输出：默认中央文字公告(中)。
--- 固定转阶段预设：{ threshold = 66, preset = "phase_transition", unit = "boss1" }
--- 自动输出 5/4/3/2/1.5/1/0.8/0.6/0.4/0.2% 倒数，随后显示阶段转换。
--- =============================================================
+
+
+
+
+
+
+
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -23,7 +23,7 @@ local MODULE_KEY = "ExBoss.Boss.HealthThreshold"
 
 local TICK_SECONDS = 0.50
 local DEFAULT_BOSS_UNIT = "boss1"
--- 所有首领共用的转阶段倒数点；按血量由高至低依次显示。
+
 local PHASE_TRANSITION_LEAD_STEPS = { 5, 4, 3, 2, 1.5, 1, 0.8, 0.6, 0.4, 0.2 }
 local PHASE_TRANSITION_PRESET = "phase_transition"
 local PHASE_TRANSITION_LEAD_TEXT = "转阶段 {lead}%"

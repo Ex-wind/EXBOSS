@@ -1,11 +1,11 @@
----@diagnostic disable: undefined-global, undefined-field, need-check-nil
--- =============================================================
--- ExBoss_PreviewAdapter.lua
---
--- EXBoss 设定页到 ExwindPreviewWorkspace 的唯一桥接层。
--- 它只交付配置快照和固定假样本；绝不把运行时条体、单位资料或业务
--- iconFlags 交给共用 Preview Core。
--- =============================================================
+
+
+
+
+
+
+
+
 
 local ExwindTools = _G.ExwindTools
 if not ExwindTools then return end
@@ -55,7 +55,7 @@ local function BuildElement(kind, config, options)
         element = options
         element.kind = kind
     end
-    -- `source` 是 Adapter 的便利字段，Core 只接受普通 texture / atlas 字段。
+
     local source = options.source
     if type(source) == "table" then
         element.atlas = source.atlas or element.atlas
@@ -79,13 +79,13 @@ local function NormalizeElements(elements)
     return result
 end
 
--- 所有 EXBoss 面板预览都经由这里挂载。Core 的 session state 由 Workspace
--- 自己维护；EXBoss 只保留每个页面独立的实例，避免切页时状态互相串扰。
+
+
 Adapter._workspaces = Adapter._workspaces or {}
 
--- 新 Workspace 仍处于开发验收阶段。正式设置页默认使用各模块已经验证过的
--- legacy 预览控制器；只有开发者显式打开此开关时，才允许 Adapter 接管 Dock。
--- 这不是用户配置，也不会写入数据库，避免一次更新改变既有页面的视觉预览。
+
+
+
 function Adapter:UseNewRenderer()
     return ExwindTools.PreviewWorkspaceUseNewRenderer == true
 end
@@ -108,8 +108,8 @@ function Adapter:Mount(key, parent, model, options)
                 end,
             },
         })
-        -- 战斗中 Core 会拒绝创建受保护的预览结构；不要缓存一个 nil entry，
-        -- 否则离开战斗后同一页面再也无法重试挂载。
+
+
         if not workspace then return nil, "combat" end
         entry = {
             workspace = workspace,
@@ -139,8 +139,8 @@ function Adapter:Release(key)
     if not entry then return end
     if entry.workspace and entry.workspace.Release then
         local released = entry.workspace:Release()
-        -- 战斗期间 Core 只会延后释放。保留 entry，离战后能安全复用，而不是
-        -- 丢掉对尚存 Frame 的引用。
+
+
         if not released and entry.workspace.Hide then entry.workspace:Hide() end
         if entry.workspace.released then self._workspaces[key] = nil end
     else
@@ -148,9 +148,9 @@ function Adapter:Release(key)
     end
 end
 
--- 普通 Texture/Atlas 视觉已经在 EXBoss 业务层被解析完毕，Core 只看见
--- 无业务语义的 image descriptors。团队职责、危险类别等 iconFlags 因此不会
--- 泄漏进 PreviewWorkspace。
+
+
+
 function Adapter:BuildAtlasGroup(id, label, visuals, style)
     local images = {}
     for index, visual in ipairs(type(visuals) == "table" and visuals or {}) do
